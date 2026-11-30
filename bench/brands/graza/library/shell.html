@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title data-slot="title"></title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- base ---------- */
+  body { margin:0; padding:0; background-color:#F6E6D9; -webkit-text-size-adjust:100%; }
+  table { border-collapse:collapse; }
+  .sep { border-collapse:separate !important; }
+  img { border:0; outline:none; text-decoration:none; }
+  .wrap { width:100%; background-color:#F6E6D9; }
+  .container { width:100%; max-width:600px; margin:0 auto; }
+  .preheader { display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#F6E6D9; opacity:0; }
+
+  /* ---------- section grounds and seams ---------- */
+  .section { width:100%; }
+  .bg-cream { background-color:#F6E6D9; }
+  .bg-lime { background-color:#D1E02F; }
+  .bg-mint { background-color:#B0EE8D; }
+  .bg-photo { background-color:#687719; }
+  .pad { padding-top:48px; padding-bottom:48px; padding-left:20px; padding-right:20px; }
+  .pad-flush { padding:0; }
+  .pad-t { padding-top:48px; }
+  .pad-b { padding-bottom:48px; }
+  .pad-header { padding-top:0; padding-bottom:8px; }
+  .pad-strip { padding:22px 20px; }
+  .pad-footer { padding:32px 20px 40px 20px; }
+
+  /* ---------- measures ---------- */
+  .measure { width:380px; max-width:380px; }
+  .wide { width:460px; max-width:460px; }
+  .rule-w { width:500px; max-width:500px; }
+
+  /* ---------- display type (ITC Garamond Condensed stand-in) ---------- */
+  .display { font-family:"ITC Garamond Condensed","Instrument Serif","EB Garamond",Garamond,Georgia,serif; font-weight:400; font-style:normal; color:#3C422E; text-align:center; margin:0; letter-spacing:-0.02em; mso-line-height-rule:exactly; }
+  .italic { font-style:italic; }
+  .h-hero { font-size:66px; line-height:64px; }
+  .h-1 { font-size:48px; line-height:50px; }
+  .h-2 { font-size:38px; line-height:42px; }
+  .h-3 { font-size:30px; line-height:34px; }
+  .numeral { font-size:56px; line-height:56px; }
+  .figure { font-size:120px; line-height:108px; letter-spacing:-0.03em; }
+  .on-photo { color:#FFFFFF; }
+
+  /* highlighter swatches: lime on cream / mint, cream on lime */
+  .hl { background-color:#D4DF56; padding:0 8px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  .hl-cream { background-color:#F6E6D7; padding:0 8px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+
+  /* ---------- text type (GT Alpina Typewriter stand-in) ---------- */
+  .text { font-family:"GT Alpina Typewriter","Courier Prime","Courier New",Courier,monospace; font-size:15px; line-height:23px; color:#3C422E; text-align:center; margin:0; mso-line-height-rule:exactly; }
+  .text-s { font-size:13px; line-height:19px; }
+  .text-xs { font-size:11px; line-height:16px; color:#5A5444; }
+  .eyebrow { font-family:"GT Alpina Typewriter","Courier Prime","Courier New",Courier,monospace; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:#3C422E; text-align:center; margin:0; }
+  .prod-name { font-family:"GT Alpina Typewriter","Courier Prime","Courier New",Courier,monospace; font-size:15px; line-height:21px; color:#3C422E; text-align:center; margin:0; }
+  .prod-name a { color:#3C422E; text-decoration:underline; }
+  .price { font-family:"GT Alpina Typewriter","Courier Prime","Courier New",Courier,monospace; font-size:12px; line-height:18px; color:#5A5444; text-align:center; margin:0; letter-spacing:0.04em; }
+  .text a, .text-link { color:#3C422E; text-decoration:underline; }
+  .code { font-family:"GT Alpina Typewriter","Courier Prime","Courier New",Courier,monospace; font-size:26px; line-height:30px; font-weight:700; letter-spacing:0.16em; color:#3C422E; text-align:center; margin:0; }
+
+  /* ---------- buttons: pill + checkerboard offset shadow ---------- */
+  .btn-shadow { padding:0 5px 7px 0; border-radius:999px; border-right:1.5px solid #3C422E; border-bottom:1.5px solid #3C422E; background-color:#3C422E;
+    background-image:linear-gradient(45deg,#F6E6D9 25%,transparent 25%,transparent 75%,#F6E6D9 75%,#F6E6D9),linear-gradient(45deg,#F6E6D9 25%,transparent 25%,transparent 75%,#F6E6D9 75%,#F6E6D9);
+    background-size:8px 8px; background-position:0 0,4px 4px; }
+  .btn { width:330px; border:1.5px solid #3C422E; border-radius:999px; text-align:center; }
+  .btn-narrow { width:236px; }
+  .btn-lime { background-color:#D1E048; }
+  .btn-cream { background-color:#F6E6D9; }
+  .btn-a { display:block; padding:14px 20px; font-family:"GT Alpina Typewriter","Courier Prime","Courier New",Courier,monospace; font-size:17px; line-height:22px; font-weight:400; letter-spacing:0.05em; color:#3C422E; text-decoration:none; text-align:center; }
+
+  /* ---------- images ---------- */
+  .img { display:block; width:100%; height:auto; border:0; }
+  .frame { display:block; width:100%; height:auto; border:2px solid #3C422E; border-radius:12px; box-sizing:border-box; }
+  .frame-round { border-radius:999px; }
+
+  /* ---------- ticket (offer code) ---------- */
+  .ticket { border:2px solid #3C422E; border-radius:14px; background-color:#F6E6D9; padding:16px 20px 18px 20px; }
+
+  /* ---------- sticker pill (announce strip) ---------- */
+  .sticker { border:1.5px solid #3C422E; border-radius:999px; background-color:#D1E048; padding:9px 22px; }
+
+  /* ---------- footer ---------- */
+  .dash { border-top:2px dashed #3C422E; font-size:0; line-height:0; height:0; }
+  .footer-link { color:#5A5444; text-decoration:underline; }
+
+  /* ---------- mobile ---------- */
+  @media only screen and (max-width:620px) {
+    .pad { padding-top:36px !important; padding-bottom:36px !important; padding-left:24px !important; padding-right:24px !important; }
+    .pad-t { padding-top:36px !important; }
+    .pad-b { padding-bottom:36px !important; }
+    .gutter-m { padding-left:24px !important; padding-right:24px !important; }
+    .pad-header { padding-bottom:8px !important; }
+    .pad-strip { padding:16px 16px !important; }
+    .pad-footer { padding:28px 24px 32px 24px !important; }
+    .measure, .wide, .rule-w { width:100% !important; max-width:100% !important; }
+    .h-hero { font-size:50px !important; line-height:50px !important; }
+    .h-1 { font-size:40px !important; line-height:42px !important; }
+    .h-2 { font-size:32px !important; line-height:36px !important; }
+    .h-3 { font-size:27px !important; line-height:31px !important; }
+    .figure { font-size:92px !important; line-height:86px !important; }
+    .btn { width:270px !important; }
+    .btn-a { font-size:16px !important; padding:13px 14px !important; }
+    .stack { display:block !important; width:100% !important; max-width:100% !important; box-sizing:border-box !important; }
+    .stack-gap { padding-left:0 !important; padding-right:0 !important; padding-bottom:28px !important; }
+    .stack-last { padding-left:0 !important; padding-right:0 !important; }
+    .hide-m { display:none !important; width:0 !important; max-height:0 !important; overflow:hidden !important; }
+    .illo-m { width:96px !important; }
+    .corner { width:120px !important; }
+    .card-img { max-width:180px !important; margin:0 auto !important; }
+    .split-img { max-width:260px !important; margin:0 auto !important; }
+    .mosaic-gap { padding-left:4px !important; padding-right:0 !important; }
+    .mosaic-gap-l { padding-right:4px !important; padding-left:0 !important; }
+  }
+</style>
+</head>
+<body class="bg-cream">
+  <div class="preheader" data-slot="preheader"></div>
+  <table role="presentation" class="wrap" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td align="center" class="bg-cream">
+        <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:100%; max-width:600px;">
+          <tr>
+            <td>
+<!-- sections -->
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

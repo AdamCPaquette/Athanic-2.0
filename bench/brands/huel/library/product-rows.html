@@ -1,0 +1,31 @@
+<table class="sec" role="presentation" width="100%">
+  <tr>
+    <td class="gutter">
+      <table class="card" role="presentation" width="100%">
+        <tr>
+          <td class="rows-head">
+            <table role="presentation" width="100%">
+              <tr><td><h3 class="h3" data-slot="heading"></h3></td></tr>
+              <tr data-optional="intro"><td class="gap-12"><p class="body" data-slot="intro"></p></td></tr>
+            </table>
+          </td>
+        </tr>
+        <tr data-repeat="products">
+          <td>
+            <table class="prow" role="presentation" width="100%">
+              <tr>
+                <td class="prow-img-td" width="132"><a data-href="url"><img class="prow-img" data-slot="image" width="132" alt=""></a></td>
+                <td class="prow-text">
+                  <p class="prow-name" data-slot="name"></p>
+                  <p class="prow-desc" data-slot="description"></p>
+                  <p class="prow-meta"><span data-optional="price"><span class="prow-price" data-slot="price"></span>&nbsp;&nbsp;&middot;&nbsp; </span><a data-href="url" data-slot="cta"></a></p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr><td class="joint"><table role="presentation" width="100%"><tr><td class="rule">&nbsp;</td></tr></table></td></tr>
+</table>

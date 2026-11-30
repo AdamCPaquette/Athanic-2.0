@@ -1,0 +1,34 @@
+<table class="sec" role="presentation" width="100%">
+  <tr>
+    <td class="gutter">
+      <table class="card" role="presentation" width="100%">
+        <tr>
+          <td><a data-href="url"><img class="full-img" data-slot="image" width="560" alt=""></a></td>
+        </tr>
+        <tr>
+          <td class="pad">
+            <table role="presentation" width="100%">
+              <tr data-optional="label"><td style="padding-bottom:14px;"><p class="label" data-slot="label"></p></td></tr>
+              <tr><td><h2 class="h2" data-slot="name"></h2></td></tr>
+              <tr><td class="gap-16"><p class="body" data-slot="description"></p></td></tr>
+              <tr>
+                <td class="gap-32">
+                  <table class="facts" role="presentation" width="100%" style="table-layout:fixed;">
+                    <tr><td class="fact" data-repeat="facts"><p class="fact-value" data-slot="value"></p><p class="fact-label" data-slot="unit"></p></td></tr>
+                  </table>
+                </td>
+              </tr>
+              <tr data-optional="price"><td class="gap-32"><p class="price"><span data-slot="price"></span><span data-optional="was">&nbsp;&nbsp;<span class="was" data-slot="was"></span></span></p></td></tr>
+              <tr>
+                <td class="gap-32" align="center">
+                  <table class="btn" role="presentation" align="center"><tr><td class="btn-td"><a class="btn-a" data-href="url" data-slot="button"></a></td></tr></table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr><td class="joint"><table role="presentation" width="100%"><tr><td class="rule">&nbsp;</td></tr></table></td></tr>
+</table>

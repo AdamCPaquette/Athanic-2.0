@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title data-slot="title"></title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Inter+Tight:wght@700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Frame ---------- */
+  html, body { margin: 0; padding: 0; background-color: #282828; }
+  body { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table { border-collapse: collapse; mso-table-lspace: 0; mso-table-rspace: 0; }
+  td { padding: 0; }
+  img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+  a { color: #ffffff; }
+  .ground { width: 100%; background-color: #282828; }
+  .container { width: 100%; max-width: 600px; margin: 0 auto; background-color: #282828; }
+  .preheader { display: none; font-size: 1px; line-height: 1px; max-height: 0; max-width: 0; opacity: 0; overflow: hidden; mso-hide: all; color: #282828; }
+
+  /* ---------- Section skeleton ---------- */
+  .sec { width: 100%; background-color: #282828; }
+  .gutter { padding: 0 20px; }
+  .card { width: 100%; background-color: #1d1d1d; }
+  .card-black { width: 100%; background-color: #0c0c0c; }
+  /* the joint every content section ends with: 12px, 2px rule inset 40px from the card, 12px */
+  .joint { padding: 12px 60px; }
+  .rule { height: 2px; line-height: 2px; font-size: 0; background-color: #343434; }
+
+  /* ---------- Inner spacing ---------- */
+  .pad { padding: 48px 45px; }
+  .pad-top { padding: 48px 45px 0; }
+  .pad-bottom { padding: 0 45px 48px; }
+  .pad-x { padding: 0 45px; }
+  .gap-12 { padding-top: 12px; }
+  .gap-16 { padding-top: 16px; }
+  .gap-20 { padding-top: 20px; }
+  .gap-24 { padding-top: 24px; }
+  .gap-32 { padding-top: 32px; }
+  .gap-40 { padding-top: 40px; }
+  .sp48 { height: 48px; font-size: 0; line-height: 0; }
+  .joint-tight { padding-top: 0; }
+  .pair-row { padding-bottom: 24px; }
+  .type-img { display: block; margin: 0 auto; width: 100%; max-width: 360px; height: auto; border: 0; }
+  .center { text-align: center; }
+  .full-img { display: block; width: 100%; max-width: 560px; height: auto; border: 0; }
+
+  /* ---------- Type ---------- */
+  .display { margin: 0; font-family: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; color: #ffffff; text-align: center; letter-spacing: -0.03em; }
+  .display-lead { display: block; font-size: 34px; line-height: 36px; letter-spacing: -0.02em; }
+  .display-word { display: block; font-size: 84px; line-height: 82px; letter-spacing: -0.045em; }
+  .split .display-lead { font-size: 26px; line-height: 28px; }
+  .split .display-word { font-size: 54px; line-height: 54px; }
+  .h2 { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 28px; line-height: 34px; font-weight: 700; color: #ffffff; text-align: center; letter-spacing: -0.01em; }
+  .h3 { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 20px; line-height: 26px; font-weight: 700; color: #ffffff; text-align: center; }
+  .body { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; font-weight: 400; color: #ffffff; text-align: center; }
+  .body strong, .body b { font-weight: 700; }
+  .fine { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12px; line-height: 18px; color: #d6d6d6; text-align: center; }
+  .label { margin: 0; font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 12px; line-height: 16px; font-weight: 500; color: #a8a8a8; text-transform: uppercase; letter-spacing: 0.08em; text-align: center; }
+  .quote-text { margin: 0; font-family: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 26px; line-height: 32px; font-weight: 700; color: #ffffff; text-align: center; letter-spacing: -0.02em; }
+  .code-line { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 20px; line-height: 26px; font-weight: 700; color: #ffffff; text-align: center; }
+
+  /* ---------- Buttons ---------- */
+  .btn { margin: 0 auto; }
+  .btn-td { background-color: #ffffff; border-radius: 0; text-align: center; }
+  .btn-a { display: block; padding: 18px 34px; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 18px; font-weight: 700; color: #000000; text-decoration: none; white-space: nowrap; }
+
+  /* ---------- Offer ---------- */
+  .code-box { margin: 0 auto; }
+  .code-td { background-color: #c7f0c4; padding: 16px 28px; text-align: center; }
+  .code { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 24px; line-height: 28px; font-weight: 700; color: #0c0c0d; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* ---------- Steps ---------- */
+  .step { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; color: #ffffff; text-align: center; }
+  .step-num { font-weight: 700; }
+
+  /* ---------- Facts strip (product-feature) ---------- */
+  .facts { width: 100%; border-top: 2px solid #343434; border-bottom: 2px solid #343434; }
+  .fact { padding: 18px 6px; text-align: center; vertical-align: top; }
+  .fact-value { margin: 0; font-family: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 26px; line-height: 30px; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; }
+  .fact-label { margin: 4px 0 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; line-height: 18px; color: #d6d6d6; }
+  .price { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 20px; line-height: 26px; font-weight: 700; color: #ffffff; text-align: center; }
+  .was { font-weight: 400; color: #a8a8a8; text-decoration: line-through; font-size: 16px; }
+
+  /* ---------- Tiles (product-pair, footer nav) ---------- */
+  .tiles { width: 100%; }
+  .tile { width: 268px; background-color: #1d1d1d; vertical-align: top; }
+  .tile-gap { width: 24px; font-size: 0; line-height: 0; }
+  .row-gap { height: 24px; font-size: 0; line-height: 0; }
+  .tile-img { display: block; width: 100%; max-width: 268px; height: auto; border: 0; }
+  .tile-text { padding: 20px 14px 26px; text-align: center; }
+  .tile-name { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; line-height: 22px; font-weight: 700; color: #ffffff; text-align: center; }
+  .tile-name a { color: #ffffff; text-decoration: none; }
+  .tile-detail { margin: 6px 0 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #d6d6d6; text-align: center; }
+
+  /* ---------- Rows (product-rows) ---------- */
+  .prow { border-top: 2px solid #343434; }
+  .prow-img-td { width: 132px; padding: 24px 0 24px 24px; vertical-align: middle; }
+  .prow-img { display: block; width: 132px; max-width: 132px; height: auto; border: 0; }
+  .prow-text { padding: 24px 24px 24px 24px; vertical-align: middle; text-align: left; }
+  .prow-name { margin: 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 18px; line-height: 24px; font-weight: 700; color: #ffffff; text-align: left; }
+  .prow-desc { margin: 6px 0 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #d6d6d6; text-align: left; }
+  .prow-meta { margin: 10px 0 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 20px; font-weight: 700; color: #ffffff; text-align: left; }
+  .prow-meta a { color: #ffffff; text-decoration: underline; white-space: nowrap; }
+  .rows-head { padding: 48px 45px 32px; }
+  .prow-price { white-space: nowrap; }
+
+  /* ---------- Split layouts ---------- */
+  .split-img-td { width: 197px; vertical-align: top; }
+  .split-img { display: block; width: 197px; max-width: 197px; height: auto; border: 0; }
+  .split-text { padding: 28px 30px 32px; vertical-align: middle; text-align: center; }
+  .hs-img-td { width: 270px; vertical-align: top; }
+  .hs-img { display: block; width: 270px; max-width: 270px; height: auto; border: 0; }
+  .hs-text { padding: 28px 26px 32px; vertical-align: middle; text-align: center; }
+  .logo-td { padding: 26px 0 0; text-align: center; }
+  .logo { display: block; margin: 0 auto; width: 64px; height: auto; border: 0; }
+
+  /* ---------- Header & footer ---------- */
+  .header-td { padding: 18px 20px 20px; text-align: center; }
+  .small-link { font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12px; line-height: 16px; color: #ffffff; text-decoration: underline; }
+  .nav-tile { width: 268px; background-color: #1d1d1d; padding: 36px 10px 38px; text-align: center; vertical-align: middle; }
+  .nav-tile a { display: block; text-decoration: none; color: #ffffff; }
+  .nav-icon { display: block; margin: 0 auto 10px; width: 30px; height: 30px; border: 0; }
+  .nav-label { font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; line-height: 22px; font-weight: 700; color: #ffffff; }
+  .social-td { padding: 36px 60px; }
+  .social-cell { text-align: center; width: 20%; }
+  .social-icon { display: inline-block; width: 36px; height: 36px; border: 0; }
+  .legal { padding: 14px 60px 0; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12px; line-height: 18px; color: #ffffff; text-align: left; }
+  .unsub { padding: 36px 20px 44px; font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 20px; color: #ffffff; text-align: center; }
+  .unsub a { color: #ffffff; text-decoration: underline; }
+
+  /* ---------- Phones ---------- */
+  @media only screen and (max-width: 620px) {
+    .gutter { padding: 0 12px !important; }
+    .joint { padding: 12px 40px !important; }
+    .joint-tight { padding-top: 0 !important; }
+    .pad { padding: 40px 24px !important; }
+    .pad-top { padding: 40px 24px 0 !important; }
+    .pad-bottom { padding: 0 24px 40px !important; }
+    .pad-x { padding: 0 24px !important; }
+    .display-lead { font-size: 26px !important; line-height: 28px !important; }
+    .display-word { font-size: 58px !important; line-height: 58px !important; }
+    .h2 { font-size: 24px !important; line-height: 30px !important; }
+    .quote-text { font-size: 22px !important; line-height: 28px !important; }
+    .code { font-size: 20px !important; line-height: 24px !important; }
+    .code-td { padding: 14px 18px !important; }
+    .sp48 { height: 40px !important; }
+    .pair-row { padding-bottom: 12px !important; }
+    .row-gap { height: 12px !important; }
+    .tile-text { padding: 16px 8px 20px !important; }
+    .tile-name { font-size: 15px !important; line-height: 20px !important; }
+    .tile-detail { font-size: 13px !important; line-height: 18px !important; }
+    .nav-tile { width: 50% !important; padding: 28px 6px 30px !important; }
+    .nav-label { font-size: 15px !important; }
+    .fact-value { font-size: 22px !important; line-height: 26px !important; }
+    .fact-label { font-size: 12px !important; line-height: 16px !important; }
+    .prow-img-td { width: 96px !important; padding: 20px 0 20px 16px !important; }
+    .prow-img { width: 96px !important; }
+    .prow-text { padding: 20px 16px !important; }
+    .prow-name { font-size: 16px !important; line-height: 22px !important; }
+    .stack { display: block !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+    .rows-head { padding: 40px 24px 28px !important; }
+    .tile { width: 48% !important; }
+    .tile-gap { width: 4% !important; }
+    .split-img-td.stack { padding: 32px 0 0 !important; }
+    .split-img { margin: 0 auto !important; width: 200px !important; }
+    .hs-img { width: 100% !important; max-width: 100% !important; }
+    .split-text { padding: 24px 24px 40px !important; }
+    .hs-text { padding: 36px 24px 40px !important; }
+    .social-td { padding: 32px 16px !important; }
+    .legal { padding: 14px 40px 0 !important; }
+  }
+</style>
+</head>
+<body class="body-root">
+<span class="preheader" data-slot="preheader"></span>
+<table class="ground" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td align="center" style="background-color:#282828;">
+      <table class="container" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center">
+        <tr>
+          <td>
+<!-- sections -->
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

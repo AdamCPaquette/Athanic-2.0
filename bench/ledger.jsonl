@@ -1,3 +1,4 @@
 {"run": "b2", "against": "real", "at": "2026-11-30T09:41:52.616Z", "wins": 2, "ties": 1, "losses": 1, "preference": 0.625, "passesAsReal": 1, "seatUsd": 0.937667, "n": 4, "judge": 2}
 {"run": "m1", "against": "real", "at": "2026-11-30T09:42:15.342Z", "wins": 2, "ties": 1, "losses": 1, "preference": 0.625, "passesAsReal": 0.875, "seatUsd": 0.9443154, "n": 4, "judge": 2}
 {"run": "m1", "against": "b2", "at": "2026-11-30T09:42:38.050Z", "wins": 2, "ties": 1, "losses": 1, "preference": 0.625, "passesAsReal": 1, "seatUsd": 0.9261836, "n": 4, "judge": 2}
+{"run":"b3","against":"real","at":"2026-11-30T09:59:38.075Z","wins":2,"ties":2,"losses":0,"preference":0.75,"passesAsReal":1,"seatUsd":0.9793656,"n":4,"judge":2}
