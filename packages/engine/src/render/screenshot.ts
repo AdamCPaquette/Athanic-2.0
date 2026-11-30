@@ -14,8 +14,10 @@ export interface ViewportSpec {
 }
 
 export const VIEWPORTS: ViewportSpec[] = [
-  { name: "desktop", width: 800, height: 1000, scale: 1.5 },
-  { name: "mobile", width: 390, height: 800, scale: 2 },
+  // 680px is a mail client's reading pane. At 2x, a 600px email is drawn 1200px wide, the
+  // same scale as the reference emails, so sizes can be compared directly between them.
+  { name: "desktop", width: 680, height: 750, scale: 2 },
+  { name: "mobile", width: 390, height: 750, scale: 2 },
 ];
 
 export interface ViewportRender {
@@ -86,6 +88,20 @@ export async function renderEmail(
         tileHeight: Math.round(viewport.height * viewport.scale),
         overlap: Math.round(60 * viewport.scale),
       });
+      if (viewport.name === "desktop") {
+        // The email alone, with no window around it: what a like-for-like comparison uses.
+        // Clipped, not resized: narrowing the window would trigger the email's mobile layout.
+        await page.screenshot({
+          path: path.join(outDir, "email-only.png"),
+          fullPage: true,
+          clip: {
+            x: metrics.containerLeft,
+            y: 0,
+            width: metrics.containerWidth,
+            height: metrics.scrollHeight,
+          },
+        });
+      }
       results.push({ viewport, full, overview, tiles, metrics });
       await context.close();
     }

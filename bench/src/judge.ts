@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { captureFull, runWithClaudeCli } from "@athanic/engine";
+import { runWithClaudeCli } from "@athanic/engine";
 import sharp, { type OverlayOptions } from "sharp";
 import { type BenchCase, listCases } from "./cases.ts";
 import { BENCH_ROOT, brandDir } from "./paths.ts";
@@ -96,30 +96,12 @@ const GAP = 40;
 const TILE = 1400;
 
 /**
- * Brings any email screenshot to one form: side gutters trimmed, 600px wide, re-encoded as
- * JPEG. Real and generated emails then differ only in their design, not in how they were
- * captured.
+ * Brings any email screenshot to one form: 600px wide, re-encoded as JPEG. Real and generated
+ * emails then differ only in their design, not in how they were captured. Nothing is cropped:
+ * generated emails are captured at their container's width, and the real ones arrive that way.
  */
 export async function normalise(file: string): Promise<Buffer> {
-  const meta = await sharp(file).metadata();
-  const width = meta.width ?? 0;
-  const height = meta.height ?? 0;
-  let left = 0;
-  let cropWidth = width;
-  try {
-    const { info } = await sharp(file)
-      .trim({ threshold: 12 })
-      .toBuffer({ resolveWithObject: true });
-    const offset = Math.abs(info.trimOffsetLeft ?? 0);
-    if (info.width >= width * 0.5) {
-      left = offset;
-      cropWidth = info.width;
-    }
-  } catch {
-    // An image with nothing to trim is used whole.
-  }
   return sharp(file)
-    .extract({ left, top: 0, width: cropWidth, height })
     .resize({ width: COLUMN })
     .flatten({ background: "#ffffff" })
     .jpeg({ quality: 80 })
@@ -174,7 +156,15 @@ async function judgeOnce(
   label: string,
 ): Promise<{ verdict: Verdict; seatUsd: number }> {
   const work = mkdtempSync(path.join(tmpdir(), "judge-"));
-  cpSync(c.briefFile, path.join(work, "brief.md"));
+  // The judge gets the campaign's purpose only. The full brief was written from the real
+  // email, and a judge holding both candidates to its details marks the real one unfairly.
+  const brief = readFileSync(c.briefFile, "utf8");
+  const section = (name: string) =>
+    brief.match(new RegExp(`## ${name}\\s+([\\s\\S]*?)(?=\\n## |$)`))?.[1]?.trim() ?? "";
+  writeFileSync(
+    path.join(work, "campaign.md"),
+    `# ${c.brandName}\n\n${section("Campaign")}\n\n${section("Goal")}\n`,
+  );
   mkdirSync(path.join(work, "brand"));
   const refs = path.join(brandDir(c.brand), "refs");
   readdirSync(refs).forEach((ref, i) => {
@@ -196,11 +186,7 @@ async function judgeOnce(
 }
 
 /** The screenshot a candidate is judged on: desktop reading width, no client chrome. */
-async function judgeShot(dir: string): Promise<string> {
-  const out = path.join(dir, "render", "judge-full.png");
-  if (!existsSync(out)) await captureFull(path.join(dir, "email.compiled.html"), out, 680, 2);
-  return out;
-}
+const judgeShot = (dir: string) => path.join(dir, "render", "email-only.png");
 
 /**
  * Compares every case of a run against an opponent: the real email the brand sent, or the
@@ -225,10 +211,10 @@ export async function judgeRun(
         against === "real"
           ? path.join(c.targetDir, "full.jpg")
           : existsSync(path.join(runDir(against), c.id, "result.json"))
-            ? await judgeShot(path.join(runDir(against), c.id))
+            ? judgeShot(path.join(runDir(against), c.id))
             : null;
       if (!opponentFile) continue;
-      const candidate = await normalise(await judgeShot(path.join(runDir(run), c.id)));
+      const candidate = await normalise(judgeShot(path.join(runDir(run), c.id)));
       const opponent = await normalise(opponentFile);
       const [first, second] = await Promise.all([
         judgeOnce(c, candidate, opponent, `judge:${run}/${c.id}:a`),

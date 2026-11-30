@@ -27,7 +27,7 @@ export async function writeSheets(runs: string[], only?: string[]): Promise<stri
   for (const c of listCases(only)) {
     const columns: { label: string; image: Buffer }[] = [];
     for (const run of runs) {
-      const shot = path.join(runDir(run), c.id, "render", "desktop-full.png");
+      const shot = path.join(runDir(run), c.id, "render", "email-only.png");
       if (existsSync(shot)) columns.push({ label: run, image: await normalise(shot) });
     }
     if (!columns.length) continue;

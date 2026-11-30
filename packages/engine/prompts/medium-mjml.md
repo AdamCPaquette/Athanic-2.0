@@ -24,7 +24,7 @@ You write one file, `email.mjml`: an MJML document. The compiler turns MJML into
 
 **Buttons and links**
 
-- Every link has a real destination from the brief or the brand's site. The footer includes an unsubscribe link and the brand's postal address.
+- Every link has a real destination from the brief or the brand's site. The footer includes an unsubscribe link and the brand's postal address. For the unsubscribe and view-in-browser links use the destinations `{{unsubscribe_url}}` and `{{view_in_browser_url}}`; they are replaced with the sending platform's own links at delivery.
 
 **Limits**
 

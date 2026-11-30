@@ -6,22 +6,10 @@ import { describe, expect, it } from "vitest";
 import { composePair, normalise } from "../src/judge.ts";
 
 describe("judge image preparation", () => {
-  it("trims side gutters and brings every email to one width", async () => {
+  it("brings every email to one width without cropping it", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "judge-"));
     const file = path.join(dir, "email.png");
-    // A 600px email centred on an 800px page.
-    await sharp({ create: { width: 800, height: 400, channels: 3, background: "#eeeeee" } })
-      .composite([
-        {
-          input: await sharp({
-            create: { width: 600, height: 400, channels: 3, background: "#224466" },
-          })
-            .png()
-            .toBuffer(),
-          left: 100,
-          top: 0,
-        },
-      ])
+    await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#f9f6ed" } })
       .png()
       .toFile(file);
     const meta = await sharp(await normalise(file)).metadata();

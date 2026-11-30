@@ -13,6 +13,9 @@ export interface TextSample {
 
 export interface DomMetrics {
   viewportWidth: number;
+  /** Width of the email's own container, in CSS pixels; the viewport width if it is fluid. */
+  containerWidth: number;
+  containerLeft: number;
   scrollWidth: number;
   scrollHeight: number;
   overflowing: { tag: string; text: string; right: number }[];
@@ -57,6 +60,19 @@ export async function measureDom(page: Page): Promise<DomMetrics> {
       return { color: "rgb(255, 255, 255)", onImage: false };
     };
 
+    // The email's container is the widest element that is narrower than the window.
+    let containerWidth = 0;
+    let containerLeft = 0;
+    for (const el of Array.from(document.body.querySelectorAll("table, td, div"))) {
+      const r = el.getBoundingClientRect();
+      const w = Math.round(r.width);
+      if (w >= 480 && w <= viewportWidth - 8 && w > containerWidth) {
+        containerWidth = w;
+        containerLeft = Math.round(r.left);
+      }
+    }
+    if (!containerWidth) containerWidth = viewportWidth;
+
     const overflowing: { tag: string; text: string; right: number }[] = [];
     for (const el of Array.from(document.body.querySelectorAll("*"))) {
       if (!visible(el)) continue;
@@ -97,6 +113,8 @@ export async function measureDom(page: Page): Promise<DomMetrics> {
 
     return {
       viewportWidth,
+      containerWidth,
+      containerLeft,
       scrollWidth: document.documentElement.scrollWidth,
       scrollHeight: document.documentElement.scrollHeight,
       overflowing: overflowing.slice(0, 20),

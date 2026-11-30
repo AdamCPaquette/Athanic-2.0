@@ -16,6 +16,8 @@ const compiled = (html = GOOD_HTML, bytes = html.length): CompileResult => ({
 
 const metrics = (over: Partial<DomMetrics> = {}): DomMetrics => ({
   viewportWidth: 390,
+  containerWidth: 390,
+  containerLeft: 0,
   scrollWidth: 390,
   scrollHeight: 2000,
   overflowing: [],

@@ -1,4 +1,6 @@
 #!/bin/sh
 # Runs the engine CLI from any directory, so a design agent can call `athanic render`.
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
+# Node fetch ignores HTTPS_PROXY unless told to honour it.
+[ -n "$HTTPS_PROXY" ] && export NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1
 exec "$ROOT/node_modules/.bin/tsx" "$ROOT/packages/engine/src/cli.ts" "$@"

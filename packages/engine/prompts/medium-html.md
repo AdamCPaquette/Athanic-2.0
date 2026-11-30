@@ -26,7 +26,7 @@ You write one file, `email.html`: a complete HTML document for email clients. A 
 **Buttons and links**
 
 - A button is an `<a>` inside a `<td>` that carries the background colour, radius and padding, so the whole button is clickable and survives every client.
-- Every link has a real destination from the brief or the brand's site. The footer includes an unsubscribe link and the brand's postal address.
+- Every link has a real destination from the brief or the brand's site. The footer includes an unsubscribe link and the brand's postal address. For the unsubscribe and view-in-browser links use the destinations `{{unsubscribe_url}}` and `{{view_in_browser_url}}`; they are replaced with the sending platform's own links at delivery.
 
 **Limits**
 

@@ -1,0 +1,213 @@
+<title>Athanic V0 Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a proofing table. Each case is a pair of proofs on a neutral mat, with the verdict bar pinned beneath it. */
+:root {
+  --mat: #e3e5e8;
+  --surface: #f6f7f8;
+  --ink: #16191d;
+  --muted: #5a626c;
+  --line: #c4c9cf;
+  --accent: #1f4fd8;
+  --accent-ink: #ffffff;
+  --mark: #0b7a4b;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --mat: #1b1e22; --surface: #24282d; --ink: #eceef0; --muted: #a0a8b2; --line: #3b4148; --accent: #7fa2ff; --accent-ink: #0d1220; --mark: #5fd3a0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --mat: #1b1e22; --surface: #24282d; --ink: #eceef0; --muted: #a0a8b2; --line: #3b4148; --accent: #7fa2ff; --accent-ink: #0d1220; --mark: #5fd3a0; color-scheme: dark; }
+
+body { background: var(--mat); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-block: 32px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 40px; }
+h1 { font-size: 28px; font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: 19px; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.intro { display: flex; flex-direction: column; gap: 12px; }
+.status { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); }
+.status strong { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.status .grow { flex: 1 1 200px; min-width: 0; }
+button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 10px 16px; cursor: pointer; min-height: 44px; }
+button:hover { border-color: var(--ink); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button:disabled { opacity: 0.5; cursor: default; }
+.case { display: flex; flex-direction: column; gap: 12px; }
+.case-head { display: flex; flex-direction: column; gap: 2px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.proof { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.proof img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); }
+.proof-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.who { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--mark); }
+.side-toggle { display: none; gap: 8px; }
+.bar { position: sticky; bottom: env(safe-area-inset-bottom, 0px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px; background: var(--surface); border: 1px solid var(--line); }
+.bar input { flex: 1 1 220px; min-width: 0; font: inherit; color: var(--ink); background: var(--mat); border: 1px solid var(--line); padding: 10px 12px; min-height: 44px; }
+.verdict { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-left: 3px solid var(--mark); background: var(--surface); }
+.verdict p { font-size: 14px; color: var(--muted); }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.figure { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.figure b { font-family: var(--mono); font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.notice { font-size: 14px; color: var(--muted); }
+@media (max-width: 700px) {
+  .side-toggle { display: flex; }
+  .pair[data-show="left"] { grid-template-columns: 1fr; }
+  .pair[data-show="right"] { grid-template-columns: 1fr; }
+  .pair[data-show="left"] .proof[data-side="right"], .pair[data-show="right"] .proof[data-side="left"] { display: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <span class="label">Athanic 2.0 · V0 engine review</span>
+    <h1>Which email would you send?</h1>
+    <p>Each pair shows two emails for the same campaign brief. One was sent by the brand. The other was designed by the Athanic engine from that brief, the brand kit and three of the brand's earlier emails. The sides are shuffled. Pick the one you would rather send, or say they are too close to call.</p>
+    <p class="notice">Your picks are saved as you go and are used to check whether the automated judge agrees with your eye.</p>
+  </header>
+
+  <div class="status" role="status">
+    <span class="grow">Picked <strong id="count">0</strong> of <strong id="total">0</strong></span>
+    <span class="notice" id="save-state"></span>
+    <button id="reveal" type="button" aria-pressed="false">Show which is which</button>
+  </div>
+
+  <section id="summary" class="summary" hidden></section>
+  <main id="cases" style="display:flex;flex-direction:column;gap:64px"></main>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const cases = DATA ? DATA.cases : [];
+const picks = {};
+let revealed = false;
+let db = null;
+
+const el = (tag, attrs = {}, text) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const pickedOf = (c, choice) => (choice === "tie" ? "tie" : choice === c.generated ? "athanic" : "real");
+
+function renderCase(c) {
+  const section = el("section", { class: "case", id: "case-" + c.id });
+  const head = el("div", { class: "case-head" });
+  head.append(el("span", { class: "label" }, c.brand), el("h2", {}, c.campaign || c.id));
+  const toggle = el("div", { class: "side-toggle", role: "group", "aria-label": "Which email to show" });
+  const pair = el("div", { class: "pair", "data-show": "left" });
+  for (const side of ["left", "right"]) {
+    const proof = el("div", { class: "proof", "data-side": side });
+    const top = el("div", { class: "proof-head" });
+    top.append(el("span", { class: "label" }, side), el("span", { class: "who", "data-who": side }));
+    const img = el("img", { src: c[side], alt: "Email on the " + side + " for " + c.brand, loading: "lazy" });
+    proof.append(top, img);
+    pair.append(proof);
+    const show = el("button", { type: "button", "aria-pressed": side === "left" ? "true" : "false" }, "Show " + side);
+    show.addEventListener("click", () => {
+      pair.setAttribute("data-show", side);
+      for (const b of toggle.children) b.setAttribute("aria-pressed", String(b === show));
+    });
+    toggle.append(show);
+  }
+  const bar = el("div", { class: "bar" });
+  for (const [choice, text] of [["left", "Left is better"], ["tie", "Too close to call"], ["right", "Right is better"]]) {
+    const b = el("button", { type: "button", "data-choice": choice, "aria-pressed": "false" }, text);
+    b.addEventListener("click", () => save(c, { choice }));
+    bar.append(b);
+  }
+  const note = el("input", { type: "text", id: "note-" + c.id, placeholder: "Optional note: what decided it?", "aria-label": "Note for " + c.brand });
+  note.addEventListener("change", () => { if (picks[c.id]) save(c, { note: note.value }); });
+  bar.append(note);
+  const verdict = el("div", { class: "verdict", hidden: "" });
+  section.append(head, toggle, pair, bar, verdict);
+  return section;
+}
+
+function paint() {
+  let done = 0;
+  for (const c of cases) {
+    const section = document.getElementById("case-" + c.id);
+    const pick = picks[c.id];
+    if (pick) done += 1;
+    for (const b of section.querySelectorAll("[data-choice]")) b.setAttribute("aria-pressed", String(pick?.choice === b.dataset.choice));
+    const note = section.querySelector("input");
+    if (pick?.note && document.activeElement !== note) note.value = pick.note;
+    for (const who of section.querySelectorAll("[data-who]")) who.textContent = revealed ? (who.dataset.who === c.generated ? "Athanic" : "Real email") : "";
+    const verdict = section.querySelector(".verdict");
+    verdict.hidden = !(revealed && c.judge);
+    if (revealed && c.judge) {
+      verdict.replaceChildren(el("span", { class: "label" }, "Automated judge: Athanic " + ({ win: "preferred", loss: "not preferred", tie: "level with the real email" }[c.judge.outcome] || c.judge.outcome)));
+      for (const reason of c.judge.reasons) verdict.append(el("p", {}, reason));
+    }
+  }
+  document.getElementById("count").textContent = String(done);
+  document.getElementById("total").textContent = String(cases.length);
+  const reveal = document.getElementById("reveal");
+  reveal.setAttribute("aria-pressed", String(revealed));
+  reveal.textContent = revealed ? "Hide which is which" : "Show which is which";
+  const summary = document.getElementById("summary");
+  summary.hidden = !revealed;
+  if (revealed) {
+    const tally = { athanic: 0, tie: 0, real: 0 };
+    let agree = 0, judged = 0;
+    for (const c of cases) {
+      const pick = picks[c.id];
+      if (!pick) continue;
+      const mine = pickedOf(c, pick.choice);
+      tally[mine] += 1;
+      if (c.judge) { judged += 1; if ({ win: "athanic", loss: "real", tie: "tie" }[c.judge.outcome] === mine) agree += 1; }
+    }
+    const figure = (value, text) => { const f = el("div", { class: "figure" }); f.append(el("b", {}, String(value)), el("span", { class: "label" }, text)); return f; };
+    summary.replaceChildren(
+      figure(tally.athanic, "You preferred Athanic"),
+      figure(tally.tie, "Too close to call"),
+      figure(tally.real, "You preferred the real email"),
+      figure(judged ? Math.round((agree / judged) * 100) + "%" : "n/a", "Judge agreed with you"),
+    );
+  }
+}
+
+async function save(c, change) {
+  const next = { ...(picks[c.id] || {}), ...change };
+  if (!next.choice) return;
+  next.picked = pickedOf(c, next.choice);
+  next.at = new Date().toISOString();
+  picks[c.id] = next;
+  paint();
+  const state = document.getElementById("save-state");
+  try { localStorage.setItem("athanic-picks-" + DATA.run, JSON.stringify(picks)); } catch {}
+  if (!db) { state.textContent = "Saved in this browser only"; return; }
+  try {
+    await db.doc("picks/" + c.id).set({ run: DATA.run, case: c.id, choice: next.choice, picked: next.picked, note: next.note || "", at: next.at });
+    state.textContent = "Saved";
+  } catch (error) {
+    state.textContent = "Could not save to the page: " + (error && error.code ? error.code : "error") + ". Kept in this browser.";
+  }
+}
+
+function start() {
+  const host = document.getElementById("cases");
+  for (const c of cases) host.append(renderCase(c));
+  try { Object.assign(picks, JSON.parse(localStorage.getItem("athanic-picks-" + DATA.run) || "{}")); } catch {}
+  document.getElementById("reveal").addEventListener("click", () => { revealed = !revealed; paint(); });
+  paint();
+  if (!window.claude || !window.claude.use) return;
+  const state = document.getElementById("save-state");
+  window.claude.use("db").then(async (handle) => {
+    db = handle;
+    if (!db) { state.textContent = "Saving in this browser only"; return; }
+    try {
+      const snap = await db.collection("picks").get();
+      for (const doc of snap.docs) {
+        const d = doc.data();
+        if (d && d.run === DATA.run && typeof d.choice === "string") picks[doc.id] = { choice: d.choice, note: typeof d.note === "string" ? d.note : "", picked: d.picked, at: d.at };
+      }
+      paint();
+    } catch {}
+  });
+}
+if (DATA) start();
+</script>
