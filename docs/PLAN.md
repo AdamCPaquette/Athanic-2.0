@@ -82,7 +82,8 @@ This is the product. Everything else is plumbing around it.
 
 ### 4.1 Design per brief, from references
 
-- One design agent, on the strongest available model with extended thinking, owns the whole email: narrative, structure, layout, copy and image direction.
+- One design agent owns the whole email: narrative, structure, layout, copy and image direction. It is proven first on Claude Opus 5.5. Fable-class models are too expensive for production, so they are not used in this role.
+- Once Opus succeeds, cheaper frontier models and open-source models are compared against its results on the same benchmark. The agent's contract is kept small for that reason: a system prompt, a working directory of files, and a few commands, with nothing tied to one vendor's harness.
 - Its inputs are the brief, a compact brand kit, and **images of the brand's real emails**. Exemplars arrive as pixels because adjectives and enums did not transfer a brand's character in Cinder.
 - A small set of cross-brand craft exemplars is retrieved by campaign type, so the agent has seen how strong product-drop, editorial and promotional emails are built.
 
@@ -118,7 +119,7 @@ The modes are compared on quality against real emails, consistency across sends 
 
 - The design agent writes each image brief knowing the slot: aspect ratio, where text overlays, what sits next to it.
 - Real brand and product imagery is used where it exists. Generation fills the gaps, steered by the brand's own images as references.
-- Image generation sits behind a provider adapter. V0 bakes off Google's Gemini image models (up to 14 reference images) against OpenAI GPT Image (what Cinder used, so a known baseline). FLUX.2 can be added later behind the same adapter.
+- Images come from OpenAI's current image model (GPT Image 2.6), with no bake-off. The call sits behind one module so another provider can be added later.
 - Text baked into images is opt-in and verified by reading it back.
 
 ### 4.6 ESP neutrality
@@ -155,7 +156,8 @@ One command, one ledger, bounded cost.
 - **No agents as process.** The judge is a script making one model call per comparison. A full run is 12 generations and about 50 short judge calls.
 - **Hard budget cap** per run, enforced in code. Generations are cached by engine version, brand and brief, so unchanged cases cost nothing.
 - **Smoke first.** The 4-case subset runs during iteration; the full set runs before a release.
-- **V0 ceiling: $100** across all experiments and runs. Spend is logged per run and work stops at the ceiling.
+- **All model work in testing runs on the Claude subscription seat**, through headless runs of Opus 5.5. A Claude API key is swapped in only for production. Seat usage is still logged at list price, so cost per email is known before production.
+- **V0 ceiling: $100 of billed spend**, which is now image generation only. Spend is logged per run and work stops at the ceiling.
 - **Rule:** an engine change needs a Bench result in its PR. Nothing else gates a merge except CI.
 
 A design-critic persona (a peer agent reading the gallery as a creative director) is used once per version for qualitative notes, not per change.
@@ -173,7 +175,8 @@ A design-critic persona (a peer agent reading the gallery as a creative director
 | Database | Railway Postgres, Drizzle, row-level security by account | Same tenancy guarantee as before with less machinery |
 | Object storage | Railway Buckets (S3-compatible) | Buckets are private, so assets are served through an app route; ESP re-hosting covers sent mail |
 | Auth | Better Auth, storing users and organisations in Railway Postgres | No extra vendor; organisations, roles and invitations built in |
-| Models | Claude for design and judging; image provider behind an adapter | Tiering decided by the Bench |
+| Models | Claude Opus 5.5 for design and judging, on the seat in testing and by API key in production; OpenAI GPT Image for imagery | Cheaper and open-source design models are compared once Opus clears the bar |
+| Presentation layer | Out of scope for this workstream | The app's UI gets its own research and planning step and a Claude design session that produces a prototype and design system. This workstream builds the engine, the benchmark and the platform, and implements the UI against that hand-off |
 | Environments | Production plus per-PR preview environments; add staging when real users exist | PR environments get isolated buckets and databases |
 | Deploys | Railway deploys from `main`; I merge my own PRs once CI is green | Destructive or irreversible actions still wait for you |
 | CI | Typecheck, lint, unit tests, one end-to-end smoke | Kept small on purpose |
@@ -186,8 +189,9 @@ Each version ends with a deployed or runnable result, a Bench run, a gallery, an
 
 | Version | Scope | Exit criteria |
 |---|---|---|
-| **V0 — Prove the engine** | Command-line engine and the Bench. No app. Benchmark set built; render-look-revise loop; medium bake-off; three-mode creativity test; image-provider bake-off | You judge a clear majority of the 12 emails sendable with light edits; win-or-tie against real emails is measured and becomes the baseline; a default creativity mode is chosen on evidence; cost and time per email are known |
+| **V0 — Prove the engine** | Command-line engine and the Bench. No app. Benchmark set built; render-look-revise loop; medium bake-off; three-mode creativity test | You judge a clear majority of the 12 emails sendable with light edits; win-or-tie against real emails is measured and becomes the baseline; a default creativity mode is chosen on evidence; cost and time per email are known |
 | **V1 — Foundation and brand onboarding** | Railway project, auth, accounts, brands; intake from URL and uploads; brand kit review and correction; asset library | A new brand goes from URL to an approved kit in the deployed app; Bench results from extracted kits match hand-built kits |
+| **Design hand-off** *(separate workstream)* | UI research and planning, then a Claude design session producing a prototype and design system | Arrives before V1's screens are built; V1 backend work does not wait on it |
 | **V2 — Campaign studio** | Brief to designed email with live progress; desktop, mobile and dark previews; chat for structural changes; click-to-edit for text, images, links and buttons; version history; HTML export | A campaign is briefed, refined and exported end to end without leaving the app |
 | **V3 — Sections library** | Save sections with slots; manage the library; the creativity mode V0 chose as default, with the others as a per-brand setting if warranted; agent reuse | Campaigns built from library sections stay consistent across sends and still pass the Bench |
 | **V4 — ESP delivery** | Klaviyo adapter, then a second ESP to prove neutrality | A campaign lands in both ESPs as an editable template with hosted images |
@@ -211,7 +215,9 @@ Each version ends with a deployed or runnable result, a Bench run, a gallery, an
 
 | Need | When |
 |---|---|
-| Anthropic, Google Gemini and OpenAI API keys, added as secrets on this cloud environment | V0, before the first benchmark run |
+| OpenAI API key for image generation | Provided 2026-11-30 |
+| Claude API key | Production only; testing runs on the seat |
+| UI prototype and design system from the design workstream | Before V1's screens are built |
 | Railway access (project token or GitHub-connected project) | V1 |
 | A Klaviyo test account | V4 |
 | About 12 blind picks on the gallery at each version | Every version |
@@ -243,11 +249,14 @@ Founder decisions, 2026-11-30.
 | Classic Outlook | Graceful degradation: readable and on-brand, not identical |
 | First market | DTC ecommerce on Klaviyo, for both the benchmark brands and the first ESP adapter |
 | Auth | Better Auth in Railway Postgres |
-| Image providers in the V0 bake-off | Google Gemini image and OpenAI GPT Image |
+| Image provider | OpenAI's latest image model, no bake-off |
+| Where model work runs | This Claude seat for all testing; a Claude API key only for production |
+| Design agent model | Opus 5.5 first. Fable-class is too expensive for production. Cheaper frontier and open-source models are compared against Opus once it succeeds |
+| Presentation layer | Not this workstream. Separate research and planning, then a Claude design session for the prototype and design system |
 | Merging and deploys | I merge my own PRs when CI is green; Railway deploys from `main` |
-| V0 model and image spend | $100 ceiling |
+| V0 billed spend | $100 ceiling, now image generation only |
 
-Still open, to be settled by V0 evidence rather than by opinion: the authoring medium, the default creativity mode, the image provider, and which model tier each step needs.
+Still open, to be settled by V0 evidence rather than by opinion: the authoring medium, the default creativity mode, and which cheaper model can replace Opus in each step.
 
 ---
 

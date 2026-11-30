@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the bench CLI from any directory, so a preparation agent can call `bench grab`.
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+exec "$ROOT/node_modules/.bin/tsx" "$ROOT/bench/src/cli.ts" "$@"

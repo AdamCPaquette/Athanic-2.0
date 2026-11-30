@@ -1,0 +1,28 @@
+{
+  "brand": "Aesop",
+  "site": "https://www.aesop.com",
+  "refs": [
+    {
+      "id": "ref-1",
+      "page": "https://emaillove.com/email-inspiration-from-aesop-29"
+    },
+    {
+      "id": "ref-2",
+      "page": "https://emaillove.com/email-inspiration-from-aesop-50"
+    },
+    {
+      "id": "ref-3",
+      "page": "https://emaillove.com/email-inspiration-from-aesop-46"
+    }
+  ],
+  "heldout": [
+    {
+      "id": "target-1",
+      "page": "https://emaillove.com/email-inspiration-from-aesop-49"
+    },
+    {
+      "id": "target-2",
+      "page": "https://emaillove.com/email-inspiration-from-aesop-47"
+    }
+  ]
+}

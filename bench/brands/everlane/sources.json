@@ -1,0 +1,28 @@
+{
+  "brand": "Everlane",
+  "site": "https://www.everlane.com",
+  "refs": [
+    {
+      "id": "ref-1",
+      "page": "https://emaillove.com/email-inspiration-from-everlane-33"
+    },
+    {
+      "id": "ref-2",
+      "page": "https://emaillove.com/email-inspiration-from-everlane-63"
+    },
+    {
+      "id": "ref-3",
+      "page": "https://emaillove.com/email-inspiration-from-everlane-60"
+    }
+  ],
+  "heldout": [
+    {
+      "id": "target-1",
+      "page": "https://emaillove.com/email-inspiration-from-everlane-62"
+    },
+    {
+      "id": "target-2",
+      "page": "https://emaillove.com/email-inspiration-from-everlane-64"
+    }
+  ]
+}

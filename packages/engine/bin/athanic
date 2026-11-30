@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the engine CLI from any directory, so a design agent can call `athanic render`.
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
+exec "$ROOT/node_modules/.bin/tsx" "$ROOT/packages/engine/src/cli.ts" "$@"

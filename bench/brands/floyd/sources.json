@@ -1,0 +1,28 @@
+{
+  "brand": "Floyd",
+  "site": "https://floydhome.com",
+  "refs": [
+    {
+      "id": "ref-1",
+      "page": "https://emaillove.com/email-inspiration-from-floyd-101"
+    },
+    {
+      "id": "ref-2",
+      "page": "https://emaillove.com/email-inspiration-from-floyd-104"
+    },
+    {
+      "id": "ref-3",
+      "page": "https://emaillove.com/email-inspiration-from-floyd-115"
+    }
+  ],
+  "heldout": [
+    {
+      "id": "target-1",
+      "page": "https://emaillove.com/email-inspiration-from-floyd-103"
+    },
+    {
+      "id": "target-2",
+      "page": "https://emaillove.com/email-inspiration-from-floyd-116"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "brand": "Magic Spoon",
+  "site": "https://magicspoon.com",
+  "refs": [
+    {
+      "id": "ref-1",
+      "page": "https://emaillove.com/email-inspiration-from-magic-spoon-119"
+    },
+    {
+      "id": "ref-2",
+      "page": "https://emaillove.com/email-inspiration-from-magic-spoon-132"
+    },
+    {
+      "id": "ref-3",
+      "page": "https://emaillove.com/email-inspiration-from-magic-spoon-120"
+    }
+  ],
+  "heldout": [
+    {
+      "id": "target-1",
+      "page": "https://emaillove.com/email-inspiration-from-magic-spoon-134"
+    },
+    {
+      "id": "target-2",
+      "page": "https://emaillove.com/email-inspiration-from-magic-spoon-135"
+    }
+  ]
+}

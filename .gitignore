@@ -1,0 +1,10 @@
+node_modules/
+.cache/
+bench/runs/
+# Third-party brand material is fetched from bench/brands/*/sources.json, never committed.
+bench/brands/*/refs/
+bench/brands/*/heldout/
+bench/brands/*/assets/
+.env*
+*.log
+bench/cases/*/assets/

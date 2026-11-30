@@ -1,0 +1,44 @@
+import { existsSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { BENCH_ROOT, brandDir, readSources } from "./paths.ts";
+
+export interface BenchCase {
+  id: string;
+  brand: string;
+  brandName: string;
+  briefFile: string;
+  assetsDir: string;
+  /** The real email the brand sent for this brief. The designer never sees it. */
+  targetDir: string;
+}
+
+/** The smoke subset: one case from each of four visually different brands. */
+export const SMOKE = ["aesop-1", "graza-1", "huel-1", "floyd-1"];
+
+export function listCases(filter?: string[]): BenchCase[] {
+  const root = path.join(BENCH_ROOT, "cases");
+  const ids = readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(path.join(root, d.name, "brief.md")))
+    .map((d) => d.name)
+    .sort();
+  const wanted = filter?.includes("smoke") ? SMOKE : filter;
+  return ids
+    .filter(
+      (id) => !wanted?.length || wanted.includes(id) || wanted.includes(id.replace(/-\d+$/, "")),
+    )
+    .map((id) => {
+      const brand = id.replace(/-\d+$/, "");
+      const n = Number(id.match(/-(\d+)$/)?.[1] ?? 1);
+      const sources = readSources(brand);
+      const target = sources.heldout[n - 1];
+      if (!target) throw new Error(`Case ${id} has no held-out email`);
+      return {
+        id,
+        brand,
+        brandName: sources.brand,
+        briefFile: path.join(root, id, "brief.md"),
+        assetsDir: path.join(root, id, "assets"),
+        targetDir: path.join(brandDir(brand), "heldout", target.id),
+      };
+    });
+}
