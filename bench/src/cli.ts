@@ -7,6 +7,7 @@ import { grabPage } from "./grab.ts";
 import { judgeRun } from "./judge.ts";
 import { stockLibraries } from "./library.ts";
 import { prep } from "./prep.ts";
+import { buildReview } from "./review.ts";
 import { runBench } from "./run.ts";
 import { writeSheets } from "./sheet.ts";
 
@@ -23,6 +24,7 @@ const USAGE = `bench <command>
                               Blind pairwise comparison, both orderings, on the seat.
   sheet <run> [run...] [--cases a,b]
                               One image per case: each run's email beside the real one.
+  review <run>                Build the blind review page: generated beside real, sides shuffled.
   grab <url> <dir>            Save a public page's screenshot, images, text, fonts and colours.
 `;
 
@@ -76,6 +78,10 @@ async function main(): Promise<void> {
       allowPositionals: true,
     });
     await writeSheets(positionals, values.cases?.split(","));
+    return;
+  }
+  if (command === "review" && rest[0]) {
+    await buildReview(rest[0]);
     return;
   }
   console.log(USAGE);
