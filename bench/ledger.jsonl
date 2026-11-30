@@ -7,3 +7,4 @@
 {"run":"h1","against":"real","at":"2026-11-30T10:10:35.817Z","wins":3,"ties":1,"losses":0,"preference":0.875,"passesAsReal":1,"seatUsd":0.996478,"n":4,"judge":2}
 {"run":"l1","against":"b2","at":"2026-11-30T10:10:58.796Z","wins":3,"ties":1,"losses":0,"preference":0.875,"passesAsReal":1,"seatUsd":0.9817724,"n":4,"judge":2}
 {"run":"h1","against":"b2","at":"2026-11-30T10:11:21.789Z","wins":2,"ties":1,"losses":1,"preference":0.6875,"passesAsReal":1,"seatUsd":0.9812686,"n":4,"judge":2}
+{"run":"v0","against":"real","at":"2026-11-30T14:41:02.257Z","wins":10,"ties":1,"losses":1,"preference":0.875,"passesAsReal":1,"seatUsd":3.1573154,"n":12,"judge":2}
