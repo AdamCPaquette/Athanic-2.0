@@ -196,7 +196,13 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const build = await buildEmail(sourceFile, path.join(req.workDir, "render"));
   // Costs come from the ledger, not from this process, so a resumed job reports its true total.
   const mine = (label: string | undefined, suffix: string) =>
-    [`design:${req.label}`, `review:${req.label}`, `design:${req.label}:revise`].some(
+    [
+      `design:${req.label}`,
+      `review:${req.label}`,
+      `design:${req.label}:revise`,
+      `inspect:design:${req.label}`,
+      `inspect:design:${req.label}:revise`,
+    ].some(
       (job) => label === `${job}${suffix}` || (suffix === "|" && label?.startsWith(`${job}|`)),
     );
   const ledger = readSpend();

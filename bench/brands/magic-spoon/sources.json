@@ -1,6 +1,7 @@
 {
   "brand": "Magic Spoon",
   "site": "https://magicspoon.com",
+  "cohort": 1,
   "refs": [
     {
       "id": "ref-1",

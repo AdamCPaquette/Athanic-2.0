@@ -1,6 +1,7 @@
 {
   "brand": "Huel",
   "site": "https://huel.com",
+  "cohort": 1,
   "refs": [
     {
       "id": "ref-1",

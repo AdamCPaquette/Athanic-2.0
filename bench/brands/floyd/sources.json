@@ -1,6 +1,7 @@
 {
   "brand": "Floyd",
   "site": "https://floydhome.com",
+  "cohort": 1,
   "refs": [
     {
       "id": "ref-1",

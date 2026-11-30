@@ -1,6 +1,7 @@
 {
   "brand": "Graza",
   "site": "https://www.graza.co",
+  "cohort": 1,
   "refs": [
     {
       "id": "ref-1",

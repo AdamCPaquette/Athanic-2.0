@@ -1,0 +1,43 @@
+{
+  "brand": "Liquid Death",
+  "site": "https://liquiddeath.com",
+  "cohort": 2,
+  "refs": [
+    {
+      "id": "ref-1",
+      "page": "https://emaillove.com/liquid-death-email-design-10"
+    },
+    {
+      "id": "ref-2",
+      "page": "https://emaillove.com/liquid-death-email-design-9"
+    },
+    {
+      "id": "ref-3",
+      "page": "https://emaillove.com/liquid-death-email-design-8"
+    }
+  ],
+  "heldout": [
+    {
+      "id": "target-1",
+      "page": "https://emaillove.com/liquid-death-email-design-12"
+    },
+    {
+      "id": "target-2",
+      "page": "https://emaillove.com/liquid-death-email-design-11"
+    }
+  ],
+  "judge": [
+    {
+      "id": "judge-1",
+      "page": "https://emaillove.com/liquid-death-email-design-7"
+    },
+    {
+      "id": "judge-2",
+      "page": "https://emaillove.com/liquid-death-email-design-6"
+    },
+    {
+      "id": "judge-3",
+      "page": "https://emaillove.com/liquid-death-email-design-5"
+    }
+  ]
+}

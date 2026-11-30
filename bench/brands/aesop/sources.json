@@ -1,6 +1,7 @@
 {
   "brand": "Aesop",
   "site": "https://www.aesop.com",
+  "cohort": 1,
   "refs": [
     {
       "id": "ref-1",

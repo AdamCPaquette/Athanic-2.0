@@ -1,0 +1,43 @@
+{
+  "brand": "Allbirds",
+  "site": "https://www.allbirds.com",
+  "cohort": 2,
+  "refs": [
+    {
+      "id": "ref-1",
+      "page": "https://emaillove.com/email-inspiration-from-allbirds-155"
+    },
+    {
+      "id": "ref-2",
+      "page": "https://emaillove.com/email-inspiration-from-allbirds-154"
+    },
+    {
+      "id": "ref-3",
+      "page": "https://emaillove.com/email-inspiration-from-allbirds-153"
+    }
+  ],
+  "heldout": [
+    {
+      "id": "target-1",
+      "page": "https://emaillove.com/email-inspiration-from-allbirds-157"
+    },
+    {
+      "id": "target-2",
+      "page": "https://emaillove.com/email-inspiration-from-allbirds-156"
+    }
+  ],
+  "judge": [
+    {
+      "id": "judge-1",
+      "page": "https://emaillove.com/email-inspiration-from-allbirds-152"
+    },
+    {
+      "id": "judge-2",
+      "page": "https://emaillove.com/email-inspiration-from-allbirds-151"
+    },
+    {
+      "id": "judge-3",
+      "page": "https://emaillove.com/email-inspiration-from-allbirds-150"
+    }
+  ]
+}

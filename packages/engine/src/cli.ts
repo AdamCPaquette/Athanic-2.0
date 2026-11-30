@@ -2,6 +2,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { type BuildOutput, buildEmail, findSource } from "./build.ts";
 import { cropImage, dominantColours } from "./images/inspect.ts";
+import { inspectImage } from "./images/inspect-image.ts";
 import { generateImage, type ImageQuality } from "./images/openai.ts";
 
 function printBuild(out: BuildOutput): void {
@@ -74,6 +75,23 @@ async function main(): Promise<void> {
     console.log(
       `Wrote ${result.out} — ${result.width}x${result.height}, ${Math.round(result.bytes / 1000)}KB${result.cached ? " (cached)" : ""}`,
     );
+    if (process.env.ATHANIC_INSPECT !== "0") {
+      const inspection = await inspectImage({
+        image: result.out,
+        brief: values.prompt,
+        refs: values.ref,
+        label: `inspect:${process.env.ATHANIC_LABEL ?? "manual"}`,
+      });
+      if (inspection.pass) {
+        console.log("Inspection: passed.");
+      } else {
+        console.log("Inspection: FAILED. Do not use this image as it is.");
+        for (const defect of inspection.defects) console.log(`  - ${defect}`);
+        console.log(
+          "Remake it with a brief that rules these out, or use a supplied photograph instead.",
+        );
+      }
+    }
     return;
   }
   if (command === "palette" && rest[0]) {

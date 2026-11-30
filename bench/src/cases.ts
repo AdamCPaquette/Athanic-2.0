@@ -22,9 +22,18 @@ export function listCases(filter?: string[]): BenchCase[] {
     .map((d) => d.name)
     .sort();
   const wanted = filter?.includes("smoke") ? SMOKE : filter;
+  // "cohort2" selects every case of the brands in cohort 2.
+  const cohorts = (wanted ?? [])
+    .map((w) => Number(w.match(/^cohort(\d+)$/)?.[1]))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const brandOf = (id: string) => id.replace(/-\d+$/, "");
   return ids
     .filter(
-      (id) => !wanted?.length || wanted.includes(id) || wanted.includes(id.replace(/-\d+$/, "")),
+      (id) =>
+        !wanted?.length ||
+        wanted.includes(id) ||
+        wanted.includes(brandOf(id)) ||
+        cohorts.includes(readSources(brandOf(id)).cohort ?? 1),
     )
     .map((id) => {
       const brand = id.replace(/-\d+$/, "");

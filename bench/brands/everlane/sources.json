@@ -1,6 +1,7 @@
 {
   "brand": "Everlane",
   "site": "https://www.everlane.com",
+  "cohort": 1,
   "refs": [
     {
       "id": "ref-1",

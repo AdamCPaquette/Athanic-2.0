@@ -13,6 +13,8 @@ export interface SourceEmail {
 export interface BrandSources {
   brand: string;
   site: string;
+  /** Which benchmark cohort the brand belongs to. Cohort 1 tuned the engine and the judge. */
+  cohort?: number;
   /** Emails the designer studies. */
   refs: SourceEmail[];
   /** The real emails the designer is compared against and never sees. */

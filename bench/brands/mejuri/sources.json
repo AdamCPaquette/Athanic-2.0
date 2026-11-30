@@ -1,0 +1,43 @@
+{
+  "brand": "Mejuri",
+  "site": "https://mejuri.com",
+  "cohort": 2,
+  "refs": [
+    {
+      "id": "ref-1",
+      "page": "https://emaillove.com/email-inspiration-from-mejuri-126"
+    },
+    {
+      "id": "ref-2",
+      "page": "https://emaillove.com/email-inspiration-from-mejuri-125"
+    },
+    {
+      "id": "ref-3",
+      "page": "https://emaillove.com/email-inspiration-from-mejuri-124"
+    }
+  ],
+  "heldout": [
+    {
+      "id": "target-1",
+      "page": "https://emaillove.com/email-inspiration-from-mejuri-128"
+    },
+    {
+      "id": "target-2",
+      "page": "https://emaillove.com/email-inspiration-from-mejuri-127"
+    }
+  ],
+  "judge": [
+    {
+      "id": "judge-1",
+      "page": "https://emaillove.com/email-inspiration-from-mejuri-123"
+    },
+    {
+      "id": "judge-2",
+      "page": "https://emaillove.com/email-inspiration-from-mejuri-122"
+    },
+    {
+      "id": "judge-3",
+      "page": "https://emaillove.com/email-inspiration-from-mejuri-121"
+    }
+  ]
+}
