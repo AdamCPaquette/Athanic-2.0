@@ -91,6 +91,12 @@ const VERDICT_SCHEMA = {
   },
 };
 
+/**
+ * Bumped whenever the judge's prompt or inputs change. Ledger rows from different versions
+ * are not comparable.
+ */
+export const JUDGE_VERSION = 2;
+
 const COLUMN = 600;
 const GAP = 40;
 const TILE = 1400;
@@ -264,7 +270,7 @@ export async function judgeRun(
   const { cases: _cases, ...row } = summary;
   appendFileSync(
     path.join(BENCH_ROOT, "ledger.jsonl"),
-    `${JSON.stringify({ ...row, n: judgements.length })}\n`,
+    `${JSON.stringify({ ...row, n: judgements.length, judge: JUDGE_VERSION })}\n`,
   );
   console.log(
     `\n${run} vs ${against}: ${summary.wins} wins, ${summary.ties} ties, ${summary.losses} losses of ${judgements.length}. Preference ${summary.preference.toFixed(2)}, passes as real ${(summary.passesAsReal * 100).toFixed(0)}%.`,
