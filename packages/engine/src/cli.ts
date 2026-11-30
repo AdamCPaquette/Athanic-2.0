@@ -1,6 +1,6 @@
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { type BuildOutput, buildEmail } from "./build.ts";
+import { type BuildOutput, buildEmail, findSource } from "./build.ts";
 import { cropImage, dominantColours } from "./images/inspect.ts";
 import { generateImage, type ImageQuality } from "./images/openai.ts";
 
@@ -23,8 +23,8 @@ function printBuild(out: BuildOutput): void {
 
 const USAGE = `athanic <command>
 
-  render [file]         Compile email.html or email.mjml, screenshot it at desktop and mobile
-                        widths into ./render, and run the floor checks.
+  render [file]         Compile the email (email.json, email.mjml or email.html), screenshot it
+                        at desktop and mobile widths into ./render, and run the floor checks.
   image                 Generate an image.
       --prompt <text>   What to make (required)
       --out <file>      Where to write it: .jpg, or .png to keep transparency (required)
@@ -41,7 +41,10 @@ const USAGE = `athanic <command>
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   if (command === "render") {
-    const out = await buildEmail(rest[0] ?? "email.html");
+    const source = rest[0] ?? findSource(process.cwd());
+    if (!source)
+      throw new Error("Nothing to render: no email.json, email.mjml or email.html here.");
+    const out = await buildEmail(source);
     printBuild(out);
     return;
   }

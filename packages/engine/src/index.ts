@@ -9,12 +9,16 @@ export { type BuildOutput, buildEmail } from "./build.ts";
 export { type CheckReport, checkEmail, type Finding } from "./check/index.ts";
 export { type CompileResult, compileEmail, type Medium } from "./compile/index.ts";
 export {
+  buildLibrary,
+  type DesignMode,
   type DesignRequest,
   type DesignResult,
   designEmail,
   designerSystemPrompt,
+  type LibraryRequest,
 } from "./design/design.ts";
 export { generateImage, type ImageRequest, type ImageResult } from "./images/openai.ts";
+export { assembleEmail, type EmailSpec, listSections } from "./library/assemble.ts";
 export { launchBrowser } from "./render/browser.ts";
 export { captureFull, renderEmail, type ViewportRender } from "./render/screenshot.ts";
 export { sliceIntoTiles, writeOverview } from "./render/tiles.ts";

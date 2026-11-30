@@ -1,0 +1,3 @@
+**4. Build** `email.html` following the medium rules below. Write real, finished copy in the brand's voice. Take every fact from the brief; invent none.
+
+The brand keeps a section library in `brand/library/`: `index.md` describes each section, each `<name>.html` is its markup, and `shell.html` holds the document wrapper and shared styles. The library is how the brand stays consistent from send to send. Use a library section wherever one serves this email, as it stands or adapted, and design a new section wherever the library has nothing right for this message. Start from `shell.html` so the shared styles, header and footer carry over. Replace every `data-slot`, `data-href`, `data-optional` and `data-repeat` marker with real content; none may remain in your file.

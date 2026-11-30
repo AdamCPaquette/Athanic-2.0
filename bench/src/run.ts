@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { designEmail, type Medium } from "@athanic/engine";
+import { type DesignMode, designEmail, type Medium } from "@athanic/engine";
 import { type BenchCase, listCases } from "./cases.ts";
 import { brandDir, RUNS_DIR } from "./paths.ts";
 
@@ -8,6 +8,7 @@ export interface RunOptions {
   name: string;
   cases?: string[];
   medium?: Medium;
+  mode?: DesignMode;
   model?: string;
   concurrency?: number;
   effort?: "medium" | "high" | "xhigh";
@@ -29,6 +30,7 @@ export interface RunSummary {
   name: string;
   startedAt: string;
   medium: Medium;
+  mode: DesignMode;
   model: string | null;
   commit: string;
   cases: CaseOutcome[];
@@ -93,6 +95,8 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
       assetsDir: c.assetsDir,
       workDir,
       medium: opts.medium,
+      mode: opts.mode,
+      libraryDir: path.join(brandDir(c.brand), "library"),
       model: opts.model,
       effort: opts.effort,
     });
@@ -117,6 +121,7 @@ export async function runBench(opts: RunOptions): Promise<RunSummary> {
     name: opts.name,
     startedAt: new Date().toISOString(),
     medium: opts.medium ?? "html",
+    mode: opts.mode ?? "bespoke",
     model: opts.model ?? null,
     commit: gitCommit(),
     cases: [],

@@ -81,7 +81,11 @@ export const runWithClaudeCli: AgentRunner = (task) => {
   return new Promise<AgentResult>((resolve, reject) => {
     const child = spawn("claude", args, {
       cwd: task.cwd,
-      env: { ...process.env, PATH: `${ENGINE_BIN}:${process.env.PATH ?? ""}` },
+      env: {
+        ...process.env,
+        PATH: `${ENGINE_BIN}:${process.env.PATH ?? ""}`,
+        ATHANIC_LABEL: task.label,
+      },
       stdio: ["pipe", "pipe", "pipe"],
     });
     let stdout = "";

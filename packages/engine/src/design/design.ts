@@ -7,6 +7,15 @@ import type { Medium } from "../compile/index.ts";
 import { readSpend } from "../spend.ts";
 
 const PROMPTS = path.resolve(import.meta.dirname, "../../prompts");
+const prompt = (name: string) => readFileSync(path.join(PROMPTS, name), "utf8").trim();
+
+/**
+ * How much freedom the designer has over structure.
+ * - `bespoke`: designs every section for this brief.
+ * - `hybrid`: has the brand's section library and may reuse, adapt or design anew.
+ * - `library`: may only choose and fill sections from the library.
+ */
+export type DesignMode = "bespoke" | "hybrid" | "library";
 
 export interface DesignRequest {
   /** Short name for logs and the spend ledger. */
@@ -19,6 +28,9 @@ export interface DesignRequest {
   assetsDir?: string;
   /** Empty directory the designer works in; everything it makes ends up here. */
   workDir: string;
+  mode?: DesignMode;
+  /** The brand's section library. Required for `hybrid` and `library`. */
+  libraryDir?: string;
   medium?: Medium;
   model?: string;
   runner?: AgentRunner;
@@ -34,37 +46,54 @@ export interface DesignResult {
   /** Dollars billed for images during this design. */
   imageUsd: number;
   images: number;
-  desktopFull: string;
-  mobileFull: string;
 }
 
-export function designerSystemPrompt(medium: Medium): string {
-  const base = readFileSync(path.join(PROMPTS, "designer.md"), "utf8");
-  const rules = readFileSync(path.join(PROMPTS, `medium-${medium}.md`), "utf8");
-  return base.replace("{{MEDIUM}}", rules.trim());
+const LIBRARY_INPUT =
+  "- `brand/library/` — the brand's approved section library: `index.md`, one file per section, and `specimen-desktop.jpg` showing them rendered.\n";
+
+export function designerSystemPrompt(medium: Medium, mode: DesignMode = "bespoke"): string {
+  return prompt("designer.md")
+    .replace("{{LIBRARY_INPUT}}", mode === "bespoke" ? "" : LIBRARY_INPUT)
+    .replace("{{BUILD}}", prompt(`build-${mode}.md`))
+    .replace("{{MEDIUM}}", prompt(`medium-${medium}.md`));
+}
+
+/** Copies a brand into a working directory: the kit, its assets and its reference emails. */
+export function copyBrand(brandDir: string, workDir: string): void {
+  const brand = path.join(workDir, "brand");
+  mkdirSync(brand, { recursive: true });
+  cpSync(path.join(brandDir, "kit.md"), path.join(brand, "kit.md"));
+  for (const dir of ["assets", "refs"]) {
+    const from = path.join(brandDir, dir);
+    if (!existsSync(from)) continue;
+    cpSync(from, path.join(brand, dir), {
+      recursive: true,
+      // The full-length originals are unreadable at model resolution; tiles replace them.
+      filter: (src) => path.basename(src) !== "full.jpg",
+    });
+  }
+  mkdirSync(path.join(workDir, "images"), { recursive: true });
 }
 
 /** Lays out the designer's working directory: the brief, the brand, and nothing else. */
 export function prepareWorkDir(req: DesignRequest): void {
   mkdirSync(req.workDir, { recursive: true });
   cpSync(req.briefFile, path.join(req.workDir, "brief.md"));
-  const brand = path.join(req.workDir, "brand");
-  mkdirSync(brand, { recursive: true });
-  cpSync(path.join(req.brandDir, "kit.md"), path.join(brand, "kit.md"));
-  for (const dir of ["assets", "refs"]) {
-    const from = path.join(req.brandDir, dir);
-    if (existsSync(from)) {
-      cpSync(from, path.join(brand, dir), {
-        recursive: true,
-        // The full-length originals are unreadable at model resolution; tiles replace them.
-        filter: (src) => path.basename(src) !== "full.jpg",
-      });
-    }
-  }
+  copyBrand(req.brandDir, req.workDir);
   if (req.assetsDir && existsSync(req.assetsDir)) {
     cpSync(req.assetsDir, path.join(req.workDir, "assets"), { recursive: true });
   }
-  mkdirSync(path.join(req.workDir, "images"), { recursive: true });
+  if (req.mode && req.mode !== "bespoke") {
+    if (!req.libraryDir || !existsSync(path.join(req.libraryDir, "shell.html"))) {
+      throw new Error(`design:${req.label} needs a section library for ${req.mode} mode`);
+    }
+    cpSync(req.libraryDir, path.join(req.workDir, "brand", "library"), { recursive: true });
+    // Images the library's own sections refer to travel with it.
+    const libraryImages = path.join(req.libraryDir, "images");
+    if (existsSync(libraryImages)) {
+      cpSync(libraryImages, path.join(req.workDir, "images"), { recursive: true });
+    }
+  }
 }
 
 /**
@@ -72,13 +101,14 @@ export function prepareWorkDir(req: DesignRequest): void {
  * imagery, writes the email, then renders it and revises against what it sees.
  */
 export async function designEmail(req: DesignRequest): Promise<DesignResult> {
-  const medium = req.medium ?? "html";
+  const mode = req.mode ?? "bespoke";
+  const medium = mode === "bespoke" ? (req.medium ?? "html") : "html";
   const runner = req.runner ?? runWithClaudeCli;
   prepareWorkDir(req);
   const spendBefore = readSpend().length;
   const agent = await runner({
     label: `design:${req.label}`,
-    systemPrompt: designerSystemPrompt(medium),
+    systemPrompt: designerSystemPrompt(medium, mode),
     prompt: "Design the campaign email described in brief.md.",
     cwd: req.workDir,
     model: req.model,
@@ -86,16 +116,17 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     effort: req.effort ?? "high",
     timeoutMs: 45 * 60_000,
   });
-  const sourceFile = path.join(req.workDir, medium === "mjml" ? "email.mjml" : "email.html");
+  const sourceName =
+    mode === "library" ? "email.json" : medium === "mjml" ? "email.mjml" : "email.html";
+  const sourceFile = path.join(req.workDir, sourceName);
   if (!existsSync(sourceFile)) {
-    throw new Error(`design:${req.label} finished without writing ${path.basename(sourceFile)}`);
+    throw new Error(`design:${req.label} finished without writing ${sourceName}`);
   }
   // The final build is ours, not the agent's, so results never depend on its last render.
   const build = await buildEmail(sourceFile, path.join(req.workDir, "render"));
   const imageSpend = readSpend()
     .slice(spendBefore)
-    .filter((e) => e.kind === "image");
-  const full = (name: string) => build.renders.find((r) => r.viewport.name === name)?.full ?? "";
+    .filter((e) => e.kind === "image" && e.label?.startsWith(`design:${req.label}|`));
   const result: DesignResult = {
     workDir: req.workDir,
     sourceFile,
@@ -104,14 +135,13 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     agent,
     imageUsd: imageSpend.reduce((sum, e) => sum + e.usd, 0),
     images: imageSpend.length,
-    desktopFull: full("desktop"),
-    mobileFull: full("mobile"),
   };
   writeFileSync(
     path.join(req.workDir, "result.json"),
     JSON.stringify(
       {
         label: req.label,
+        mode,
         medium,
         model: req.model ?? null,
         checksPass: result.report.pass,
@@ -128,4 +158,40 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     ),
   );
   return result;
+}
+
+export interface LibraryRequest {
+  label: string;
+  brandDir: string;
+  /** Empty directory the designer works in. */
+  workDir: string;
+  /** Where the finished library is saved. */
+  outDir: string;
+  model?: string;
+  runner?: AgentRunner;
+}
+
+/** Stocks a brand's section library: a family of reusable sections with named slots. */
+export async function buildLibrary(req: LibraryRequest): Promise<AgentResult> {
+  const runner = req.runner ?? runWithClaudeCli;
+  mkdirSync(req.workDir, { recursive: true });
+  copyBrand(req.brandDir, req.workDir);
+  const agent = await runner({
+    label: `library:${req.label}`,
+    systemPrompt: prompt("library-builder.md").replace("{{MEDIUM}}", prompt("medium-html.md")),
+    prompt: "Build this brand's section library.",
+    cwd: req.workDir,
+    model: req.model,
+    commands: ["athanic", "cp"],
+    effort: "high",
+    timeoutMs: 60 * 60_000,
+  });
+  const built = path.join(req.workDir, "brand", "library");
+  if (!existsSync(path.join(built, "shell.html"))) {
+    throw new Error(`library:${req.label} finished without a shell.html`);
+  }
+  cpSync(built, req.outDir, { recursive: true });
+  // Sample images made for the specimen are kept so the library renders on its own.
+  cpSync(path.join(req.workDir, "images"), path.join(req.outDir, "images"), { recursive: true });
+  return agent;
 }

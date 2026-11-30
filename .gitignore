@@ -8,3 +8,5 @@ bench/brands/*/assets/
 .env*
 *.log
 bench/cases/*/assets/
+bench/brands/*/library/images/
+bench/brands/*/library/*.jpg

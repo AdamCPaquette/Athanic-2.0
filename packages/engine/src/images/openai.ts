@@ -144,7 +144,9 @@ export async function generateImage(req: ImageRequest): Promise<ImageResult> {
     const { b64, usage } = await callOpenAi(req, model, size);
     await writeFile(cacheFile, Buffer.from(b64, "base64"));
     usd = estimateUsd(usage);
-    recordSpend({ kind: "image", model, usd, label: path.basename(req.out) });
+    // The runner names the job in ATHANIC_LABEL so concurrent designs can be costed apart.
+    const job = process.env.ATHANIC_LABEL ?? "manual";
+    recordSpend({ kind: "image", model, usd, label: `${job}|${path.basename(req.out)}` });
   }
 
   await mkdir(path.dirname(path.resolve(req.out)), { recursive: true });
