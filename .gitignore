@@ -10,3 +10,4 @@ bench/brands/*/assets/
 bench/cases/*/assets/
 bench/brands/*/library/images/
 bench/brands/*/library/*.jpg
+bench/brands/*/judge/

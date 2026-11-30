@@ -24,6 +24,7 @@ export async function fetchBrands(only?: string[]): Promise<void> {
       const groups: [string, SourceEmail[]][] = [
         ["refs", sources.refs],
         ["heldout", sources.heldout],
+        ["judge", sources.judge ?? []],
       ];
       for (const [group, emails] of groups) {
         for (const email of emails) {

@@ -17,7 +17,7 @@ const USAGE = `bench <command>
   index-assets [dir...]       Record each asset's source URL by matching it to grabbed pages.
   prep kit|brief [brand...]   Build brand kits, or briefs for the held-out emails.
   library [brand...]          Stock each brand's section library (for hybrid and library modes).
-  run --name <run> [--cases a,b|smoke] [--mode bespoke|hybrid|library] [--medium html|mjml]
+  run --name <run> [--cases a,b|smoke] [--mode bespoke|hybrid|library] [--medium html|mjml] [--review]
       [--model id] [--concurrency n]
                               Design every selected case into bench/runs/<run>.
   judge <run> [--against real|<run>] [--cases a,b]
@@ -46,6 +46,7 @@ async function main(): Promise<void> {
         cases: { type: "string" },
         medium: { type: "string" },
         mode: { type: "string" },
+        review: { type: "boolean", default: false },
         model: { type: "string" },
         effort: { type: "string" },
         concurrency: { type: "string" },
@@ -57,6 +58,7 @@ async function main(): Promise<void> {
       cases: values.cases?.split(","),
       medium: values.medium as Medium | undefined,
       mode: values.mode as DesignMode | undefined,
+      review: values.review,
       model: values.model,
       effort: values.effort as "medium" | "high" | "xhigh" | undefined,
       concurrency: values.concurrency ? Number(values.concurrency) : undefined,

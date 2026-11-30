@@ -24,5 +24,19 @@
       "id": "target-2",
       "page": "https://emaillove.com/email-inspiration-from-magic-spoon-135"
     }
+  ],
+  "judge": [
+    {
+      "id": "judge-1",
+      "page": "https://emaillove.com/email-inspiration-from-magic-spoon-118"
+    },
+    {
+      "id": "judge-2",
+      "page": "https://emaillove.com/email-inspiration-from-magic-spoon-131"
+    },
+    {
+      "id": "judge-3",
+      "page": "https://emaillove.com/email-inspiration-from-magic-spoon-130"
+    }
   ]
 }

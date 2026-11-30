@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title data-slot="title"></title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Floyd email system ----------
+   Paper #F9F6ED · Ink #21201C · Rule #21201C 1px · Meta #706D63 · Quiet #A8A59F
+   Putty (render ground) #EAE7D8 · Signal orange #FF5436 (note-letter only)
+   Rhythm: every Paper section owns 32px above + 32px below (24/24 on phones).
+   Text sits 25px from the edge, images/rules/columns 20px (20/20 on phones). */
+
+body { margin:0; padding:0; width:100%; background-color:#F9F6ED; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+table { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+td { padding:0; }
+img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+a { color:#21201C; }
+
+.preheader { display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all; color:#F9F6ED; }
+
+.wrap { width:100%; background-color:#F9F6ED; }
+.container { width:100%; max-width:600px; background-color:#F9F6ED; }
+
+/* Section shells */
+.s { width:100%; background-color:#F9F6ED; }
+.s-in { padding:32px 25px 32px 25px; }          /* text-led sections */
+.s-img { padding:32px 20px 32px 20px; }         /* image- and column-led sections */
+.tx { padding:0 5px 0 5px; }                    /* realigns text to 25px inside .s-img */
+.img { display:block; width:100%; height:auto; border:0; }
+.gap-t { padding-top:28px; }
+.gap-t-sm { padding-top:16px; }
+
+/* Type */
+.eyebrow { margin:0 0 4px 0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:500; letter-spacing:0.01em; text-transform:uppercase; color:#21201C; }
+.kicker { margin:0 0 14px 0; font-family:"GT America Mono","Roboto Mono","Courier New",monospace; font-size:12px; line-height:16px; font-weight:400; letter-spacing:0.06em; text-transform:uppercase; color:#21201C; }
+.h1 { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:28px; line-height:32px; font-weight:400; letter-spacing:-0.015em; color:#21201C; }
+.display { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:42px; line-height:45px; font-weight:300; letter-spacing:-0.025em; color:#21201C; }
+.h2 { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:22px; line-height:27px; font-weight:400; letter-spacing:-0.01em; color:#21201C; }
+.h3 { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:19px; line-height:23px; font-weight:400; letter-spacing:-0.015em; color:#21201C; }
+.body { margin:0;font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:19px; line-height:28px; font-weight:400; letter-spacing:-0.005em; color:#21201C; }
+.body-next { margin-top:28px; }
+.body-sm { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:17px; line-height:24px; font-weight:400; color:#21201C; }
+.lead { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:18px; line-height:25px; font-weight:400; color:#21201C; }
+.lead strong, .body strong, .body-sm strong { font-weight:600; }
+.figure { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:40px; line-height:40px; font-weight:300; letter-spacing:-0.04em; color:#21201C; }
+.price { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:17px; line-height:24px; font-weight:500; color:#21201C; }
+.meta { margin:0; font-family:"GT America Mono","Roboto Mono","Courier New",monospace; font-size:12px; line-height:17px; font-weight:400; letter-spacing:0.04em; text-transform:uppercase; color:#706D63; }
+.caption { margin:0; padding-top:10px; font-family:"GT America Mono","Roboto Mono","Courier New",monospace; font-size:12px; line-height:17px; font-weight:400; letter-spacing:0.04em; text-transform:uppercase; color:#706D63; }
+.p-link { margin:0; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:17px; line-height:24px; font-weight:500; color:#21201C; }
+.p-link a, .tlink { color:#21201C; text-decoration:underline; text-underline-offset:2px; }
+
+/* Buttons: the cell carries the colour */
+.btn-row { padding-top:28px; }
+.btn-row-hero { padding-top:48px; }
+.btn { background-color:#21201C; border-radius:3px; }
+.btn a { display:block; padding:17px 20px 17px 20px; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:17px; line-height:20px; font-weight:500; color:#F9F6ED; text-align:center; text-decoration:underline; text-underline-offset:2px; }
+.btn-signal { background-color:#FF5436; border-radius:3px; }
+.btn-signal a { display:block; padding:21px 20px 21px 20px; font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:19px; line-height:23px; font-weight:700; color:#FFFFFF; text-align:center; text-transform:uppercase; text-decoration:underline; text-underline-offset:2px; }
+
+/* Hairlines */
+.rule { border-top:1px solid #21201C; font-size:0; line-height:0; height:0; }
+.rule-t { border-top:1px solid #21201C; }
+.rule-b { border-bottom:1px solid #21201C; }
+
+/* header */
+.hdr { padding:30px 25px 29px 25px; }
+
+/* hero */
+.hero-copy { padding:34px 25px 32px 25px; }
+.hero-copy .h1 { margin-bottom:28px; }
+
+/* opener-statement */
+.display-wrap { padding-bottom:20px; }
+
+/* note-letter */
+.tape { padding:4px 0 8px 12px; }
+.note-btn { padding:36px 30px 0 30px; }
+
+/* offer-ladder */
+.ladder { width:100%; border-bottom:1px solid #21201C; }
+.lad-fig { width:140px; padding:20px 0 20px 0; border-top:1px solid #21201C; vertical-align:top; }
+.lad-txt { padding:22px 0 20px 0; border-top:1px solid #21201C; vertical-align:top; }
+.ladder-head { padding-bottom:24px; }
+.fine { padding-top:16px; }
+
+/* product grid */
+.g-cell { width:50%; padding:0; vertical-align:middle; }
+
+/* product list */
+.plist { width:100%; border-bottom:1px solid #21201C; }
+.pl-img { width:170px; padding:4px 0 4px 0; border-top:1px solid #21201C; vertical-align:middle; }
+.pl-txt { padding:20px 5px 20px 24px; border-top:1px solid #21201C; vertical-align:middle; }
+.pl-head { padding:0 5px 20px 5px; }
+
+/* product spotlight */
+.putty { background-color:#EAE7D8; padding:0 100px 0 100px; }
+.spot-l { width:62%; padding:20px 20px 0 5px; vertical-align:top; }
+.spot-r { width:38%; padding:22px 5px 0 0; vertical-align:top; }
+
+/* feature zig-zag */
+.zz-text { width:288px; vertical-align:top; padding-top:40px; }
+.zz-text-l { padding-right:18px; }
+.zz-text-r { padding-left:18px; }
+.zz-img { width:272px; vertical-align:top; }
+.zz-sep { padding:16px 0 16px 0; }
+.zz-text .h2 { margin-bottom:18px; }
+
+/* steps */
+.steps { width:100%; table-layout:fixed; }
+.step { padding:0 5px 0 5px; vertical-align:top; }
+.step-num { margin:14px 0 8px 0; padding-top:10px; border-top:1px solid #21201C; font-family:"GT America Mono","Roboto Mono","Courier New",monospace; font-size:12px; line-height:16px; letter-spacing:0.06em; color:#21201C; }
+.step .h3 { margin-bottom:6px; }
+.step .body-sm { font-size:16px; line-height:22px; }
+.steps-head { padding-bottom:24px; }
+
+/* image pair */
+.pair-l { width:50%; padding-right:6px; vertical-align:top; }
+.pair-r { width:50%; padding-left:6px; vertical-align:top; }
+.ground { background-color:#EAE7D8; }
+.lead-row { padding-bottom:16px; }
+
+/* divider */
+.div-pad { padding:0 20px 0 20px; }
+.div-label { padding:10px 0 0 5px; }
+
+/* member band */
+.band { background-color:#21201C; }
+.band-in { padding:40px 32px 42px 32px; background-color:#21201C; }
+.on-ink { color:#F9F6ED; }
+.on-ink a, a.on-ink { color:#F9F6ED; }
+.band .body { margin:28px 0 24px 0; font-size:20px; line-height:27px; }
+
+/* footer */
+.f-row { padding:16px 8px 16px 8px; border-top:1px solid #21201C; }
+.f-row a { font-family:"Floyd Gothic","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; font-size:17px; line-height:20px; font-weight:400; color:#21201C; text-decoration:underline; text-underline-offset:2px; }
+.f-tag { padding:22px 20px 18px 20px; border-top:1px solid #21201C; }
+.tagline { margin:0; font-family:"GT America Mono","Roboto Mono","Courier New",monospace; font-size:13px; line-height:18px; font-weight:400; letter-spacing:0.02em; text-transform:uppercase; text-align:center; color:#21201C; }
+.f-legal { padding:14px 20px 40px 20px; }
+.legal { margin:0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; text-align:center; color:#706D63; }
+.legal a { color:#706D63; text-decoration:none; }
+
+/* ---------- Phones ---------- */
+@media only screen and (max-width:620px) {
+  .s-in { padding:24px 20px 24px 20px !important; }
+  .s-img { padding:24px 20px 24px 20px !important; }
+  .tx { padding-left:0 !important; padding-right:0 !important; }
+  .pl-head { padding-left:0 !important; padding-right:0 !important; }
+  .zz-photo { width:100% !important; max-width:100% !important; }
+  .hdr { padding:24px 20px 23px 20px !important; }
+  .hero-copy { padding:28px 20px 24px 20px !important; }
+  .h1 { font-size:26px !important; line-height:29px !important; }
+  .display { font-size:34px !important; line-height:36px !important; }
+  .body { font-size:18px !important; line-height:26px !important; }
+  .body-next { margin-top:22px !important; }
+  .btn-row-hero { padding-top:36px !important; }
+  .band .body { font-size:18px !important; line-height:25px !important; margin:24px 0 20px 0 !important; }
+  .hero-copy .h1 { margin-bottom:22px !important; }
+  .figure { font-size:32px !important; line-height:34px !important; }
+
+  .col { display:block !important; width:100% !important; box-sizing:border-box !important; }
+
+  .lad-fig { width:96px !important; }
+  .pl-img { width:120px !important; }
+  .pl-txt { padding:16px 0 16px 16px !important; }
+  .spot-l { padding:18px 0 0 0 !important; }
+  .spot-r { padding:12px 0 0 0 !important; }
+  .putty { padding:0 40px 0 40px !important; }
+  .div-label { padding-left:0 !important; }
+
+  .zz-img { padding:0 !important; }
+  .zz-text { padding:20px 0 4px 0 !important; }
+  .zz-text .h2 { margin-bottom:12px !important; }
+
+  .step { padding:0 !important; }
+  .step + .step { padding-top:28px !important; }
+  .step-img { width:150px !important; max-width:150px !important; }
+
+  .note-btn { padding:28px 0 0 0 !important; }
+  .tape { padding:0 0 4px 0 !important; }
+  .band-in { padding:32px 20px 34px 20px !important; }
+  .div-pad { padding:0 20px 0 20px !important; }
+}
+</style>
+</head>
+<body style="margin:0; padding:0; background-color:#F9F6ED;">
+<div class="preheader" data-slot="preheader" style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;"></div>
+<table role="presentation" class="wrap" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F9F6ED">
+  <tr>
+    <td align="center" valign="top" bgcolor="#F9F6ED">
+      <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#F9F6ED" style="width:100%; max-width:600px;">
+        <tr>
+          <td valign="top">
+<!-- sections -->
+          </td>
+        </tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </td>
+  </tr>
+</table>
+</body>
+</html>

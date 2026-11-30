@@ -24,5 +24,19 @@
       "id": "target-2",
       "page": "https://emaillove.com/graza-email-design-15"
     }
+  ],
+  "judge": [
+    {
+      "id": "judge-1",
+      "page": "https://emaillove.com/graza-email-design-22"
+    },
+    {
+      "id": "judge-2",
+      "page": "https://emaillove.com/graza-email-design-19"
+    },
+    {
+      "id": "judge-3",
+      "page": "https://emaillove.com/graza-email-design-18"
+    }
   ]
 }

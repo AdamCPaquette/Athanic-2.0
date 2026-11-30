@@ -166,7 +166,10 @@ async function judgeOnce(
     `# ${c.brandName}\n\n${section("Campaign")}\n\n${section("Goal")}\n`,
   );
   mkdirSync(path.join(work, "brand"));
-  const refs = path.join(brandDir(c.brand), "refs");
+  // The judge's picture of the brand comes from emails the designer never saw. Scoring
+  // fidelity against the designer's own references would reward imitation of them.
+  const independent = path.join(brandDir(c.brand), "judge");
+  const refs = existsSync(independent) ? independent : path.join(brandDir(c.brand), "refs");
   readdirSync(refs).forEach((ref, i) => {
     cpSync(path.join(refs, ref, "overview.jpg"), path.join(work, "brand", `ref-${i + 1}.jpg`));
   });

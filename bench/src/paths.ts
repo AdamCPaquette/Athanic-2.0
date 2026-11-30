@@ -13,8 +13,12 @@ export interface SourceEmail {
 export interface BrandSources {
   brand: string;
   site: string;
+  /** Emails the designer studies. */
   refs: SourceEmail[];
+  /** The real emails the designer is compared against and never sees. */
   heldout: SourceEmail[];
+  /** Emails only the judge sees, so brand fidelity is not scored against the designer's own references. */
+  judge?: SourceEmail[];
 }
 
 export const brandDir = (slug: string) => path.join(BRANDS_DIR, slug);

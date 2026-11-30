@@ -24,5 +24,19 @@
       "id": "target-2",
       "page": "https://emaillove.com/huel-email-design-16"
     }
+  ],
+  "judge": [
+    {
+      "id": "judge-1",
+      "page": "https://emaillove.com/huel-email-design-9"
+    },
+    {
+      "id": "judge-2",
+      "page": "https://emaillove.com/huel-email-design-26"
+    },
+    {
+      "id": "judge-3",
+      "page": "https://emaillove.com/huel-email-design-25"
+    }
   ]
 }

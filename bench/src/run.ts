@@ -9,6 +9,7 @@ export interface RunOptions {
   cases?: string[];
   medium?: Medium;
   mode?: DesignMode;
+  review?: boolean;
   model?: string;
   concurrency?: number;
   effort?: "medium" | "high" | "xhigh";
@@ -96,6 +97,7 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
       workDir,
       medium: opts.medium,
       mode: opts.mode,
+      review: opts.review,
       libraryDir: path.join(brandDir(c.brand), "library"),
       model: opts.model,
       effort: opts.effort,

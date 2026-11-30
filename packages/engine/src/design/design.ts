@@ -1,6 +1,11 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { type AgentResult, type AgentRunner, runWithClaudeCli } from "../agent/runner.ts";
+import {
+  type AgentResult,
+  type AgentRunner,
+  type AgentTask,
+  runWithClaudeCli,
+} from "../agent/runner.ts";
 import { buildEmail } from "../build.ts";
 import type { CheckReport } from "../check/index.ts";
 import type { Medium } from "../compile/index.ts";
@@ -35,6 +40,8 @@ export interface DesignRequest {
   model?: string;
   runner?: AgentRunner;
   effort?: "medium" | "high" | "xhigh";
+  /** Have an art director review the draft, and the designer revise once in response. */
+  review?: boolean;
 }
 
 export interface DesignResult {
@@ -46,6 +53,18 @@ export interface DesignResult {
   /** Dollars billed for images during this design. */
   imageUsd: number;
   images: number;
+}
+
+/** Adds up the cost and effort of consecutive agent runs on one job. */
+function combine(a: AgentResult, b: AgentResult): AgentResult {
+  return {
+    ...b,
+    seatUsd: a.seatUsd + b.seatUsd,
+    durationMs: a.durationMs + b.durationMs,
+    turns: a.turns + b.turns,
+    outputTokens: a.outputTokens + b.outputTokens,
+    denied: [...a.denied, ...b.denied],
+  };
 }
 
 const LIBRARY_INPUT =
@@ -106,15 +125,18 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const runner = req.runner ?? runWithClaudeCli;
   prepareWorkDir(req);
   const spendBefore = readSpend().length;
-  const agent = await runner({
-    label: `design:${req.label}`,
+  const designer: Omit<AgentTask, "label" | "prompt"> = {
     systemPrompt: designerSystemPrompt(medium, mode),
-    prompt: "Design the campaign email described in brief.md.",
     cwd: req.workDir,
     model: req.model,
     commands: ["athanic"],
     effort: req.effort ?? "high",
     timeoutMs: 45 * 60_000,
+  };
+  let agent = await runner({
+    ...designer,
+    label: `design:${req.label}`,
+    prompt: "Design the campaign email described in brief.md.",
   });
   const sourceName =
     mode === "library" ? "email.json" : medium === "mjml" ? "email.mjml" : "email.html";
@@ -122,11 +144,43 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   if (!existsSync(sourceFile)) {
     throw new Error(`design:${req.label} finished without writing ${sourceName}`);
   }
+  let reviewed: "send" | "revise" | undefined;
+  if (req.review) {
+    // A second pair of eyes: a designer marking their own work is lenient, a reviewer is not.
+    await buildEmail(sourceFile, path.join(req.workDir, "render"));
+    const review = await runner({
+      label: `review:${req.label}`,
+      systemPrompt: prompt("art-director.md"),
+      prompt: "Review the draft email in this directory.",
+      cwd: req.workDir,
+      model: req.model,
+      fileTools: ["Read", "Glob", "Write"],
+      effort: "high",
+      timeoutMs: 20 * 60_000,
+    });
+    reviewed =
+      /\bsend\b/i.test(review.text) && !/\brevise\b/i.test(review.text) ? "send" : "revise";
+    agent = combine(agent, review);
+    if (reviewed === "revise" && existsSync(path.join(req.workDir, "review.md"))) {
+      const revision = await runner({
+        ...designer,
+        label: `design:${req.label}:revise`,
+        prompt:
+          "You designed the email in this directory: plan.md is your plan, the email file and images/ are your work. Your art director has reviewed it and their notes are in review.md. Look at your current render and the references again, then make the changes the notes call for, including new images where they are needed. Keep what already works; do not start over. Render, check every tile at both widths, fix every failing check, and finish by replying with what you changed.",
+      });
+      agent = combine(agent, revision);
+    }
+  }
   // The final build is ours, not the agent's, so results never depend on its last render.
   const build = await buildEmail(sourceFile, path.join(req.workDir, "render"));
   const imageSpend = readSpend()
     .slice(spendBefore)
-    .filter((e) => e.kind === "image" && e.label?.startsWith(`design:${req.label}|`));
+    .filter(
+      (e) =>
+        e.kind === "image" &&
+        (e.label?.startsWith(`design:${req.label}|`) ||
+          e.label?.startsWith(`design:${req.label}:revise|`)),
+    );
   const result: DesignResult = {
     workDir: req.workDir,
     sourceFile,
@@ -143,6 +197,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
         label: req.label,
         mode,
         medium,
+        reviewed: reviewed ?? null,
         model: req.model ?? null,
         checksPass: result.report.pass,
         failing: result.report.findings.filter((f) => f.severity === "fail"),

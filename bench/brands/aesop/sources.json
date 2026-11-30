@@ -24,5 +24,19 @@
       "id": "target-2",
       "page": "https://emaillove.com/email-inspiration-from-aesop-47"
     }
+  ],
+  "judge": [
+    {
+      "id": "judge-1",
+      "page": "https://emaillove.com/email-inspiration-from-aesop-48"
+    },
+    {
+      "id": "judge-2",
+      "page": "https://emaillove.com/email-inspiration-from-aesop-45"
+    },
+    {
+      "id": "judge-3",
+      "page": "https://emaillove.com/email-inspiration-from-aesop-44"
+    }
   ]
 }
