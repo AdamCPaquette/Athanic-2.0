@@ -1,0 +1,33 @@
+<table role="presentation" class="section bg-white" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF">
+  <tr>
+    <td class="pad" align="center">
+      <p class="eyebrow" data-optional="eyebrow" data-slot="eyebrow"></p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" data-optional="image">
+        <tr>
+          <td align="center" style="padding-bottom:24px;"><img data-slot="image" width="200" alt="" style="display:block; width:200px; max-width:200px; height:auto; border:0;"></td>
+        </tr>
+      </table>
+      <h2 class="heading" data-slot="product"></h2>
+      <p class="body gap-10" data-optional="note" data-slot="note"></p>
+      <table role="presentation" class="receipt" width="320" cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:28px;">
+        <tr data-repeat="costs">
+          <td class="r-label" data-slot="label"></td>
+          <td class="r-amt" data-slot="amount"></td>
+        </tr>
+        <tr>
+          <td class="r-label r-total">Our price</td>
+          <td class="r-amt r-total" data-slot="our_price"></td>
+        </tr>
+        <tr>
+          <td class="r-label r-trad">Traditional retail</td>
+          <td class="r-amt r-trad" data-slot="traditional_price"></td>
+        </tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" data-optional="link">
+        <tr>
+          <td class="link-row" align="center"><a class="tlink" data-href="link_href" data-slot="link"></a></td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title data-slot="title"></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Reset ---------- */
+  body { margin:0; padding:0; width:100%; background-color:#FFFFFF; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+  table { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+  td { padding:0; }
+  img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+  a img { border:0; }
+  .preheader { display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all; color:#FFFFFF; }
+
+  /* ---------- Frame ---------- */
+  .outer { width:100%; background-color:#FFFFFF; }
+  .container { width:100%; max-width:600px; margin:0 auto; background-color:#FFFFFF; }
+  .section { width:100%; }
+
+  /* ---------- Grounds (one accent per email: edit .accent / .accent-ink per season) ---------- */
+  .bg-white { background-color:#FFFFFF; }
+  .bg-paper { background-color:#F0EFEB; }
+  .accent { background-color:#F8CEB8; }
+  .accent-ink { color:#000000; border-color:#000000; }
+
+  /* ---------- Spacing system ---------- */
+  .pad { padding:44px 50px 44px 50px; }
+  .pad-top-only { padding:44px 50px 0 50px; }
+  .pad-opener { padding-top:32px; }
+  .header-cell { padding:24px 20px 20px 20px; }
+  .band-cell { padding:24px 30px 26px 30px; }
+  .cb-logo { padding:24px 20px 0 20px; }
+  .cb-body { padding:120px 40px 120px 40px; }
+  .caption-cell { padding:18px 50px 44px 50px; }
+  .grid-heading { padding:44px 40px 36px 40px; }
+  .link-row { padding-top:40px; }
+  .btn-row { padding-top:44px; }
+
+  /* ---------- Type (Inter stands in for Maison Neue Book; never bold) ---------- */
+  .eyebrow { margin:0 0 30px 0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:16px; line-height:20px; font-weight:400; letter-spacing:0.5px; text-transform:uppercase; color:#000000; }
+  .headline { margin:0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:34px; line-height:41px; font-weight:400; letter-spacing:0; color:#000000; }
+  .display { margin:0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:35px; line-height:43px; font-weight:500; letter-spacing:0.5px; text-transform:uppercase; color:#000000; }
+  .heading { margin:0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:22px; line-height:29px; font-weight:400; letter-spacing:0; text-transform:uppercase; color:#000000; }
+  .body { margin:0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:17px; line-height:27px; font-weight:400; letter-spacing:0.2px; color:#000000; }
+  .sub { margin:10px 0 0 0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:18px; line-height:26px; font-weight:400; letter-spacing:0.2px; color:#000000; }
+  .caption { margin:0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:15px; line-height:21px; font-weight:400; letter-spacing:0.1px; color:#000000; }
+  .caption-sub { margin:4px 0 0 0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:14px; line-height:20px; font-weight:400; letter-spacing:0.1px; color:#000000; }
+  .offer { margin:6px 0 10px 0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:23px; line-height:30px; font-weight:500; letter-spacing:0.5px; text-transform:uppercase; color:#000000; }
+  .eyebrow-sm { margin:0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:15px; line-height:20px; font-weight:400; letter-spacing:0.5px; text-transform:uppercase; color:#000000; }
+  .gap-28 { margin-top:28px; }
+  .gap-18 { margin-top:18px; }
+  .gap-10 { margin-top:10px; }
+
+  /* ---------- Links and buttons (square, black, tracked caps) ---------- */
+  .tlink { font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:16px; line-height:20px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:#000000; text-decoration:none; border-bottom:1px solid #000000; padding-bottom:5px; display:inline-block; }
+  .tlink-sm { font-size:14px; letter-spacing:1.5px; padding-bottom:4px; }
+  .btn { margin:0 auto; }
+  .btn-cell { background-color:#000000; width:212px; text-align:center; }
+  .btn-a { display:block; padding:17px 12px 17px 15px; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:16px; line-height:18px; font-weight:400; letter-spacing:3px; text-transform:uppercase; color:#FFFFFF; text-decoration:none; text-align:center; }
+  .bar-cell { background-color:#000000; text-align:center; }
+  .bar-a { display:block; padding:21px 20px 21px 23px; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:16px; line-height:18px; font-weight:400; letter-spacing:3px; text-transform:uppercase; color:#FFFFFF; text-decoration:none; text-align:center; }
+  .img-link { display:block; text-decoration:none; }
+  .fluid { display:block; width:100%; height:auto; border:0; }
+
+  /* ---------- Grids ---------- */
+  .pg-cell { width:50%; padding:0 0 2px 0; vertical-align:top; }
+  .pg-gap { width:2px; font-size:0; line-height:0; }
+  .fg-wrap { padding:32px 0 36px 0; }
+  .fg-cell { width:33.33%; padding:0; vertical-align:top; text-align:center; }
+  .pp-wrap { padding:0 24px 12px 24px; }
+  .pp-cell { width:50%; padding:0 8px 32px 8px; vertical-align:top; text-align:center; }
+  .pp-cap { padding-top:16px; }
+  .pp-top { padding:44px 40px 0 40px; }
+  .pp-heading { margin-bottom:36px; }
+
+  /* ---------- Transparency receipt ---------- */
+  .receipt { width:320px; margin:0 auto; }
+  .r-label { padding:5px 0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:16px; line-height:24px; font-weight:400; letter-spacing:0.2px; color:#000000; text-align:left; }
+  .r-amt { padding:5px 0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:16px; line-height:24px; font-weight:400; letter-spacing:0.2px; color:#000000; text-align:right; }
+  .r-total { padding:24px 0 4px 0; font-size:22px; line-height:28px; }
+  .r-trad { padding:2px 0 0 0; font-size:16px; line-height:24px; }
+
+  /* ---------- Footer ---------- */
+  .ft-wrap { padding:44px 25px 0 25px; }
+  .ft-rule { border-top:1px solid #909090; font-size:0; line-height:0; height:1px; }
+  .ft-nav { padding:34px 0 34px 0; text-align:center; }
+  .ft-nav-a { display:block; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:20px; line-height:52px; font-weight:400; color:#000000; text-decoration:none; }
+  .ft-icons { padding:44px 0 44px 0; }
+  .ft-icon-cell { width:33.33%; height:34px; text-align:center; vertical-align:bottom; padding-bottom:12px; }
+  .ft-label-cell { width:33.33%; text-align:center; vertical-align:top; }
+  .ft-icon-a { font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:16px; line-height:22px; font-weight:400; color:#000000; text-decoration:none; }
+  .ft-social { padding:40px 0 40px 0; text-align:center; }
+  .ft-social-a { font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12px; line-height:16px; font-weight:400; letter-spacing:0.5px; color:#000000; text-decoration:none; padding:0 10px; }
+  .ft-legal-cell { padding:28px 4px 0 4px; text-align:center; }
+  .legal { margin:0; font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12.5px; line-height:26px; font-weight:400; color:#737373; text-align:center; }
+  .ft-links { padding:28px 0 48px 0; text-align:center; }
+  .legal-a { font-family:"Maison Neue","Maison Neue Book",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12.5px; line-height:20px; font-weight:400; color:#737373; text-decoration:none; padding:0 7px; }
+
+  /* ---------- Phones ---------- */
+  @media only screen and (max-width:620px) {
+    .pad { padding:40px 24px 40px 24px !important; }
+    .pad-top-only { padding:40px 24px 0 24px !important; }
+    .pad-opener { padding-top:28px !important; }
+    .caption-cell { padding:16px 24px 40px 24px !important; }
+    .grid-heading { padding:40px 24px 28px 24px !important; }
+    .ft-icon-a, .ft-label-cell { font-size:13px !important; line-height:18px !important; }
+    .band-cell { padding:22px 20px 24px 20px !important; }
+    .cb-body { padding:84px 24px 84px 24px !important; }
+    .headline { font-size:29px !important; line-height:36px !important; }
+    .display { font-size:29px !important; line-height:36px !important; }
+    .heading { font-size:20px !important; line-height:27px !important; }
+    .body { font-size:16px !important; line-height:26px !important; }
+    .sub { font-size:16px !important; line-height:24px !important; }
+    .offer { font-size:21px !important; line-height:28px !important; }
+    .eyebrow { margin-bottom:24px !important; font-size:14px !important; }
+    .link-row { padding-top:32px !important; }
+    .btn-row { padding-top:36px !important; }
+    .fg-wrap { padding:24px 0 28px 0 !important; }
+    .pp-wrap { padding:0 12px 8px 12px !important; }
+    .pp-cell { padding:0 6px 32px 6px !important; }
+    .pp-top { padding:40px 24px 0 24px !important; }
+    .pp-heading { margin-bottom:32px !important; }
+    .caption { font-size:14px !important; line-height:20px !important; }
+    .caption-sub { font-size:13px !important; line-height:18px !important; }
+    .receipt { width:280px !important; }
+    .ft-wrap { padding:40px 20px 0 20px !important; }
+    .ft-icon-a { font-size:13px !important; line-height:18px !important; }
+    .ft-nav-a { font-size:19px !important; line-height:48px !important; }
+    .legal-a { display:inline-block !important; padding:4px 6px !important; }
+  }
+</style>
+</head>
+<body class="body" style="margin:0; padding:0; background-color:#FFFFFF;">
+<div class="preheader" data-slot="preheader" style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;"></div>
+<table role="presentation" class="outer" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF">
+  <tr>
+    <td align="center" valign="top">
+      <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" class="container" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px;">
+        <tr>
+          <td valign="top">
+<!-- sections -->
+          </td>
+        </tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </td>
+  </tr>
+</table>
+</body>
+</html>
