@@ -123,8 +123,15 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const mode = req.mode ?? "bespoke";
   const medium = mode === "bespoke" ? (req.medium ?? "html") : "html";
   const runner = req.runner ?? runWithClaudeCli;
-  prepareWorkDir(req);
-  const spendBefore = readSpend().length;
+  const sourceName =
+    mode === "library" ? "email.json" : medium === "mjml" ? "email.mjml" : "email.html";
+  const sourceFile = path.join(req.workDir, sourceName);
+  const reviewFile = path.join(req.workDir, "review.md");
+  const verdictFile = path.join(req.workDir, "review.verdict");
+  // A working directory that already has a brief is an interrupted job. Each finished stage
+  // left its file behind, so the job picks up at the first stage that did not finish.
+  const resumed = existsSync(path.join(req.workDir, "brief.md"));
+  if (!resumed) prepareWorkDir(req);
   const designer: Omit<AgentTask, "label" | "prompt"> = {
     systemPrompt: designerSystemPrompt(medium, mode),
     cwd: req.workDir,
@@ -133,35 +140,49 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     effort: req.effort ?? "high",
     timeoutMs: 45 * 60_000,
   };
-  let agent = await runner({
-    ...designer,
-    label: `design:${req.label}`,
-    prompt: "Design the campaign email described in brief.md.",
-  });
-  const sourceName =
-    mode === "library" ? "email.json" : medium === "mjml" ? "email.mjml" : "email.html";
-  const sourceFile = path.join(req.workDir, sourceName);
+  let agent: AgentResult = {
+    text: "",
+    seatUsd: 0,
+    durationMs: 0,
+    turns: 0,
+    outputTokens: 0,
+    denied: [],
+  };
   if (!existsSync(sourceFile)) {
-    throw new Error(`design:${req.label} finished without writing ${sourceName}`);
+    agent = await runner({
+      ...designer,
+      label: `design:${req.label}`,
+      prompt: resumed
+        ? "Design the campaign email described in brief.md. An earlier session in this directory was interrupted: any plan.md and anything in images/ is your own unfinished work, so look at it and continue from there."
+        : "Design the campaign email described in brief.md.",
+    });
+    if (!existsSync(sourceFile)) {
+      throw new Error(`design:${req.label} finished without writing ${sourceName}`);
+    }
   }
   let reviewed: "send" | "revise" | undefined;
   if (req.review) {
-    // A second pair of eyes: a designer marking their own work is lenient, a reviewer is not.
-    await buildEmail(sourceFile, path.join(req.workDir, "render"));
-    const review = await runner({
-      label: `review:${req.label}`,
-      systemPrompt: prompt("art-director.md"),
-      prompt: "Review the draft email in this directory.",
-      cwd: req.workDir,
-      model: req.model,
-      fileTools: ["Read", "Glob", "Write"],
-      effort: "high",
-      timeoutMs: 20 * 60_000,
-    });
-    reviewed =
-      /\bsend\b/i.test(review.text) && !/\brevise\b/i.test(review.text) ? "send" : "revise";
-    agent = combine(agent, review);
-    if (reviewed === "revise" && existsSync(path.join(req.workDir, "review.md"))) {
+    if (existsSync(verdictFile)) {
+      reviewed = readFileSync(verdictFile, "utf8").trim() === "send" ? "send" : "revise";
+    } else {
+      // A second pair of eyes: a designer marking their own work is lenient, a reviewer is not.
+      await buildEmail(sourceFile, path.join(req.workDir, "render"));
+      const review = await runner({
+        label: `review:${req.label}`,
+        systemPrompt: prompt("art-director.md"),
+        prompt: "Review the draft email in this directory.",
+        cwd: req.workDir,
+        model: req.model,
+        fileTools: ["Read", "Glob", "Write"],
+        effort: "high",
+        timeoutMs: 20 * 60_000,
+      });
+      reviewed =
+        /\bsend\b/i.test(review.text) && !/\brevise\b/i.test(review.text) ? "send" : "revise";
+      writeFileSync(verdictFile, reviewed);
+      agent = combine(agent, review);
+    }
+    if (reviewed === "revise" && existsSync(reviewFile)) {
       const revision = await runner({
         ...designer,
         label: `design:${req.label}:revise`,
@@ -173,14 +194,16 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   }
   // The final build is ours, not the agent's, so results never depend on its last render.
   const build = await buildEmail(sourceFile, path.join(req.workDir, "render"));
-  const imageSpend = readSpend()
-    .slice(spendBefore)
-    .filter(
-      (e) =>
-        e.kind === "image" &&
-        (e.label?.startsWith(`design:${req.label}|`) ||
-          e.label?.startsWith(`design:${req.label}:revise|`)),
+  // Costs come from the ledger, not from this process, so a resumed job reports its true total.
+  const mine = (label: string | undefined, suffix: string) =>
+    [`design:${req.label}`, `review:${req.label}`, `design:${req.label}:revise`].some(
+      (job) => label === `${job}${suffix}` || (suffix === "|" && label?.startsWith(`${job}|`)),
     );
+  const ledger = readSpend();
+  const imageSpend = ledger.filter((e) => e.kind === "image" && mine(e.label, "|"));
+  agent.seatUsd = ledger
+    .filter((e) => e.kind === "model" && mine(e.label, ""))
+    .reduce((sum, e) => sum + (e.seatUsd ?? 0), 0);
   const result: DesignResult = {
     workDir: req.workDir,
     sourceFile,

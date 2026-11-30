@@ -81,13 +81,6 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
   if (existsSync(resultFile)) {
     return outcomeFrom(c.id, JSON.parse(readFileSync(resultFile, "utf8")) as StoredResult);
   }
-  if (existsSync(workDir)) {
-    return {
-      id: c.id,
-      ok: false,
-      error: `${workDir} holds an unfinished attempt; move it aside to rerun.`,
-    };
-  }
   try {
     await designEmail({
       label: `${opts.name}/${c.id}`,
