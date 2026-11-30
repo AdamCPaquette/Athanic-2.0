@@ -1,0 +1,67 @@
+{
+  "run": "v0",
+  "reviewed": "2026-11-30",
+  "reviewer": "founder",
+  "picks": [
+    {
+      "case": "aesop-1",
+      "picked": "tie",
+      "note": "I can tell the right one is ours, only due to slightly questionable generated images, visually on brand but some true to life details are wrong, such as the aesop logo right side up on an updside down tube."
+    },
+    {
+      "case": "aesop-2",
+      "picked": "real",
+      "note": "Right option is clearly ours: original had a better \"storied ingredients\" bespoke section. Ours clearly couldnt match or didnt have a reference for the overlayed logo and headerless variation. Our generated image is more generic with an unpleasant amount of negative space. All images have a sameyness quality to them, similar backgrounds throughout, Aesop has more variation in their photography"
+    },
+    {
+      "case": "everlane-1",
+      "picked": "tie",
+      "note": "both are very good, I appreciate the hero aesthetic more on the right"
+    },
+    {
+      "case": "everlane-2",
+      "picked": "tie",
+      "note": "Same opinion as the other everlane comparison. Hero approach on the right is more sophisticated and editorial"
+    },
+    {
+      "case": "floyd-1",
+      "picked": "real",
+      "note": "I suspect the right side is original, the bold choices in the hero in the right are clearly closer to this brand's identity. Ours while well constructed, does not have the slightly low res low-brow feel of the right example"
+    },
+    {
+      "case": "floyd-2",
+      "picked": "tie",
+      "note": "This one is much closer, I'm assuming the previous campaign was a one off theme that they leaned into when making it, while ours was default branding. The left hand side's hero approach is more pleasing and well designed to me. the right hand side has better typography, with pleasing variability between pull quotes, the side by side feature rows, and the memorial day section, each is different enough but not chaotically so."
+    },
+    {
+      "case": "graza-1",
+      "picked": "real",
+      "note": "Graza was one of the most difficult to replicate in Athanic 1.0. This is much closer but still misses in a few respects. This brand requires the appearance of wild creativity, while still retaining certain brand guidelines: left hand hero is very fun and fully illustrative, also another example of breaking brand elements to serve a halloween theme. the checkerboard divider is missing. Image defects made it into our comp - the olive costumed person is missing a head, need better QA to identify image defects in production. the copy tone is irreverant which is good, but is more over the top than the brand, overuses exclamation points"
+    },
+    {
+      "case": "graza-2",
+      "picked": "real",
+      "note": "same thought as before, each campaign from graza appears entirely hand crafted. I will say for the average person these campaigns certainly read as the brand, but a brand manager would likely reject it"
+    },
+    {
+      "case": "huel-1",
+      "picked": "tie",
+      "note": "both look like the brand, each have elements I prefer over the other"
+    },
+    {
+      "case": "huel-2",
+      "picked": "tie",
+      "note": "same perspective as the other Huel example"
+    },
+    {
+      "case": "magic-spoon-1",
+      "picked": "tie",
+      "note": "Both are pleasing and register as the brand, I suspect left is us, just due to some of the ai image giveaways. I'd give a slight edge to the right hand option for the emphasis on product and composition. Overall still a big improvement in this maximalist illustrative brand category"
+    },
+    {
+      "case": "magic-spoon-2",
+      "picked": "tie",
+      "note": ""
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { indexAssets, restoreAssets } from "./assets.ts";
 import { rateConsistency } from "./consistency.ts";
 import { fetchBrands } from "./fetch.ts";
 import { grabPage } from "./grab.ts";
-import { judgeRun } from "./judge.ts";
+import { agreement, judgeRun } from "./judge.ts";
 import { stockLibraries } from "./library.ts";
 import { prep } from "./prep.ts";
 import { buildReview } from "./review.ts";
@@ -25,6 +25,7 @@ const USAGE = `bench <command>
                               Blind pairwise comparison, both orderings, on the seat.
   sheet <run> [run...] [--cases a,b]
                               One image per case: each run's email beside the real one.
+  agreement <run>             Compare the judge's outcomes with a person's blind picks.
   consistency <run>|real      Rate how consistent each brand's two emails are with each other.
   review <run>                Build the blind review page: generated beside real, sides shuffled.
   grab <url> <dir>            Save a public page's screenshot, images, text, fonts and colours.
@@ -85,6 +86,7 @@ async function main(): Promise<void> {
     return;
   }
   if (command === "consistency" && rest[0]) return rateConsistency(rest[0]);
+  if (command === "agreement" && rest[0]) return agreement(rest[0]);
   if (command === "review" && rest[0]) {
     await buildReview(rest[0]);
     return;

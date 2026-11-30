@@ -35,9 +35,12 @@ export interface Verdict {
 
 export interface CaseJudgement {
   id: string;
-  /** 1 = the candidate won both orderings, 0 = lost both, 0.5 = tie or split. */
+  /** 0 to 1: 0.5 is level with the opponent, 1 a clear win in both orderings. */
   score: number;
+  /** A win or loss needs a clear verdict; slight leans and split orderings are ties. */
   outcome: "win" | "tie" | "loss";
+  /** Each ordering's verdict from the candidate's side, such as "win clear" or "tie". */
+  verdicts: string[];
   candidatePassesAsReal: number;
   opponentPassesAsReal: number;
   reasons: string[];
@@ -52,6 +55,8 @@ export interface JudgeSummary {
   wins: number;
   ties: number;
   losses: number;
+  /** Share of cases at least level with the opponent. Against real emails this is the goal. */
+  parity: number;
   /** Mean score across cases: 0.5 means level with the opponent. */
   preference: number;
   /** Share of judgements in which the candidate could pass as the brand's own email. */
@@ -95,7 +100,7 @@ const VERDICT_SCHEMA = {
  * Bumped whenever the judge's prompt or inputs change. Ledger rows from different versions
  * are not comparable.
  */
-export const JUDGE_VERSION = 2;
+export const JUDGE_VERSION = 3;
 
 const COLUMN = 600;
 const GAP = 40;
@@ -230,13 +235,19 @@ export async function judgeRun(
         judgeOnce(c, opponent, candidate, `judge:${run}/${c.id}:b`),
       ]);
       seatUsd += first.seatUsd + second.seatUsd;
-      const points = (winner: Pick, side: Side) =>
-        winner === "tie" ? 0.5 : winner === side ? 1 : 0;
-      const score = (points(first.verdict.winner, "A") + points(second.verdict.winner, "B")) / 2;
+      // The candidate is A in the first ordering and B in the second. A slight lean counts
+      // half; a win or loss needs the leans to add up to a clear verdict across both.
+      const lean = (v: Verdict, side: Side) =>
+        v.winner === "tie" ? 0 : (v.winner === side ? 1 : -1) * (v.margin === "slight" ? 0.5 : 1);
+      const describe = (v: Verdict, side: Side) =>
+        v.winner === "tie" ? "tie" : `${v.winner === side ? "win" : "loss"} ${v.margin}`;
+      const total = lean(first.verdict, "A") + lean(second.verdict, "B");
+      const score = (total + 2) / 4;
       const judgement: CaseJudgement = {
         id: c.id,
         score,
-        outcome: score === 1 ? "win" : score === 0 ? "loss" : "tie",
+        outcome: total >= 1.5 ? "win" : total <= -1.5 ? "loss" : "tie",
+        verdicts: [describe(first.verdict, "A"), describe(second.verdict, "B")],
         candidatePassesAsReal:
           (Number(first.verdict.a_passes_as_real) + Number(second.verdict.b_passes_as_real)) / 2,
         opponentPassesAsReal:
@@ -245,7 +256,7 @@ export async function judgeRun(
         candidateDefects: [...first.verdict.a_defects, ...second.verdict.b_defects],
       };
       judgements.push(judgement);
-      console.log(`${c.id} vs ${against}: ${judgement.outcome} (${score})`);
+      console.log(`${c.id} vs ${against}: ${judgement.outcome} (${judgement.verdicts.join(", ")})`);
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
@@ -259,6 +270,7 @@ export async function judgeRun(
     wins: judgements.filter((j) => j.outcome === "win").length,
     ties: judgements.filter((j) => j.outcome === "tie").length,
     losses: judgements.filter((j) => j.outcome === "loss").length,
+    parity: judgements.filter((j) => j.outcome !== "loss").length / n,
     preference: judgements.reduce((s, j) => s + j.score, 0) / n,
     passesAsReal: judgements.reduce((s, j) => s + j.candidatePassesAsReal, 0) / n,
     seatUsd,
@@ -273,7 +285,43 @@ export async function judgeRun(
     `${JSON.stringify({ ...row, n: judgements.length, judge: JUDGE_VERSION })}\n`,
   );
   console.log(
-    `\n${run} vs ${against}: ${summary.wins} wins, ${summary.ties} ties, ${summary.losses} losses of ${judgements.length}. Preference ${summary.preference.toFixed(2)}, passes as real ${(summary.passesAsReal * 100).toFixed(0)}%.`,
+    `\n${run} vs ${against}: ${summary.wins} wins, ${summary.ties} ties, ${summary.losses} losses of ${judgements.length}. Parity ${(summary.parity * 100).toFixed(0)}%, passes as real ${(summary.passesAsReal * 100).toFixed(0)}%.`,
   );
   return summary;
+}
+
+/**
+ * Compares the judge's outcomes for a run with a person's blind picks. This is the number
+ * that says whether the judge can be trusted: below about 75% its scores are not used.
+ */
+export function agreement(run: string): void {
+  const file = path.join(BENCH_ROOT, "calibration", `${run}.json`);
+  const verdictFile = path.join(runDir(run), "judge-vs-real.json");
+  if (!existsSync(file) || !existsSync(verdictFile)) {
+    throw new Error(`Need both ${file} and ${verdictFile}`);
+  }
+  const human = JSON.parse(readFileSync(file, "utf8")) as {
+    picks: { case: string; picked: "athanic" | "real" | "tie" }[];
+  };
+  const judged = JSON.parse(readFileSync(verdictFile, "utf8")) as JudgeSummary;
+  const asPick = { win: "athanic", loss: "real", tie: "tie" } as const;
+  let same = 0;
+  let sameOnParity = 0;
+  let opposite = 0;
+  let n = 0;
+  for (const pick of human.picks) {
+    const verdict = judged.cases.find((c) => c.id === pick.case);
+    if (!verdict) continue;
+    n += 1;
+    const judgePick = asPick[verdict.outcome];
+    if (judgePick === pick.picked) same += 1;
+    if ((judgePick === "real") === (pick.picked === "real")) sameOnParity += 1;
+    if (judgePick !== "tie" && pick.picked !== "tie" && judgePick !== pick.picked) opposite += 1;
+    console.log(
+      `${pick.case.padEnd(14)} person: ${pick.picked.padEnd(8)} judge: ${judgePick.padEnd(8)} (${verdict.verdicts?.join(", ") ?? ""})`,
+    );
+  }
+  console.log(
+    `\nJudge v${JUDGE_VERSION} agrees with the person on ${same} of ${n} (${Math.round((same / Math.max(1, n)) * 100)}%); directly opposed on ${opposite}. On parity or not, they agree on ${sameOnParity} of ${n}.`,
+  );
 }

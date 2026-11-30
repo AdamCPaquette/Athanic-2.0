@@ -2,6 +2,12 @@
 
 One short entry per decision that would be expensive to rediscover. Newest first.
 
+## 2026-11-30 — The goal is parity with the real email, and the judge was rebuilt around the founder's eye
+
+The founder's blind picks on the twelve V0 cases: level with the real email on 8, behind on 4, ahead on none. The founder's target is parity, not beating the original, so "too close to call" is success and the headline number is the parity rate: 8 of 12.
+
+Judge v2 had called 10 of those 12 wins and agreed with the founder on 1. It rewarded tidiness, completeness and closeness to the brand's standard layout. Judge v3 takes the brand manager's standard from the founder's notes: imagery that is real and right, a concept made for the campaign, typographic variety, product emphasis, voice at the brand's own pitch. It also needs a clear verdict to call a win or a loss; a slight lean is a tie. On the same twelve cases v3 matches the founder's three-way pick on 9 and the parity-or-not call on 11, with no direct contradictions. It was tuned on these picks, so its real test is the next cohort. The picks are kept in `bench/calibration/`.
+
 ## 2026-11-30 — Hybrid is the default creativity mode, provisionally
 
 On the four-case smoke set, scored against the brands' real emails (1 = always preferred, 0.5 = level): fully bespoke 0.63, library-only 0.50, hybrid 0.88. Head to head against bespoke, library-only scored 0.88 and hybrid 0.69. Four cases cannot separate these, so the honest reading is that no mode is clearly worse and hybrid is at least as good as the others. Hybrid is the default because it also gives a brand consistency from send to send. Library-only stays available as a per-brand setting; it is the cheapest per send.
