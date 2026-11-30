@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<title data-slot="title"></title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; padding:0; background-color:#FFFFFF; -webkit-text-size-adjust:100%; }
+  table { border-collapse:collapse; }
+  img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+  a { color:#000000; }
+
+  .page { width:100%; background-color:#FFFFFF; }
+  .container { width:100%; max-width:640px; margin:0 auto; background-color:#FFFFFF; }
+  .preheader { display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#FFFFFF; opacity:0; }
+
+  /* ---------- grounds ---------- */
+  .sec { width:100%; }
+  .g-white { background-color:#FFFFFF; }
+  .g-black { background-color:#010101; background-image:linear-gradient(180deg,#010101 0%,#010101 62%,#1E1E1E 100%); }
+  .g-grey { background-color:#EAE6E3; }
+  /* White sections: 32px top and bottom, so two white sections sit 64px apart.
+     Black blocks: 52px inside their edges. Text under a full-bleed image: 28px above, 32px below. */
+  .pad { padding:32px 40px 32px 40px; }
+  .pad-block { padding:52px 40px 52px 40px; }
+  .pad-x { padding-left:40px; padding-right:40px; }
+  .pad-bottom { padding:28px 40px 32px 40px; }
+  .row-head { padding:32px 40px 0 40px; }
+  .row-items { padding:28px 32px 32px 32px; }
+  .center { text-align:center; }
+  .left { text-align:left; }
+
+  /* ---------- type ---------- */
+  .display, .h1, .h2, .h3, .statement, .eyebrow, .label, .name, .offer, .quote, .fact {
+    font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+    text-transform:uppercase; font-weight:700; mso-line-height-rule:exactly; }
+  .body, .small, .legal, .cat {
+    font-family:"Barlow Semi Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+    font-weight:400; mso-line-height-rule:exactly; }
+
+  .h1 { margin:0; font-size:52px; line-height:50px; letter-spacing:0; color:#151515; }
+  .h1-xl { font-size:64px; line-height:59px; }
+  .h2 { margin:0; font-size:34px; line-height:35px; letter-spacing:0; color:#151515; }
+  .h3 { margin:0; font-size:24px; line-height:26px; letter-spacing:0; color:#151515; }
+  .statement { margin:0; font-size:64px; line-height:60px; letter-spacing:0; color:#151515; }
+  .offer { margin:0; font-size:76px; line-height:70px; color:#FFFFFF; }
+  .eyebrow { margin:0 0 12px 0; font-size:15px; line-height:18px; letter-spacing:2px; font-weight:600; color:#151515; }
+  .body { margin:16px 0 0 0; font-size:17px; line-height:25px; color:#000000; }
+  .body strong, .body b { font-weight:600; }
+  .small { margin:12px 0 0 0; font-size:14px; line-height:19px; color:#000000; }
+  .legal { margin:16px 0 0 0; font-size:12px; line-height:16px; color:#000000; }
+  .legal a { color:#75663B; text-decoration:underline; }
+  .on-black .h1, .on-black .h2, .on-black .h3, .on-black .eyebrow, .on-black .body, .on-black .small, .on-black .legal, .on-black .statement { color:#FFFFFF; }
+  .on-black .legal a { color:#D9C48C; }
+
+  /* ---------- buttons ---------- */
+  .btn-wrap { margin:0; }
+  .btn { background-color:#000000; border-radius:0; }
+  .btn a { display:inline-block; padding:16px 40px; font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif; font-size:17px; line-height:18px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#FFFFFF; text-decoration:none; }
+  .btn-ghost { background-color:transparent; border:2px solid #FFFFFF; border-radius:0; }
+  .btn-ghost a { display:inline-block; padding:14px 38px; font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif; font-size:17px; line-height:18px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#FFFFFF; text-decoration:none; }
+  .textlink { font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif; font-size:16px; line-height:20px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#000000; text-decoration:none; }
+  .on-black .textlink { color:#FFFFFF; }
+  .bar { background-color:#000000; border-top:1px solid #2E2E2E; }
+  .bar a { display:block; padding:18px 16px; font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif; font-size:26px; line-height:28px; font-weight:700; text-transform:uppercase; color:#FFFFFF; text-decoration:none; text-align:center; }
+
+  /* ---------- header ---------- */
+  .logo-cell { padding:32px 40px 24px 40px; text-align:center; }
+  .nav { border-top:1px solid #000000; border-bottom:1px solid #000000; }
+  .nav td { padding:12px 4px; text-align:center; }
+  .nav a { white-space:nowrap; font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif; font-size:15px; line-height:18px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#151515; text-decoration:none; }
+
+  /* ---------- products ---------- */
+  .name { margin:20px 0 0 0; font-size:22px; line-height:23px; color:#151515; }
+  .cat { margin:4px 0 0 0; font-size:15px; line-height:19px; color:#000000; }
+  .pill { background-color:#E9E9E9; border-radius:0; padding:4px 10px; font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif; font-size:13px; line-height:15px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#151515; }
+  .price { margin:8px 0 0 0; font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif; font-size:20px; line-height:22px; font-weight:600; color:#151515; }
+  .was { color:#6B6B6B; font-weight:400; text-decoration:line-through; }
+  .grid-cell { padding:0 8px; vertical-align:top; text-align:center; }
+  .pair-cell { padding:0 8px; vertical-align:top; text-align:left; }
+
+  /* ---------- offer ---------- */
+  .code { border:1px dashed #FFFFFF; padding:12px 24px; font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif; font-size:24px; line-height:26px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:#FFFFFF; }
+
+  /* ---------- tiles ---------- */
+  .tile { vertical-align:top; padding:0 8px; }
+  .tile-card { background-color:#010101; }
+  .tile-body { background-color:#1F1F1F; padding:20px 20px 24px 20px; text-align:center; }
+
+  /* ---------- manifesto ---------- */
+  .fact-row td { border-top:1px solid #3A3A3A; padding:18px 0; }
+  .fact { margin:0; font-size:28px; line-height:29px; color:#FFFFFF; }
+  .fact-note { margin:6px 0 0 0; font-family:"Barlow Semi Condensed","Acumin Pro Condensed","Arial Narrow",Arial,sans-serif; font-size:15px; line-height:21px; color:#BDBDBD; }
+
+  /* ---------- review ---------- */
+  .quote-rule { width:56px; border-top:6px solid #000000; font-size:0; line-height:0; }
+  .quote { margin:0; font-size:38px; line-height:39px; color:#151515; }
+  .attrib { margin:20px 0 0 0; font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; font-size:15px; line-height:18px; letter-spacing:2px; font-weight:600; text-transform:uppercase; color:#151515; }
+
+  /* ---------- utility band ---------- */
+  .band { padding:20px 40px; text-align:center; }
+  .band-text { margin:0; font-family:"Barlow Condensed","Acumin Pro Condensed","Arial Narrow",Arial,sans-serif; font-size:18px; line-height:22px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#151515; }
+  .band-text a { color:#151515; text-decoration:underline; }
+
+  /* ---------- footer ---------- */
+  .foot { border-top:1px solid #000000; }
+  .social a { font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; font-size:32px; line-height:34px; font-weight:700; text-transform:uppercase; color:#151515; text-decoration:none; }
+  .handle { margin:2px 0 0 0; font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif; font-size:14px; line-height:18px; color:#000000; }
+  .col-head { margin:0 0 10px 0; font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif; font-size:16px; line-height:18px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#151515; }
+  .col-link { margin:0 0 6px 0; font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif; font-size:15px; line-height:20px; }
+  .col-link a { color:#000000; text-decoration:none; }
+
+  /* ---------- mobile ---------- */
+  @media only screen and (max-width:600px) {
+    .pad { padding:28px 24px 28px 24px !important; }
+    .pad-block { padding:40px 24px 40px 24px !important; }
+    .pad-x { padding-left:24px !important; padding-right:24px !important; }
+    .pad-bottom { padding:24px 24px 28px 24px !important; }
+    .row-head { padding:28px 24px 0 24px !important; }
+    .row-items { padding:24px 16px 28px 16px !important; }
+    .pair-items { padding:24px 24px 0 24px !important; }
+    .tiles-items { padding:24px 24px 12px 24px !important; }
+    .logo-cell { padding:24px 24px 18px 24px !important; }
+    .nav td { padding:12px 2px !important; }
+    .nav a { font-size:12px !important; letter-spacing:0.5px !important; }
+    .h1 { font-size:38px !important; line-height:37px !important; }
+    .h1-xl { font-size:44px !important; line-height:42px !important; }
+    .h2 { font-size:28px !important; line-height:29px !important; }
+    .statement { font-size:42px !important; line-height:40px !important; }
+    .offer { font-size:56px !important; line-height:52px !important; }
+    .quote { font-size:28px !important; line-height:30px !important; }
+    .fact { font-size:24px !important; line-height:25px !important; }
+    .body { font-size:17px !important; line-height:24px !important; }
+    .stack { display:block !important; width:100% !important; max-width:100% !important; }
+    .stack-gap { padding:0 0 28px 0 !important; }
+    .stack-last { padding:0 !important; }
+    .stack-text { padding:24px 0 0 0 !important; }
+    .grid-cell { padding:0 4px !important; }
+    .grid-cell .name { font-size:17px !important; line-height:18px !important; margin-top:14px !important; }
+    .grid-cell .cat { font-size:13px !important; line-height:16px !important; }
+    .grid-cell .pill { font-size:11px !important; padding:3px 6px !important; letter-spacing:0.5px !important; }
+    .grid-cell .textlink { font-size:14px !important; letter-spacing:0.5px !important; }
+    .tile { padding:0 0 16px 0 !important; }
+    .bar a { font-size:22px !important; }
+    .band { padding:18px 24px !important; }
+    .band-text { font-size:16px !important; line-height:21px !important; }
+    .social a { font-size:24px !important; line-height:26px !important; }
+  }
+</style>
+</head>
+<body class="body-reset" style="margin:0; padding:0; background-color:#FFFFFF;">
+<div class="preheader" data-slot="preheader"></div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF">
+  <tr>
+    <td align="center" valign="top">
+      <table role="presentation" class="container" width="640" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:640px;">
+        <tr>
+          <td valign="top">
+<!-- sections -->
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

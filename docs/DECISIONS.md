@@ -2,6 +2,12 @@
 
 One short entry per decision that would be expensive to rediscover. Newest first.
 
+## 2026-11-30 — Images are inspected once, as a set, at the review stage
+
+The founder found defects in shipped images: a product label the wrong way up, a headless figure. The first fix inspected every image as it was generated. On four cases that tripled the images made (28 to 41 per email), raised cost from about $5 to about $8 and time to as much as 38 minutes, did not improve the judged result, and still let a figure cropped at the neck through. It was removed.
+
+Now a retoucher agent inspects the email's final image set once, alongside the art director, and its findings go into the same review notes for the one revision. It costs $0.15 to $0.35 per email and, run on earlier results, finds the defects the founder named. A second inspection after the revision is recorded with the result as the number of defects left, which is tracked rather than looped on.
+
 ## 2026-11-30 — The goal is parity with the real email, and the judge was rebuilt around the founder's eye
 
 The founder's blind picks on the twelve V0 cases: level with the real email on 8, behind on 4, ahead on none. The founder's target is parity, not beating the original, so "too close to call" is success and the headline number is the parity rate: 8 of 12.

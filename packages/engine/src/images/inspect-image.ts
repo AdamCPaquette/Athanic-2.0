@@ -1,12 +1,11 @@
-import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { type AgentRunner, runWithClaudeCli } from "../agent/runner.ts";
+import { type AgentResult, type AgentRunner, runWithClaudeCli } from "../agent/runner.ts";
 
 const PROMPTS = path.resolve(import.meta.dirname, "../../prompts");
 
-export interface Inspection {
-  pass: boolean;
+export interface ImageDefects {
+  file: string;
   /** Each defect in plain words: where it is and what is wrong. */
   defects: string[];
 }
@@ -14,49 +13,71 @@ export interface Inspection {
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["pass", "defects"],
+  required: ["images"],
   properties: {
-    pass: { type: "boolean" },
-    defects: { type: "array", items: { type: "string" } },
+    images: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["file", "defects"],
+        properties: {
+          file: { type: "string" },
+          defects: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
   },
 };
 
+/** The generated images an email actually uses, as paths relative to its directory. */
+export function generatedImagesIn(html: string, workDir: string): string[] {
+  const found = html.match(/images\/[\w./%-]+\.(?:png|jpe?g|webp|gif)/gi) ?? [];
+  return [...new Set(found)].filter((f) => existsSync(path.join(workDir, f))).sort();
+}
+
 export interface InspectRequest {
-  image: string;
-  /** What the image was asked to be, including any exact lettering. */
-  brief: string;
-  /** The real products or brand artwork the image had to stay faithful to. */
-  refs?: string[];
-  label?: string;
+  /** The email's working directory, holding images/, assets/ and brand/assets/. */
+  workDir: string;
+  /** The compiled email, used to find which images it uses. */
+  html: string;
+  label: string;
   model?: string;
   runner?: AgentRunner;
 }
 
 /**
- * Checks one generated image for defects a brand could not send: wrong product details,
- * broken anatomy, impossible objects, misspelled lettering. The check is made by a separate
- * agent, because whoever commissioned an image tends to see what they asked for.
+ * Checks the images an email uses for defects a brand could not send: wrong product
+ * details, broken or headless bodies, misspelled lettering. One separate agent inspects the
+ * whole set once, because whoever commissioned an image tends to see what they asked for.
+ *
+ * Inspecting each image as it was generated was tried first and abandoned: it tripled the
+ * number of images made and nearly doubled cost and time without improving the result.
  */
-export async function inspectImage(req: InspectRequest): Promise<Inspection> {
-  const work = mkdtempSync(path.join(tmpdir(), "inspect-"));
-  const ext = path.extname(req.image) || ".jpg";
-  copyFileSync(req.image, path.join(work, `image${ext}`));
-  (req.refs ?? []).forEach((ref, i) => {
-    copyFileSync(ref, path.join(work, `reference-${i + 1}${path.extname(ref) || ".jpg"}`));
-  });
-  writeFileSync(path.join(work, "brief.txt"), req.brief);
+export async function inspectImages(
+  req: InspectRequest,
+): Promise<{ images: ImageDefects[]; agent?: AgentResult }> {
+  const files = generatedImagesIn(req.html, req.workDir);
+  if (!files.length) return { images: [] };
   const runner = req.runner ?? runWithClaudeCli;
-  const result = await runner({
-    label: req.label ?? "inspect",
+  const agent = await runner({
+    label: req.label,
     systemPrompt: readFileSync(path.join(PROMPTS, "image-inspector.md"), "utf8"),
-    prompt: `Inspect image${ext}.`,
-    cwd: work,
+    prompt: `Inspect these images:\n${files.map((f) => `- ${f}`).join("\n")}`,
+    cwd: req.workDir,
     model: req.model ?? process.env.ATHANIC_INSPECT_MODEL,
     fileTools: ["Read", "Glob"],
     schema: SCHEMA,
     effort: "medium",
-    timeoutMs: 5 * 60_000,
+    timeoutMs: 15 * 60_000,
   });
-  const verdict = (result.structured ?? JSON.parse(result.text)) as Inspection;
-  return { pass: verdict.pass && verdict.defects.length === 0, defects: verdict.defects };
+  const verdict = (agent.structured ?? JSON.parse(agent.text)) as { images: ImageDefects[] };
+  return { images: verdict.images.filter((i) => i.defects.length > 0), agent };
+}
+
+/** Review notes for the designer, in the same file the art director writes to. */
+export function defectNotes(images: ImageDefects[]): string {
+  if (!images.length) return "";
+  const lines = images.flatMap((i) => i.defects.map((d) => `- \`${i.file}\`: ${d}`));
+  return `\n\n## Image defects — must fix\n\nThe retoucher found these. Remake each image so the defect is gone, or replace it with a supplied photograph. Do not ship any of them as they are.\n\n${lines.join("\n")}\n`;
 }

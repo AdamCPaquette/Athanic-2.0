@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title data-slot="title"></title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400&family=Archivo:wght@800&display=swap" rel="stylesheet">
+<style>
+/* ---------- Reset ---------- */
+body{margin:0;padding:0;width:100%;background-color:#FFFFFF;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+table{border-collapse:separate;border-spacing:0;mso-table-lspace:0;mso-table-rspace:0}
+td{mso-line-height-rule:exactly}
+img{border:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic}
+a{text-decoration:none}
+.wrap{width:100%;background-color:#FFFFFF}
+.ctr{width:100%;max-width:600px}
+.pre{display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;color:#FFFFFF}
+
+/* ---------- Spacing contract ----------
+   .sec  = every section on the ground: 48px above and below, 36px sides (528px column).
+   .fb   = full-bleed rows: no padding, meet neighbours with a hard edge.            */
+.sec{padding:48px 36px 48px 36px}
+.fb{padding:0}
+.btm{padding:40px 36px 48px 36px}
+.mt16{padding-top:16px}
+.mt24{padding-top:24px}
+.mt32{padding-top:32px}
+.mt40{padding-top:40px}
+
+/* ---------- Type (Ridgeway -> Hanken Grotesk; Copernicus -> Newsreader; Founders -> Archivo) ---------- */
+.d{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:66px;line-height:64px;font-weight:400;letter-spacing:-1.4px;text-align:center}
+.dm{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:48px;line-height:50px;font-weight:400;letter-spacing:-1px;text-align:center}
+.ds{margin:0;font-family:'CopernicusEmail',Copernicus,'Newsreader',Georgia,'Times New Roman',serif;font-size:52px;line-height:56px;font-weight:400;letter-spacing:-0.6px;text-align:center}
+.dp{margin:0;font-family:'Founders Grotesk','Archivo','Helvetica Neue',Arial,sans-serif;font-size:54px;line-height:54px;font-weight:800;letter-spacing:-1.9px;text-align:center}
+.sub{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:34px;line-height:40px;font-weight:500;letter-spacing:-0.5px;text-align:center}
+.eb{margin:0 0 18px 0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:22px;font-weight:500;text-transform:uppercase;text-align:center}
+.bd{margin:28px 0 0 0;padding:0 26px;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:20px;line-height:29px;font-weight:400;letter-spacing:-0.2px;text-align:center}
+.by{margin:22px 0 0 0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:19px;line-height:25px;font-weight:600;text-align:center}
+.btn{display:inline-block;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;line-height:22px;font-weight:600;text-decoration:none;text-align:center}
+.tl{display:inline-block;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;line-height:24px;font-weight:700;text-decoration:none;padding-bottom:1px}
+.fl{display:inline-block;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.5px;text-decoration:none;padding-bottom:1px}
+.qm{margin:0;font-family:'Founders Grotesk','Archivo','Helvetica Neue',Arial,sans-serif;font-size:40px;line-height:42px;font-weight:800;text-align:right}
+.qt{margin:0;font-family:'Founders Grotesk','Archivo','Helvetica Neue',Arial,sans-serif;font-size:40px;line-height:42px;font-weight:800;letter-spacing:-1.2px;text-align:left}
+.at{margin:24px 0 0 0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;letter-spacing:0.3px;text-transform:uppercase;text-align:left}
+.lb{margin:0;font-family:'Founders Grotesk','Archivo','Helvetica Neue',Arial,sans-serif;font-size:30px;line-height:32px;font-weight:800;letter-spacing:-1px;text-align:center}
+.ol{margin:28px 0 0 0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:27px;line-height:30px;font-weight:600;letter-spacing:-0.3px;text-align:center}
+.on{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:22px;line-height:29px;font-weight:500;letter-spacing:-0.2px;text-align:center}
+.pm{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:17px;font-weight:500;color:#FFFFFF;text-align:center}
+.sl{margin:10px 0 0 0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;line-height:14px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;text-align:center}
+.cs{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:18px;font-weight:500;text-align:left}
+.cn{margin:4px 0 8px 0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:24px;line-height:28px;font-weight:600;letter-spacing:-0.4px;text-align:left}
+.cb{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:23px;font-weight:400;text-align:left}
+.ft{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;font-weight:400;color:#767676;text-align:center}
+.fth{margin:0;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;font-weight:600;color:#767676;text-align:center}
+.fa{color:#767676;text-decoration:none}
+.eo{margin:0;font-family:'CopernicusEmail',Copernicus,'Newsreader',Georgia,'Times New Roman',serif;font-size:38px;line-height:40px;font-weight:400;letter-spacing:-0.6px;color:#000000;text-align:center}
+.yl{display:inline-block;font-family:'RidgewayEmail','Ridgeway Sans','Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:#000000;text-decoration:none;border-bottom:3px solid #000000}
+
+/* ---------- Buttons (shape only; colour comes from the palette) ---------- */
+.sq{padding:17px 36px;text-align:center}
+.pl{padding:18px 16px;border-radius:40px;text-align:center}
+.plw{width:165px}
+.blt{font-family:Arial,Helvetica,sans-serif}
+.att{padding-top:8px}
+.rt{border-radius:12px 12px 0 0}
+.rb{border-radius:0 0 12px 12px}
+
+/* ==========================================================
+   CAMPAIGN PALETTE — the only colours a section uses.
+   Swap this block per campaign (presets in index.md).
+   Default: Stone / Patagonia blue (ref-3).
+   ========================================================== */
+.gr{background-color:#E5E2D9}
+.ink{color:#0B589C}
+.bt{background-color:#0B589C}
+.bt-a{color:#FFFFFF}
+.bo{border:4px solid #0B589C}
+.bo-a{color:#0B589C}
+.ul{color:#0B589C;border-bottom:3px solid #0B589C}
+.fr{border:1px solid #0B589C}
+.pn{background-color:#0B589C}
+.pn-ink{color:#FFFFFF}
+.pn-bo{border:4px solid #FFFFFF}
+.pn-a{color:#FFFFFF}
+/* Promo pair: cobalt + butter cream, fixed by the skyline graphic */
+.of{background-color:#1A2C78}
+.of-ink{color:#F4EBCE}
+.of-bt{background-color:#F4EBCE}
+.of-a{color:#1A2C78}
+/* Constants */
+.bar{background-color:#000000;padding:9px 16px}
+.wh{background-color:#FFFFFF}
+
+/* ---------- Phones ---------- */
+@media only screen and (max-width:620px){
+  .sec{padding:36px 24px 36px 24px !important}
+  .btm{padding:32px 24px 36px 24px !important}
+  .d{font-size:46px !important;line-height:46px !important;letter-spacing:-0.9px !important}
+  .dm{font-size:36px !important;line-height:39px !important;letter-spacing:-0.6px !important}
+  .ds{font-size:40px !important;line-height:44px !important}
+  .dp{font-size:36px !important;line-height:38px !important;letter-spacing:-1.2px !important}
+  .sub{font-size:27px !important;line-height:32px !important}
+  .bd{font-size:18px !important;line-height:26px !important;padding:0 !important}
+  .qt,.qm{font-size:30px !important;line-height:33px !important}
+  .fl{font-size:23px !important;line-height:29px !important}
+  .ol{font-size:23px !important;line-height:27px !important}
+  .on{font-size:19px !important;line-height:26px !important}
+  .eo{font-size:32px !important;line-height:35px !important}
+  .lb{font-size:24px !important;line-height:27px !important}
+  .att{padding-top:4px !important}
+  .plw{width:118px !important}
+  .pl{padding:15px 10px !important}
+  .col{display:block !important;width:100% !important}
+  .gap{display:block !important;width:100% !important;height:12px !important}
+  .stk{padding-bottom:12px !important}
+  .pnp{padding:36px 22px 40px 22px !important}
+  .cat{display:inline-block !important;width:auto !important;padding:0 4px 10px 4px !important}
+  .catb{padding:12px 16px !important}
+  .catw{width:100% !important;text-align:center !important}
+  .ftp{padding:48px 24px 40px 24px !important}
+  .frp{padding:12px !important}
+}
+</style>
+</head>
+<body class="body">
+<div class="pre" data-slot="preheader" style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;"></div>
+<table role="presentation" class="wrap" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="ctr gr" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+<tr>
+<td>
+<!-- sections -->
+</td>
+</tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td>
+</tr>
+</table>
+</body>
+</html>

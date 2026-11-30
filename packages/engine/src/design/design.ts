@@ -1,4 +1,11 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import {
   type AgentResult,
@@ -9,6 +16,7 @@ import {
 import { buildEmail } from "../build.ts";
 import type { CheckReport } from "../check/index.ts";
 import type { Medium } from "../compile/index.ts";
+import { defectNotes, type ImageDefects, inspectImages } from "../images/inspect-image.ts";
 import { readSpend } from "../spend.ts";
 
 const PROMPTS = path.resolve(import.meta.dirname, "../../prompts");
@@ -166,21 +174,36 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
       reviewed = readFileSync(verdictFile, "utf8").trim() === "send" ? "send" : "revise";
     } else {
       // A second pair of eyes: a designer marking their own work is lenient, a reviewer is not.
-      await buildEmail(sourceFile, path.join(req.workDir, "render"));
-      const review = await runner({
-        label: `review:${req.label}`,
-        systemPrompt: prompt("art-director.md"),
-        prompt: "Review the draft email in this directory.",
-        cwd: req.workDir,
-        model: req.model,
-        fileTools: ["Read", "Glob", "Write"],
-        effort: "high",
-        timeoutMs: 20 * 60_000,
-      });
+      const draft = await buildEmail(sourceFile, path.join(req.workDir, "render"));
+      // The art director reviews the design while a retoucher inspects the images.
+      const [review, inspection] = await Promise.all([
+        runner({
+          label: `review:${req.label}`,
+          systemPrompt: prompt("art-director.md"),
+          prompt: "Review the draft email in this directory.",
+          cwd: req.workDir,
+          model: req.model,
+          fileTools: ["Read", "Glob", "Write"],
+          effort: "high",
+          timeoutMs: 20 * 60_000,
+        }),
+        inspectImages({
+          workDir: req.workDir,
+          html: readFileSync(draft.compiledFile, "utf8"),
+          label: `inspect:design:${req.label}`,
+          model: req.model,
+          runner,
+        }),
+      ]);
       reviewed =
         /\bsend\b/i.test(review.text) && !/\brevise\b/i.test(review.text) ? "send" : "revise";
+      if (inspection.images.length) {
+        reviewed = "revise";
+        appendFileSync(reviewFile, defectNotes(inspection.images));
+      }
       writeFileSync(verdictFile, reviewed);
       agent = combine(agent, review);
+      if (inspection.agent) agent = combine(agent, inspection.agent);
     }
     if (reviewed === "revise" && existsSync(reviewFile)) {
       const revision = await runner({
@@ -194,6 +217,18 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   }
   // The final build is ours, not the agent's, so results never depend on its last render.
   const build = await buildEmail(sourceFile, path.join(req.workDir, "render"));
+  // Whatever the retoucher still finds is reported with the result, not looped on.
+  let imageDefects: ImageDefects[] = [];
+  if (req.review) {
+    const final = await inspectImages({
+      workDir: req.workDir,
+      html: readFileSync(build.compiledFile, "utf8"),
+      label: `inspect:design:${req.label}:revise`,
+      model: req.model,
+      runner,
+    });
+    imageDefects = final.images;
+  }
   // Costs come from the ledger, not from this process, so a resumed job reports its true total.
   const mine = (label: string | undefined, suffix: string) =>
     [
@@ -227,6 +262,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
         mode,
         medium,
         reviewed: reviewed ?? null,
+        imageDefects,
         model: req.model ?? null,
         checksPass: result.report.pass,
         failing: result.report.findings.filter((f) => f.severity === "fail"),

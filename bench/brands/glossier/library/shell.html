@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, address=no, email=no, date=no">
+<title data-slot="title"></title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; padding:0; background-color:#FFFFFF; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+  table { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+  td { padding:0; }
+  img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+  a img { border:0; }
+
+  .wrap { width:100%; background-color:#FFFFFF; }
+  .container { width:100%; max-width:600px; background-color:#FFFFFF; }
+  .preheader { display:none; max-height:0; max-width:0; overflow:hidden; opacity:0; mso-hide:all; font-size:1px; line-height:1px; color:#FFFFFF; }
+
+  /* ---------- section rhythm: 28 top / 28 bottom, 10px side margins ---------- */
+  .sec { width:100%; background-color:#FFFFFF; }
+  .pad { padding:28px 10px 28px 10px; }
+  .pad-full { padding:28px 0 28px 0; }
+  .pad-lead { padding:28px 10px 12px 10px; }
+  .pad-head { padding:16px 10px 12px 10px; }
+
+  /* ---------- type: Helvetica/Arial, weight 400 everywhere ---------- */
+  .eyebrow { margin:0 0 10px 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:12px; line-height:16px; font-weight:400; letter-spacing:0.08em; text-transform:uppercase; color:#000000; }
+  .h { margin:0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:24px; line-height:30px; font-weight:400; color:#000000; }
+  .copy { margin:10px 0 0 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; font-weight:400; color:#000000; }
+  .small { margin:10px 0 0 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:400; color:#000000; }
+  .caption { margin:12px 0 0 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:400; color:#000000; }
+  .pname { margin:0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:18px; font-weight:400; color:#000000; }
+  .pdesc { margin:0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:18px; font-weight:400; color:#757575; }
+  .center { text-align:center; }
+  .left { text-align:left; }
+  .h a, .copy a, .small a { color:#000000; }
+
+  /* ---------- links ---------- */
+  .tlink { font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:400; color:#000000; text-decoration:none; }
+  .tlink-p { margin:22px 0 0 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; color:#000000; }
+
+  /* ---------- buttons: square, flat, edged right + bottom ---------- */
+  .btn-t { margin-top:22px; }
+  .btn-c { margin-left:auto; margin-right:auto; }
+  .btn-primary { background-color:#0600FE; border-right:1px solid #000066; border-bottom:1px solid #000066; }
+  .btn-primary a { display:block; white-space:nowrap; padding:16px 30px 15px 30px; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:18px; font-weight:400; color:#FFFFFF; text-decoration:none; text-align:center; }
+  .btn-sec { background-color:#F7F7F7; border-right:1px solid #000000; border-bottom:1px solid #000000; }
+  .btn-sec a { display:block; white-space:nowrap; padding:16px 30px 15px 30px; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:18px; font-weight:400; color:#000000; text-decoration:none; text-align:center; }
+  .btn-cell a { padding:10px 12px 9px 12px; }
+
+  /* ---------- images ---------- */
+  .img { display:block; width:100%; height:auto; border:0; }
+  .img-gap { padding-top:20px; }
+  .text-gap { padding-top:20px; }
+
+  /* ---------- header ---------- */
+  .promo { margin:0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:13px; line-height:18px; color:#000000; text-align:right; }
+  .promo a { color:#000000; text-decoration:none; }
+
+  /* ---------- stats + lists: the brand's only rules ---------- */
+  .rule-row { border-top:1px solid #000000; }
+  .rule-end { border-bottom:1px solid #000000; }
+  .stat-fig { font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:28px; line-height:34px; font-weight:400; color:#000000; padding:22px 12px 22px 0; vertical-align:middle; }
+  .stat-txt { font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:18px; font-weight:400; color:#000000; padding:22px 0 22px 0; vertical-align:middle; }
+  .list-thumb { padding:16px 16px 16px 0; vertical-align:top; }
+  .list-txt { padding:16px 0 16px 0; vertical-align:middle; }
+
+  /* ---------- review ---------- */
+  .stars { margin:16px 0 0 0; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:16px; letter-spacing:2px; color:#000000; }
+  .quote { margin:8px 0 0 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#000000; }
+  .attr { margin:10px 0 0 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#000000; }
+
+  /* ---------- offer code chip ---------- */
+  .code-chip { background-color:#F7E6E7; padding:13px 20px 12px 20px; font-family:"DM Mono", "Apercu Mono", "Courier New", Courier, monospace; font-size:16px; line-height:20px; letter-spacing:0.12em; color:#000000; text-transform:uppercase; }
+  .code-label { margin:22px 0 8px 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:12px; line-height:16px; letter-spacing:0.08em; text-transform:uppercase; color:#000000; }
+  .fine { margin:14px 0 0 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:11px; line-height:16px; font-style:italic; color:#757575; }
+
+  /* ---------- footer ---------- */
+  .panel { background-color:#FBF2F5; padding:24px 10px 0 10px; }
+  .f-links { margin:0 0 30px 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; color:#000000; }
+  .f-txt { margin:0 0 10px 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:12px; line-height:18px; color:#000000; }
+  .f-links a, .f-txt a { color:#000000; text-decoration:underline; }
+  .f-notes { margin:8px 0 0 0; font-family:Apercu, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size:11px; line-height:17px; font-style:italic; color:#757575; }
+  .f-notes a { color:#757575; text-decoration:underline; }
+
+  @media only screen and (max-width:620px) {
+    .stack { display:block !important; width:100% !important; max-width:100% !important; }
+    .stack-gap { padding-top:20px !important; }
+    .stack-pad0 { padding-left:0 !important; padding-right:0 !important; }
+    .hide-m { display:none !important; width:0 !important; height:0 !important; overflow:hidden !important; }
+    .h { font-size:22px !important; line-height:28px !important; }
+    .copy { font-size:15px !important; line-height:23px !important; }
+    .promo { text-align:left !important; padding-top:10px !important; }
+    .stat-fig { font-size:24px !important; line-height:30px !important; }
+    .indent-l { width:12% !important; }
+    .btn-wide { width:100% !important; }
+    .m-full { width:100% !important; max-width:100% !important; }
+  }
+</style>
+</head>
+<body class="body">
+<div class="preheader" data-slot="preheader"></div>
+<table role="presentation" class="wrap" width="100%" border="0" cellpadding="0" cellspacing="0">
+  <tr>
+    <td align="center" valign="top">
+      <table role="presentation" class="container" width="600" border="0" cellpadding="0" cellspacing="0" style="width:100%; max-width:600px;">
+        <tr>
+          <td align="left" valign="top">
+<!-- sections -->
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

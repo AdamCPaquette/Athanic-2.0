@@ -24,6 +24,8 @@ export interface CaseOutcome {
   seatUsd?: number;
   imageUsd?: number;
   images?: number;
+  /** Generated images in the final email that the retoucher still found wrong. */
+  imageDefects?: number;
   minutes?: number;
 }
 
@@ -43,6 +45,7 @@ interface StoredResult {
   seatUsd: number;
   imageUsd: number;
   images: number;
+  imageDefects?: { file: string }[];
   durationMs: number;
 }
 
@@ -70,6 +73,7 @@ function outcomeFrom(id: string, r: StoredResult): CaseOutcome {
     seatUsd: r.seatUsd,
     imageUsd: r.imageUsd,
     images: r.images,
+    imageDefects: r.imageDefects?.length ?? 0,
     minutes: r.durationMs / 60_000,
   };
 }
@@ -97,7 +101,7 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
     });
     const outcome = outcomeFrom(c.id, JSON.parse(readFileSync(resultFile, "utf8")) as StoredResult);
     console.log(
-      `${c.id}: ${outcome.checksPass ? "checks pass" : `${outcome.failing} checks failing`} — $${outcome.seatUsd?.toFixed(2)} seat value, $${outcome.imageUsd?.toFixed(2)} images (${outcome.images}), ${outcome.minutes?.toFixed(1)} min`,
+      `${c.id}: ${outcome.checksPass ? "checks pass" : `${outcome.failing} checks failing`} — $${outcome.seatUsd?.toFixed(2)} seat value, $${outcome.imageUsd?.toFixed(2)} images (${outcome.images}), ${outcome.imageDefects} image defects left, ${outcome.minutes?.toFixed(1)} min`,
     );
     return outcome;
   } catch (error) {
