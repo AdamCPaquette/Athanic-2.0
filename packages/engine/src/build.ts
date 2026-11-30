@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type CheckReport, checkEmail } from "./check/index.ts";
-import { compileEmail } from "./compile/index.ts";
+import { compileEmail, previewPersonalisation } from "./compile/index.ts";
 import { assembleEmail, type EmailSpec } from "./library/assemble.ts";
 import { renderEmail, type ViewportRender } from "./render/screenshot.ts";
 
@@ -50,8 +50,12 @@ export async function buildEmail(source: string, outDir = "render"): Promise<Bui
   // The compiled file sits beside the source so relative image paths keep working.
   const compiledFile = path.join(dir, `${name}.compiled.html`);
   await writeFile(compiledFile, compiled.html);
-  const renders = await renderEmail(compiledFile, outDir);
-  const report = checkEmail(compiled, renders);
+  // What gets screenshotted and checked is the email as a subscriber with no data sees it.
+  const previewFile = path.join(dir, `${name}.preview.html`);
+  const preview = { ...compiled, html: previewPersonalisation(compiled.html) };
+  await writeFile(previewFile, preview.html);
+  const renders = await renderEmail(previewFile, outDir);
+  const report = checkEmail(preview, renders);
   report.findings.unshift(
     ...assemblyProblems.map((message) => ({
       rule: "assembly",

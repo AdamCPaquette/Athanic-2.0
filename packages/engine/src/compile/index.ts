@@ -84,3 +84,16 @@ export async function compileEmail(file: string): Promise<CompileResult> {
   }
   return { html, medium, issues, bytes: Buffer.byteLength(html, "utf8") };
 }
+
+/**
+ * Personalisation tokens look like `{{first_name|there}}`: a field name and what to show
+ * when the field is empty. They stay in the compiled email for the sending platform to
+ * fill. For screenshots and checks each token is replaced by its fallback, which is what a
+ * subscriber with no data would see. The liquid form `{{ name | default: "x" }}` is accepted.
+ */
+export function previewPersonalisation(html: string): string {
+  return html.replace(
+    /\{\{\s*[\w.]+\s*\|\s*(?:default:\s*)?(?:"([^"}]*)"|'([^'}]*)'|&quot;([^}]*?)&quot;|([^}"']*?))\s*\}\}/g,
+    (_match, a?: string, b?: string, c?: string, d?: string) => (a ?? b ?? c ?? d ?? "").trim(),
+  );
+}

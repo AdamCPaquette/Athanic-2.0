@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { compileEmail, mediumOf } from "../src/compile/index.ts";
+import { compileEmail, mediumOf, previewPersonalisation } from "../src/compile/index.ts";
 
 const write = (name: string, body: string) => {
   const file = path.join(mkdtempSync(path.join(tmpdir(), "compile-")), name);
@@ -45,6 +45,16 @@ describe("compileEmail", () => {
     expect(out.medium).toBe("mjml");
     expect(out.html).toContain("Hello");
     expect(out.html).toContain("<table");
+  });
+
+  it("shows personalisation tokens as their fallback in previews", () => {
+    expect(previewPersonalisation("Hi {{first_name|there}}!")).toBe("Hi there!");
+    expect(previewPersonalisation('{{ first_name | default: "Hey there" }}, start strong')).toBe(
+      "Hey there, start strong",
+    );
+    expect(previewPersonalisation('<a href="{{unsubscribe_url}}">x</a>')).toBe(
+      '<a href="{{unsubscribe_url}}">x</a>',
+    );
   });
 
   it("picks the medium from the file extension", () => {
