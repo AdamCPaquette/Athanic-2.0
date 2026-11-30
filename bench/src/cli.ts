@@ -1,15 +1,19 @@
+import { tmpdir } from "node:os";
 import { parseArgs } from "node:util";
 import type { DesignMode, Medium } from "@athanic/engine";
+import { indexAssets, restoreAssets } from "./assets.ts";
 import { fetchBrands } from "./fetch.ts";
 import { grabPage } from "./grab.ts";
 import { judgeRun } from "./judge.ts";
 import { stockLibraries } from "./library.ts";
 import { prep } from "./prep.ts";
 import { runBench } from "./run.ts";
+import { writeSheets } from "./sheet.ts";
 
 const USAGE = `bench <command>
 
-  fetch [brand...]            Download the real emails each brand's sources.json names.
+  fetch [brand...]            Download the real emails and the brand assets named in the manifests.
+  index-assets [dir...]       Record each asset's source URL by matching it to grabbed pages.
   prep kit|brief [brand...]   Build brand kits, or briefs for the held-out emails.
   library [brand...]          Stock each brand's section library (for hybrid and library modes).
   run --name <run> [--cases a,b|smoke] [--mode bespoke|hybrid|library] [--medium html|mjml]
@@ -17,12 +21,18 @@ const USAGE = `bench <command>
                               Design every selected case into bench/runs/<run>.
   judge <run> [--against real|<run>] [--cases a,b]
                               Blind pairwise comparison, both orderings, on the seat.
+  sheet <run> [run...] [--cases a,b]
+                              One image per case: each run's email beside the real one.
   grab <url> <dir>            Save a public page's screenshot, images, text, fonts and colours.
 `;
 
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
-  if (command === "fetch") return fetchBrands(rest);
+  if (command === "fetch") {
+    await fetchBrands(rest);
+    return restoreAssets();
+  }
+  if (command === "index-assets") return indexAssets(rest.length ? rest : [tmpdir()]);
   if (command === "prep" && rest[0]) return prep(rest[0], rest.slice(1));
   if (command === "library") return stockLibraries(rest);
   if (command === "grab" && rest[0] && rest[1]) return grabPage(rest[0], rest[1]);
@@ -57,6 +67,15 @@ async function main(): Promise<void> {
       options: { against: { type: "string", default: "real" }, cases: { type: "string" } },
     });
     await judgeRun(rest[0], values.against, values.cases?.split(","));
+    return;
+  }
+  if (command === "sheet" && rest[0]) {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      options: { cases: { type: "string" } },
+      allowPositionals: true,
+    });
+    await writeSheets(positionals, values.cases?.split(","));
     return;
   }
   console.log(USAGE);

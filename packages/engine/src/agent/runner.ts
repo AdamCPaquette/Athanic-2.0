@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { recordSpend } from "../spend.ts";
+import { cacheRoot, recordSpend } from "../spend.ts";
 
 export interface AgentTask {
   /** Short name used in the spend ledger, such as "design:aesop-1". */
@@ -47,6 +47,23 @@ export const DEFAULT_DESIGN_MODEL = "claude-opus-5-5";
 
 const ENGINE_BIN = path.resolve(import.meta.dirname, "../../bin");
 
+/** One line per step of an agent's work, so a slow or odd run can be read afterwards. */
+function describeEvent(event: Record<string, unknown>): string | null {
+  if (event.type !== "assistant") return null;
+  const content = (event.message as { content?: Record<string, unknown>[] } | undefined)?.content;
+  const notes: string[] = [];
+  for (const block of content ?? []) {
+    if (block.type === "tool_use") {
+      const input = (block.input ?? {}) as Record<string, unknown>;
+      const detail = input.command ?? input.file_path ?? input.pattern ?? "";
+      notes.push(`${String(block.name)} ${String(detail).slice(0, 160)}`);
+    } else if (block.type === "text" && typeof block.text === "string" && block.text.trim()) {
+      notes.push(`says: ${block.text.trim().replace(/\s+/g, " ").slice(0, 200)}`);
+    }
+  }
+  return notes.length ? notes.join(" | ") : null;
+}
+
 export const runWithClaudeCli: AgentRunner = (task) => {
   const model = task.model ?? process.env.ATHANIC_MODEL ?? DEFAULT_DESIGN_MODEL;
   const systemFile = path.join(mkdtempSync(path.join(tmpdir(), "athanic-")), "system.md");
@@ -68,7 +85,8 @@ export const runWithClaudeCli: AgentRunner = (task) => {
     "--permission-mode",
     "dontAsk",
     "--output-format",
-    "json",
+    "stream-json",
+    "--verbose",
     "--no-session-persistence",
     "--strict-mcp-config",
     "--setting-sources",
@@ -88,10 +106,35 @@ export const runWithClaudeCli: AgentRunner = (task) => {
       },
       stdio: ["pipe", "pipe", "pipe"],
     });
-    let stdout = "";
+    const started = Date.now();
+    const traceFile = path.join(
+      cacheRoot(),
+      "traces",
+      `${task.label.replace(/[^\w.-]+/g, "_")}.log`,
+    );
+    mkdirSync(path.dirname(traceFile), { recursive: true });
+    writeFileSync(traceFile, "");
+    let buffer = "";
+    let final: Record<string, unknown> | undefined;
     let stderr = "";
+    const onEvent = (line: string) => {
+      let event: Record<string, unknown>;
+      try {
+        event = JSON.parse(line) as Record<string, unknown>;
+      } catch {
+        return;
+      }
+      if (event.type === "result") final = event;
+      const note = describeEvent(event);
+      if (note) {
+        appendFileSync(traceFile, `${Math.round((Date.now() - started) / 1000)}s  ${note}\n`);
+      }
+    };
     child.stdout.on("data", (d: Buffer) => {
-      stdout += d.toString();
+      buffer += d.toString();
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) if (line.trim()) onEvent(line);
     });
     child.stderr.on("data", (d: Buffer) => {
       stderr += d.toString();
@@ -100,10 +143,9 @@ export const runWithClaudeCli: AgentRunner = (task) => {
     child.on("error", reject);
     child.on("close", (code) => {
       clearTimeout(timer);
-      let parsed: Record<string, unknown>;
-      try {
-        parsed = JSON.parse(stdout) as Record<string, unknown>;
-      } catch {
+      if (buffer.trim()) onEvent(buffer);
+      const parsed = final;
+      if (!parsed) {
         reject(
           new Error(`${task.label}: agent exited ${code} without a result. ${stderr.slice(-400)}`),
         );
