@@ -15,6 +15,8 @@ export interface BrandSources {
   site: string;
   /** Which benchmark cohort the brand belongs to. Cohort 1 tuned the engine and the judge. */
   cohort?: number;
+  /** Why the brand is not ready to be benchmarked. A held brand runs only when named. */
+  hold?: string;
   /** Emails the designer studies. */
   refs: SourceEmail[];
   /** The real emails the designer is compared against and never sees. */

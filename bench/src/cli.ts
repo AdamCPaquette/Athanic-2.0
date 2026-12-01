@@ -15,7 +15,7 @@ import { writeSheets } from "./sheet.ts";
 
 const USAGE = `bench <command>
 
-  fetch [brand...]            Download the real emails and the brand assets named in the manifests.
+  fetch [brand...] [--again]  Download the real emails and the brand assets named in the manifests.
   index-assets [dir...]       Record each asset's source URL by matching it to grabbed pages.
   prep kit|brief [brand...]   Build brand kits, or briefs for the held-out emails.
   library [brand...]          Stock each brand's section library (for hybrid and library modes).
@@ -37,7 +37,11 @@ const USAGE = `bench <command>
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   if (command === "fetch") {
-    await fetchBrands(rest);
+    const again = rest.includes("--again");
+    await fetchBrands(
+      rest.filter((r) => r !== "--again"),
+      again,
+    );
     return restoreAssets();
   }
   if (command === "index-assets") return indexAssets(rest.length ? rest : [tmpdir()]);

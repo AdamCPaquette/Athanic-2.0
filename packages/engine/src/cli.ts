@@ -1,8 +1,14 @@
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { type BuildOutput, buildEmail, findSource } from "./build.ts";
 import { cropImage, dominantColours } from "./images/inspect.ts";
-import { generateImage, type ImageQuality } from "./images/openai.ts";
+import {
+  generateImage,
+  IMAGE_SERVICE_DOWN_FILE,
+  type ImageQuality,
+  ImageServiceDown,
+} from "./images/openai.ts";
 
 function printBuild(out: BuildOutput): void {
   const rel = (f: string) => path.relative(process.cwd(), f);
@@ -105,6 +111,13 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
+  if (error instanceof ImageServiceDown) {
+    writeFileSync(IMAGE_SERVICE_DOWN_FILE, `${error.message}\n`);
+    console.error(
+      `${error.message}\nNo image can be generated until the account is fixed. Stop work now and reply that the image service is unavailable. Do not design around it.`,
+    );
+    process.exit(1);
+  }
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);
 });

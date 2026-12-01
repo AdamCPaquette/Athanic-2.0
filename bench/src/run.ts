@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { type DesignMode, designEmail, type Medium } from "@athanic/engine";
+import { type DesignMode, designEmail, ImagesUnavailable, type Medium } from "@athanic/engine";
 import { type BenchCase, listCases } from "./cases.ts";
 import { brandDir, RUNS_DIR } from "./paths.ts";
 
@@ -24,6 +24,8 @@ export interface CaseOutcome {
   seatUsd?: number;
   imageUsd?: number;
   images?: number;
+  /** The image account refused the job; the rest of the run is not worth starting. */
+  imagesDown?: boolean;
   /** Generated images in the final email that the retoucher still found wrong. */
   imageDefects?: number;
   minutes?: number;
@@ -107,7 +109,7 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`${c.id}: FAILED — ${message}`);
-    return { id: c.id, ok: false, error: message };
+    return { id: c.id, ok: false, error: message, imagesDown: error instanceof ImagesUnavailable };
   }
 }
 
@@ -126,13 +128,23 @@ export async function runBench(opts: RunOptions): Promise<RunSummary> {
     cases: [],
   };
   const queue = [...cases];
+  let imagesDown = false;
   const workers = Array.from(
     { length: Math.min(opts.concurrency ?? 3, queue.length) },
     async () => {
-      for (let c = queue.shift(); c; c = queue.shift()) summary.cases.push(await runCase(c, opts));
+      for (let c = queue.shift(); c && !imagesDown; c = queue.shift()) {
+        const outcome = await runCase(c, opts);
+        imagesDown ||= outcome.imagesDown ?? false;
+        summary.cases.push(outcome);
+      }
     },
   );
   await Promise.all(workers);
+  if (imagesDown) {
+    console.error(
+      "\nStopped early: the image service refused the account. Fix it and run the same command again to resume.",
+    );
+  }
   summary.cases.sort((a, b) => a.id.localeCompare(b.id));
   writeFileSync(path.join(runDir(opts.name), "run.json"), JSON.stringify(summary, null, 2));
   const done = summary.cases.filter((c) => c.ok);

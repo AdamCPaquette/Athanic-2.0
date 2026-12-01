@@ -57,3 +57,13 @@ Real and generated emails are trimmed of side gutters, resized to 600px wide and
 ## 2026-11-30 — Known gap: screenshots come from Chromium
 
 Chromium loads web fonts and supports CSS that Gmail drops. The checks ban the layout CSS that breaks, but a screenshot still flatters an email whose look depends on a web font. Real-client rendering tests are due before launch.
+
+## 2026-12-01 — A job stops when it cannot do its work, and source material is checked before it is built on
+
+Two silent failures spoiled part of the cohort 2 mode test. Both are now loud.
+
+- **Image account out of credit.** Partway through, the image account ran dry. Designers were told so by the tool and designed around it, so twelve "bespoke" emails came back with no generated images and passed every check. Now an account refusal leaves a marker in the job, the job fails without a result, and the run stops taking new cases. Running the same command again resumes once the account works.
+- **Wrong brand's emails.** Older source pages name their screenshot file differently, so the fetcher took the first screenshot in the page markup, which belonged to an unrelated brand. Olipop and Liquid Death got kits, briefs and libraries built from other brands' emails. The kit and brief writers each said so in their first paragraph, and nothing read it. The fetcher now takes the page's own screenshot or fails. A brand can carry a `hold` reason in `sources.json`, which keeps it out of cohort runs; both brands are held until rebuilt.
+
+The rule taken from this: an agent's objection to its inputs is a failure of the step, not a note in its output. Prep steps that say their inputs are wrong should fail; that check is still to be built.
+

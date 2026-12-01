@@ -4,6 +4,8 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -17,6 +19,7 @@ import { buildEmail } from "../build.ts";
 import type { CheckReport } from "../check/index.ts";
 import type { Medium } from "../compile/index.ts";
 import { defectNotes, type ImageDefects, inspectImages } from "../images/inspect-image.ts";
+import { IMAGE_SERVICE_DOWN_FILE } from "../images/openai.ts";
 import { readSpend } from "../spend.ts";
 
 const PROMPTS = path.resolve(import.meta.dirname, "../../prompts");
@@ -62,6 +65,9 @@ export interface DesignResult {
   imageUsd: number;
   images: number;
 }
+
+/** The image account refused the job, so every other job would fail the same way. */
+export class ImagesUnavailable extends Error {}
 
 /** Adds up the cost and effort of consecutive agent runs on one job. */
 function combine(a: AgentResult, b: AgentResult): AgentResult {
@@ -140,6 +146,19 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   // left its file behind, so the job picks up at the first stage that did not finish.
   const resumed = existsSync(path.join(req.workDir, "brief.md"));
   if (!resumed) prepareWorkDir(req);
+  const downFile = path.join(req.workDir, IMAGE_SERVICE_DOWN_FILE);
+  if (existsSync(downFile)) unlinkSync(downFile);
+  // An email designed while the image service refused the account is not a fair result: the
+  // stage is left unfinished so the job repeats it once the account works again.
+  const stopIfImagesDown = (stage: "design" | "revise") => {
+    if (!existsSync(downFile)) return;
+    if (stage === "design" && existsSync(sourceFile)) {
+      renameSync(sourceFile, `${sourceFile}.without-images`);
+    }
+    throw new ImagesUnavailable(
+      `design:${req.label} stopped: ${readFileSync(downFile, "utf8").trim()}`,
+    );
+  };
   const designer: Omit<AgentTask, "label" | "prompt"> = {
     systemPrompt: designerSystemPrompt(medium, mode),
     cwd: req.workDir,
@@ -164,6 +183,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
         ? "Design the campaign email described in brief.md. An earlier session in this directory was interrupted: any plan.md and anything in images/ is your own unfinished work, so look at it and continue from there."
         : "Design the campaign email described in brief.md.",
     });
+    stopIfImagesDown("design");
     if (!existsSync(sourceFile)) {
       throw new Error(`design:${req.label} finished without writing ${sourceName}`);
     }
@@ -213,6 +233,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
           "You designed the email in this directory: plan.md is your plan, the email file and images/ are your work. Your art director has reviewed it and their notes are in review.md. Look at your current render and the references again, then make the changes the notes call for, including new images where they are needed. Keep what already works; do not start over. Render, check every tile at both widths, fix every failing check, and finish by replying with what you changed.",
       });
       agent = combine(agent, revision);
+      stopIfImagesDown("revise");
     }
   }
   // The final build is ours, not the agent's, so results never depend on its last render.

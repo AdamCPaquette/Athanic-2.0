@@ -33,7 +33,7 @@ export function listCases(filter?: string[]): BenchCase[] {
         !wanted?.length ||
         wanted.includes(id) ||
         wanted.includes(brandOf(id)) ||
-        cohorts.includes(readSources(brandOf(id)).cohort ?? 1),
+        (!readSources(brandOf(id)).hold && cohorts.includes(readSources(brandOf(id)).cohort ?? 1)),
     )
     .map((id) => {
       const brand = id.replace(/-\d+$/, "");

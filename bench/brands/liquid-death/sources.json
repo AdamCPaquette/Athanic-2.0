@@ -2,6 +2,7 @@
   "brand": "Liquid Death",
   "site": "https://liquiddeath.com",
   "cohort": 2,
+  "hold": "Kit, briefs, assets and library were built from other brands' emails (fetch bug, fixed 2026-12-01). Rebuild them before use.",
   "refs": [
     {
       "id": "ref-1",

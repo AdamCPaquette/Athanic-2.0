@@ -33,6 +33,15 @@ export interface ImageResult {
 
 export const DEFAULT_IMAGE_MODEL = "gpt-image-2.6-sunburst";
 
+/** The image account is out of credit or the key is refused: no image can be made by anyone. */
+export class ImageServiceDown extends Error {}
+
+/**
+ * Left in a design's working directory when the image service refuses the account, so the job
+ * stops instead of delivering an email quietly designed around having no images.
+ */
+export const IMAGE_SERVICE_DOWN_FILE = "image-service-down.txt";
+
 /** Dollars per million tokens. Estimated from published rates; the OpenAI invoice is the truth. */
 const RATES = { textIn: 5, imageIn: 8, imageOut: 30 };
 
@@ -114,9 +123,19 @@ async function callOpenAi(
   const body = (await response.json()) as {
     data?: { b64_json?: string }[];
     usage?: Usage;
-    error?: { message?: string };
+    error?: { message?: string; code?: string };
   };
   const b64 = body.data?.[0]?.b64_json;
+  // An account problem will not clear by trying again or prompting differently.
+  if (
+    response.status === 401 ||
+    response.status === 403 ||
+    body.error?.code?.match(/quota|credit|billing/)
+  ) {
+    throw new ImageServiceDown(
+      `Image service unavailable (${response.status}): ${body.error?.message ?? "request refused"}`,
+    );
+  }
   if (!response.ok || !b64) {
     throw new Error(
       `Image generation failed (${response.status}): ${body.error?.message ?? "no image returned"}`,

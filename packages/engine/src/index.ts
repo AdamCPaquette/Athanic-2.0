@@ -15,6 +15,7 @@ export {
   type DesignResult,
   designEmail,
   designerSystemPrompt,
+  ImagesUnavailable,
   type LibraryRequest,
 } from "./design/design.ts";
 export { generateImage, type ImageRequest, type ImageResult } from "./images/openai.ts";
