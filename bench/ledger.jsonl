@@ -14,3 +14,6 @@
 {"run":"c2-library","against":"real","at":"2026-12-01T07:12:02.434Z","wins":2,"ties":3,"losses":3,"parity":0.625,"preference":0.5,"passesAsReal":0.625,"seatUsd":2.2314890000000003,"n":8,"judge":3}
 {"run":"c2-bespoke","against":"real","at":"2026-12-01T07:12:51.201Z","wins":0,"ties":5,"losses":3,"parity":0.625,"preference":0.40625,"passesAsReal":0.8125,"seatUsd":2.0030373999999997,"n":8,"judge":3}
 {"run":"c2-bespoke2","against":"real","at":"2026-12-01T07:56:04.313Z","wins":3,"ties":2,"losses":3,"parity":0.625,"preference":0.46875,"passesAsReal":0.5625,"seatUsd":2.2706634,"n":8,"judge":3}
+{"run":"c2-hybrid","against":"real","at":"2026-12-01T08:35:26.722Z","wins":2,"ties":5,"losses":5,"parity":0.5833333333333334,"preference":0.4479166666666667,"passesAsReal":0.5416666666666666,"seatUsd":3.2523899999999997,"n":12,"judge":3}
+{"run":"c2-library","against":"real","at":"2026-12-01T08:35:50.206Z","wins":2,"ties":6,"losses":4,"parity":0.6666666666666666,"preference":0.4583333333333333,"passesAsReal":0.6666666666666666,"seatUsd":3.2178720000000003,"n":12,"judge":3}
+{"run":"c2-bespoke2","against":"real","at":"2026-12-01T08:36:12.137Z","wins":3,"ties":5,"losses":4,"parity":0.6666666666666666,"preference":0.4583333333333333,"passesAsReal":0.625,"seatUsd":3.3006938,"n":12,"judge":3}
