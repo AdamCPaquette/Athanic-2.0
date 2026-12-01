@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -216,9 +217,21 @@ export async function judgeRun(
   const cases = listCases(only).filter((c) =>
     existsSync(path.join(runDir(run), c.id, "result.json")),
   );
-  let seatUsd = 0;
-  const judgements: CaseJudgement[] = [];
-  const queue = [...cases];
+  // A case judged before, whose design has not changed since, keeps its judgement, so adding
+  // cases to a run does not pay to judge the earlier ones again.
+  const summaryFile = path.join(runDir(run), `judge-vs-${against}.json`);
+  const earlier = existsSync(summaryFile)
+    ? (JSON.parse(readFileSync(summaryFile, "utf8")) as JudgeSummary)
+    : undefined;
+  const kept = (earlier?.cases ?? []).filter((j) => {
+    const result = path.join(runDir(run), j.id, "result.json");
+    return (
+      cases.some((c) => c.id === j.id) && statSync(result).mtime.toISOString() < (earlier?.at ?? "")
+    );
+  });
+  let seatUsd = kept.length ? (earlier?.seatUsd ?? 0) : 0;
+  const judgements: CaseJudgement[] = [...kept];
+  const queue = cases.filter((c) => !kept.some((j) => j.id === c.id));
   const worker = async () => {
     for (let c = queue.shift(); c; c = queue.shift()) {
       const opponentFile =
@@ -275,10 +288,7 @@ export async function judgeRun(
     passesAsReal: judgements.reduce((s, j) => s + j.candidatePassesAsReal, 0) / n,
     seatUsd,
   };
-  writeFileSync(
-    path.join(runDir(run), `judge-vs-${against}.json`),
-    JSON.stringify(summary, null, 2),
-  );
+  writeFileSync(summaryFile, JSON.stringify(summary, null, 2));
   const { cases: _cases, ...row } = summary;
   appendFileSync(
     path.join(BENCH_ROOT, "ledger.jsonl"),

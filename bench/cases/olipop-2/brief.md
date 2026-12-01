@@ -1,60 +1,58 @@
-# Creative Brief — Ketone-IQ Halloween "Fuel for the Living" email
-
-> **Brand note:** This job was filed under Olipop (drinkolipop.com), but the email it is based on was sent by **Ketone-IQ** (ketone.com, made by Health Via Modern Nutrition Inc.). This brief is written for Ketone-IQ, and all assets come from ketone.com.
+# Creative Brief — OLIPOP Halloween Email
 
 ## Campaign
-"Fuel for the Living": a Halloween-season brand email that positions Ketone-IQ Energy Shots as the way out of the everyday "energy zombie" state.
+Halloween Hacks for Parents: a content-led email about getting through Halloween without the sugar overload, with OLIPOP as the lower-sugar swap.
 
 ## Goal
-Get readers to shop Ketone-IQ Energy Shots and build a daily habit. Halloween gives us a timely, playful way to name a serious problem: most people run on poor metabolic health and unsteady energy. We show Ketone-IQ as a clean, science-backed fix that keeps working past the holiday. This send has **no discount or offer**. It is an education and desire piece that pushes readers to the shop.
+Get parents to read our registered dietitian's blog post with tips for enjoying Halloween without too much sugar. The second job is to get them to shop OLIPOP as the lower-sugar drink to keep at home while the candy piles up. The timing is the week before Halloween, when parents are already dreading the sugar rush. This is a helpful, value-first send, not a discount push. There is no offer.
 
 ## Audience
-Ketone-IQ email subscribers in the US: existing customers and prospects who signed up but haven't bought yet. They care about performance, energy, focus and metabolic health. Many are athletes or active, and many are curious about ketones but may think ketones mean fasting or a keto diet.
+OLIPOP email subscribers, with the message aimed at parents of young, trick-or-treating kids. These are people who already care about sugar and gut health and want Halloween to stay fun without making them "the fun police." Adults are included too: the soda is pitched as a smarter sip for kids *and* grown-ups.
 
 ## Subject line and preview text
-- **Subject:** Are you one of the energy zombies? 🧟
-- **Preview:** Fuel for the living: clean energy with no sugar, no crash, and no keto diet required.
+- **Subject:** Halloween hacks for parents 🎃
+- **Preview:** Our dietitian's tricks for enjoying the treats without the sugar overload.
+- Alt subject: How to survive the Halloween sugar rush (without being the fun police)
 
 ## What it must say (in order of importance)
-1. **The problem, using the brand's stats** (present them as stated, all about Americans):
-   - 88% of Americans are metabolically unhealthy
-   - 75% of Americans are overweight or obese
-   - 34% of Americans are pre-diabetic
-2. **The answer:** Ketone-IQ gives the brain and body clean, lasting energy from ketones. It has zero sugar, causes no crash and is backed by science.
-3. **It's for daily use, and no fasting or keto diet is required.** This removes the main barrier for newcomers.
-4. **Benefits of daily use** (exact claims, which fall under the FDA disclaimer):
-   - Supports metabolic health
-   - Fuels your brain + body with clean energy
-   - Reduces cravings + energy crashes
-   - Enhances endurance + improves recovery
-5. **Halloween framing:** the "energy-deprived zombies" / "energy undead" idea versus being among the living. Keep it light. The stats carry the weight.
-6. **Legal / footer (required):**
-   - *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease. This must be tied by an asterisk to the benefit claims.
-   - Ketone-IQ® is a registered trademark of Health Via Modern Nutrition Inc. © 2025 All rights reserved.
-   - 382 NE 191st St. PMB 29363 Miami, Florida 33179-389
-   - Support contact: care@ketone.com
-   - Unsubscribe link
-   - Social links: Facebook, X, Instagram, YouTube
+1. **The problem:** Halloween is about costumes, tricks and above all treats. The average kid eats around **three cups of sugar on Halloween**. Use this stat exactly as stated.
+2. **We get it:** it's hard to rein in the sugar rush without spoiling the fun.
+3. **The help:** OLIPOP's **registered dietitian** has tips for enjoying Halloween without the sugar overload. They're on the OLIPOP blog, and reading them is the main action.
+4. **The swap:** while the candy piles up, OLIPOP is a smarter swap for kids and adults. Each can has **high fiber and 2–5g of sugar**, so it helps cut down on sugar this Halloween without losing any of the fun.
+5. **Brand sign-off:** OLIPOP, *A new kind of soda.™*
+6. **Required footer:** unsubscribe link and postal address: OLIPOP, 360 Grand Ave #259, Oakland, CA 94610.
 
-No prices, discounts, dates or deadlines are part of this send. Don't add any.
+There are no prices, discounts, codes or deadlines in this send. Don't add any. Keep sugar claims to the "2–5g of sugar per can" range and "high fiber." Don't make medical or child-health claims beyond that.
 
 ## Products and stories featured
-- **Ketone-IQ Energy Shot, Peach.** The single-serve shot is the hero product of the email. On ketone.com, Peach is sold as the **+Caffeine** shot (natural caffeine, zero sugar, NSF Certified Sport).
-- **Ketone-IQ Energy Shot, Green Apple.** Shown as the daily-use shot. Its pack reads No Caffeine, Zero Sugar, NSF Certified Sport.
-- **Story:** the "energy undead." Most of the world runs on empty. Ketone-IQ is the lifeline back to clean, steady energy, and it takes no diet change.
+- **Story: our registered dietitian's Halloween tips.** A blog article with practical tricks for parents to enjoy Halloween without the sugar overload. This is the main story.
+- **OLIPOP Classic Grape:** a familiar, kid-friendly flavor. The can says "Supports Digestive Health," prebiotics, botanicals, plant fiber, non-GMO, 12 fl oz.
+- **OLIPOP Orange Squeeze:** fits the Halloween season. The can says "Supports Digestive & Immune Health," prebiotics, botanicals, plant fiber, non-GMO, 12 fl oz.
+- **OLIPOP Crisp Apple:** a fall flavor. The can says "Supports Digestive Health," prebiotics, botanicals, plant fiber, non-GMO, 12 fl oz.
+
+Together, the three flavors make the case that soda can still feel like a treat.
 
 ## Calls to action
-- **Primary — shop Energy Shots** (Halloween-themed wording is welcome): https://ketone.com/products/ketone-iq-shots
-- **Secondary — brand sign-off CTA** using the brand tagline: https://ketone.com/products/ketone-iq-shots
-- Footer: care@ketone.com, social profiles, unsubscribe.
+- **Primary: read the dietitian's tips.** → https://drinkolipop.com/blogs/news/halloween-hacks-for-parents
+- **Secondary: shop OLIPOP.** → https://drinkolipop.com/collections/all
+- Standing navigation links:
+  - Shop Our Flavors → https://drinkolipop.com/collections/all
+  - Store Locator → https://drinkolipop.com/pages/store-locator
+  - Subscribe & Save → https://drinkolipop.com/pages/subscribe-and-save
+  - Find Your Flavor → https://drinkolipop.com/collections/all
+  - Ingredients → https://drinkolipop.com/pages/ingredients
+- Social links: Instagram, X, Facebook, Pinterest.
 
 ## Tone for this send
-Playful Halloween wit on top of serious, science-led confidence. The zombie jokes pull readers in, and the stats and benefits make the point. Keep it punchy and a little bold, not gory, and never preachy about weight or health.
+Playful, festive and on the parent's side, like a friend who's also a nutrition nerd. Lean into Halloween wordplay (tricks, treats, sweet tips). It should never feel preachy or anti-candy: the point is balance, not banning fun.
 
-## Assets (in `assets/`, all from ketone.com)
-- `ketone-iq-caffeine-shot-peach.jpg`: the Peach +Caffeine Energy Shot on a grey studio background (1200×1200, includes an NSF Certified Sport badge in the corner).
-- `ketone-iq-no-caffeine-shot-raspberry-lemonade.jpg`: the Raspberry Lemonade No Caffeine Energy Shot on a grey studio background (1200×1200, NSF badge in the corner). Use this as the no-caffeine alternate if no Green Apple photo is available.
-- `ketone-iq-no-caffeine-shot-raspberry-lemonade-small.jpg`: a small clean cut-out of the Raspberry Lemonade shot on a light background (512×386).
-- `ketone-iq-energy-multiserving-original.jpg`: the Original Energy Multiserving bottle on a light background (512×386). It's a supporting range shot that isn't featured in the email.
+## Campaign assets (`assets/`)
+All images were taken from drinkolipop.com product pages.
+- `classic-grape-single-can.png`: Classic Grape 12 fl oz can, cut out on a transparent background.
+- `crisp-apple-single-can.png`: Crisp Apple 12 fl oz can, cut out on a transparent background.
+- `classic-grape-can-and-12-pack.png`: Classic Grape can beside a 12-pack tray ("9g Fiber / 12 Pack" band), transparent background.
+- `orange-squeeze-can-and-12-pack.png`: Orange Squeeze can beside a 12-pack tray, transparent background. This is the only clean cutout of Orange Squeeze on the site; there is no single-can-only cutout.
+- `crisp-apple-can-and-12-pack.png`: Crisp Apple can beside a 12-pack tray, transparent background.
+- `orange-squeeze-pour-lifestyle.png`: Orange Squeeze being poured over ice, on a plain background. An optional mood image.
 
-**Missing:** the site had no usable product photo of the **Green Apple** Energy Shot. Only a flat colour swatch was found. We need to request a pack shot from the brand team.
+We have no photography for the dietitian blog story. The designer can use the product images or the blog's own header image once it's live.

@@ -1,62 +1,46 @@
-# Creative Brief — Herman Miller Gaming Seating Sale
-
-> **Brand note:** This job was filed under Liquid Death (liquiddeath.com), but the email that was sent is a **Herman Miller Gaming** send. Liquid Death doesn't sell these products. This brief is written for Herman Miller Gaming, and the product photos come from store.hermanmiller.com/gaming. Please confirm which brand this belongs to before it goes to design.
+# Creative Brief: Pit Diaper Launch Email
 
 ## Campaign
-Herman Miller Gaming Seating Sale: 20% off select gaming chairs, February 6–28, 2026.
+Pit Diaper launch: the new Liquid Death × Depend limited-edition merch drop.
 
 ## Goal
-Get gamers to buy a Herman Miller gaming chair while it's 20% off, with Embody as the lead product. The sale is time-limited (Feb 6–28, 2026), and that deadline is the reason to act now. Secondary goal: get undecided shoppers to contact Customer Service for help picking the right chair, so they don't leave without buying.
+Get subscribers to watch the Pit Diaper commercial and order one now. It's a brand-new product with a very small run ("supplies are extremely limited"), so stock will go fast. Speed matters more than anything else in this send. A second goal is to spread the joke: the commercial and the collab with Depend are the talking points we want people to share.
 
 ## Audience
-Herman Miller Gaming email subscribers. They are PC and console gamers, streamers and people who spend long hours at a desk. They care about performance and comfort, know premium gear, and may have been considering a chair but put it off because of the price.
+Liquid Death email subscribers: existing drinkers, merch buyers and fans of the brand's humour. Many of them go to shows (metal, punk, hardcore) and know mosh-pit culture firsthand. They like the brand because it treats water like a heavy-metal brand would, and they expect to be in on the joke.
 
 ## Subject line and preview text
-- **Subject:** Seating Sale: 20% off five-star gaming chairs
-- **Preview:** Embody, Aeron and Vantum, built for lasting comfort and sharper focus. Ends Feb 28.
+- **Subject:** Never leave the pit again.
+- **Preview:** The new Pit Diaper, powered by Depend. Supplies are extremely limited.
 
-## What it must say (in priority order)
-1. **The offer:** Seating Sale, 20% off select gaming chairs. The chairs can be described as "five-star" and "best-in-class."
-2. **The lead product is Embody,** and Embody is included in the sale.
-3. **Benefits to communicate:** lasting comfort, improved focus and better play. The chairs are designed to give the player an edge.
-4. **Sale prices:**
-   - Embody Gaming Chair: was $2,110, now $1,688
-   - Aeron Gaming Chair: was $1,990, now $1,592
-   - Vantum Gaming Chair: was $960, now $768
-5. **Customization:** chairs come in a range of colorways. Name these: Black / White, Black / Cyan, White / Amethyst, White / Galaxy, Nightfall / Nova, Dark Mineral / Ignite. More options are available on site.
-6. **Help is available:** for advice on which chair suits them or how to build a healthier setup, readers can contact Customer Service Monday–Friday, 9am–5pm EST, by live chat or by phone at 888 798 0202. They can email hmstore@hermanmiller.com at any time.
-7. **Required legal terms (verbatim, tied to an asterisk on the offer):**
-   "*Seating Sale runs February 6–28, 2026. Save 20% on select gaming chairs. Discount applies to merchandise only, excluding Gift Cards, taxes, and shipping. Offer is nontransferable and cannot be combined with other promotions or discounts, nor applied to past purchases or future deliveries. Product exclusions apply. We reserve the right to change or end this promotion at any time."
-8. **Standard footer:** Herman Miller, 855 East Main Ave, Zeeland, MI 49464. "Part of the MillerKnoll Collective." ©2026 Herman Miller. All Rights Reserved. Also include Privacy notice, Unsubscribe, View in a browser, and social links (Instagram, X, Facebook, TikTok, YouTube, Reddit).
+## What it must say (in order of importance)
+1. **There's a new product: the Pit Diaper, powered by Depend.** It's a collaboration with Depend, and the "Powered by Depend" credit has to appear clearly with Depend's mark (partner requirement).
+2. **What it does:** it lets fans relieve themselves without leaving the mosh pit, so they can stay in the pit and keep drinking the Liquid Death they love.
+3. **The insight / why it exists:** anyone who's been to a concert knows the scariest place isn't the mosh pit, it's the venue bathroom. The Pit Diaper means you never have to face it.
+4. **Urgency:** order today, because supplies are extremely limited.
+5. **There's a commercial:** a launch video for the Pit Diaper that readers can watch.
+6. Standard footer: © 2024 Liquid Death Mountain Water. All rights reserved. Supplying Demand Inc., 4077 Redwood Ave., Los Angeles, CA, 90066. Unsubscribe link, plus FAQ, Privacy Policy and Contact links.
+
+Note: the email doesn't state a price. The product page lists the Pit Diaper at $75.00 and says each one comes with a pack of 52 Depend Guards. Only include the price or the pack details if merchandising approves. They were not part of the sent message.
 
 ## Products and stories featured
-- **Embody Gaming Chair (hero).** $1,688, down from $2,110. Available in several colorways, including Dark Mineral / Ignite and Nightfall / Nova. This is the main product the sale is built around.
-- **Aeron Gaming Chair.** $1,592, down from $1,990.
-- **Vantum Gaming Chair.** $768, down from $960. This is the lowest-priced way to get a Herman Miller gaming chair.
-- **Color customization story.** Shoppers can choose a colorway that fits their setup.
-- **Customer service story.** Real people can help shoppers choose a chair and plan a healthier setup.
+- **Pit Diaper (Liquid Death × Depend).** A punk/metal-styled diaper. On the site it's black quilted faux leather with a buckle belt, spikes, a wallet chain and an embroidered flaming-skull patch. It works with **Depend Fresh Protection Guards for Men** (pack of 52), which go inside it. The product page says it "locks away recycled Liquid Death Mountain Water, Flavored Sparkling, and Iced Tea to give you all-show protection."
+- **The Pit Diaper commercial.** A launch spot told like an infomercial. It's the story piece of the email and should be easy to reach.
 
 ## Calls to action
-| CTA | Destination |
-|---|---|
-| Shop Embody (primary) | https://store.hermanmiller.com/gaming/gaming-chairs/embody-gaming-chair |
-| See more color options | https://store.hermanmiller.com/gaming/gaming-chairs/embody-gaming-chair#colors |
-| Embody Gaming Chair | https://store.hermanmiller.com/gaming/gaming-chairs/embody-gaming-chair |
-| Aeron Gaming Chair | https://store.hermanmiller.com/gaming/gaming-chairs/aeron-gaming-chair |
-| Vantum Gaming Chair | https://store.hermanmiller.com/gaming/gaming-chairs/vantum-gaming-chair |
-| Live Chat | https://store.hermanmiller.com/customer-service#chat |
-| Call 888 798 0202 | tel:+18887980202 |
-| Contact us | https://store.hermanmiller.com/customer-service |
-| Warranty + Service | https://store.hermanmiller.com/warranty |
-| Track your order | https://store.hermanmiller.com/order-status |
-| Visit us | https://store.hermanmiller.com/stores |
+- **Primary: order the Pit Diaper** (enthusiastic, in the brand's voice) → https://liquiddeath.com/products/pit-diaper
+- **Secondary: watch the commercial** → https://liquiddeath.com/pages/pit-diaper (also the YouTube link from Liquid Death's channel)
+- Social follow links: Instagram, YouTube, TikTok, Facebook, Spotify (Liquid Death's profiles).
+- Footer links: FAQ (https://liquiddeath.com/pages/faq), Privacy Policy (https://liquiddeath.com/policies/privacy-policy), Contact (https://liquiddeath.com/pages/contact), Unsubscribe.
 
 ## Tone for this send
-Confident and premium with a gamer's edge. This is performance gear on sale, not a discount blowout. Keep it short and punchy, sell comfort and focus as a competitive advantage, and stay helpful and approachable when talking about support.
+A completely straight-faced product launch for a ridiculous product. Play it like an earnest infomercial ("innovative new solution", "fans like you") wrapped in heavy-metal swagger. It should be gross-out funny but confident, and never wink so hard that the joke deflates. Keep it short and punchy, with real urgency.
 
-## Assets (from store.hermanmiller.com/gaming)
-- `assets/embody-gaming-chair-dark-mineral-ignite-back.jpg`: Embody Gaming Chair in Graphite / Dark Mineral / Ignite, rear view, studio background.
-- `assets/embody-gaming-chair-ignite-and-nova-pair.jpg`: two Embody Gaming Chairs (light colorway and Nightfall / Nova) shown together, good for the colorway story.
-- `assets/aeron-gaming-chair-onyx-back.jpg`: Aeron Gaming Chair in Onyx, size B, rear view.
-- `assets/vantum-gaming-chair-back.jpg`: Vantum Gaming Chair in white and black, rear view.
-- The site had no individual photos of each colorway. If designers need them, they can take them from the Embody product page's color selector.
+## Campaign assets (in `assets/`, all from liquiddeath.com/products/pit-diaper)
+- `pit-diaper-front-solo.jpg`: Pit Diaper front view, alone, on a plain dark background (cleanest hero product shot).
+- `pit-diaper-side.jpg`: Pit Diaper three-quarter/back view showing the studs, chain and Pit Diaper logo embroidery.
+- `pit-diaper-with-depend-guards-pack.jpg`: Pit Diaper next to the Depend Fresh Protection Guards for Men pack (shows the collab and what's included).
+- `pit-diaper-overhead-open-with-guard.jpg`: Pit Diaper laid open from above with a Depend Guard inside (shows how it works).
+- `pit-diaper-overhead-pour.jpg`: overhead shot of a Liquid Death can pouring into the open Pit Diaper (the gag demo).
+- `pit-diaper-lifestyle-worn.jpg`: Pit Diaper worn at a show, with a Liquid Death can in hand (lifestyle; crude, so use with judgement).
+- The commercial itself isn't supplied as a file. Link to it via the Pit Diaper page or YouTube.

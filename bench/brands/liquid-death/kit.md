@@ -1,157 +1,168 @@
 # Liquid Death — Email Brand Kit
 
-> **Read this first: none of the reference emails are from Liquid Death.**
-> `refs/ref-1` and `refs/ref-2` are the same Herman Miller Gaming email, and `refs/ref-3` is a Fast Growing Trees email. I studied them and used nothing from them. Every observation below comes from liquiddeath.com, captured 30 Nov 2026: the home page, the merch collection and the all-products page (`site/`).
->
-> As a result, colour, type, imagery and voice are on solid ground, because they come straight from the site's CSS, product art and copy. **Email-specific habits are my translation of the website to a 600px email, not something the brand has been seen doing.** Those habits include header structure, footer content, section rhythm and the share of live text versus images. Where that applies, I say so. If you get real Liquid Death sends, check this kit against them and correct it.
+All pixel values are **email CSS pixels on a 600px-wide email** unless stated. The reference tiles are rendered at 2×, so I halved what I measured on them. Colours were measured with `athanic palette`, not picked by eye.
 
 ---
 
 ## Essence
 
-Liquid Death sells canned mountain water, flavoured sparkling water, iced tea and sparkling energy drinks. It markets them like a heavy-metal band or a horror franchise. The joke is the whole brand: an ordinary, healthy product dressed in skulls, blackletter, gold foil and death puns, delivered with a completely straight face. Underneath sits a real purpose, "Death to plastic bottles" (aluminium cans are infinitely recyclable).
+Liquid Death sells canned mountain water, flavoured sparkling water, iced tea and "easy-drinking" energy drinks. It markets them like a heavy-metal band or a horror film: blackletter logo, melting-skull illustrations, product names such as *Mango Chainsaw*, *Rest In Peach* and *Killer Cola*, and the taglines **"Murder your thirst"** and **"Death to plastic bottles."** The joke only works because the execution is deadpan and premium. The emails look like a luxury spirits brand (black ground, gold logo, gold buttons, white type) and read like a stand-up comedian wrote them. The design stays quiet so the copy and the commercials carry the comedy. A lot of the brand's work is celebrity and brand collaborations (Van Leeuwen, Bad Birdie, Feastables/MrBeast, Gears of War, Sixt), and the emails present them as co-branded "limited edition" events.
 
-The brand carries itself with deadpan confidence. The typography is loud and condensed, the layouts are black and white, the gold is premium and the can colours are saturated. The irreverence belongs in the words and the illustration, never in sloppy design. The structure is clean and grid-based, like a premium streetwear shop.
+---
 
 ## Colour
 
-All values were measured with `athanic palette` from site screenshots, product art and banners.
+The email palette is tiny and never changes from send to send. Black, white and one gold do all the work. Colour enters only through photography and can artwork.
 
-**Grounds**
-- **White `#FFFFFF`**: the main page ground. It covers about 60% of a typical page (63% of the footer tile, 38% of a mid-page tile). Product grids, section headlines and the footer all sit on white.
-- **Black `#020202` to `#000000`**: the second ground, at about 15–20% of a page. Use it for promotional blocks, the club and wholesale tiles, the email signup modal and solid buttons. Blocks sometimes fade from `#010101` at the top to about `#222222` at the bottom (measured on the Country Club tile: 71% `#010101`, 11% `#171717`, 2% `#222222`). The gradient is subtle and runs top to bottom.
-- **Warm light grey `#EAE6E3`**: an occasional secondary ground. It appears on the cart drawer's "But wait, there's more!" upsell panel. Use it sparingly for a quiet utility band.
-- **Pale grey `#E9E9E9` / `#D7D7D7`**: small calorie "pills" under product names and thin dividers.
+| Hex | Role | Coverage in an email |
+|---|---|---|
+| `#000000` | **Ground.** Pure black is the background of the whole email, edge to edge, including the header and footer. No email I saw had a white or tinted section. | ~60–75% (everything that isn't a photo) |
+| `#FFFFFF` (measured `#FEFEFE`) | **Text and rules.** Headlines, body copy, inline links, footer links and legal text, the heavy horizontal rules, and the social-icon discs. | ~5% (thin, but everywhere) |
+| `#D2AC5B` | **Button gold.** Flat fill of every CTA button. It is the only flat accent colour used as HTML. | ~1–2% (one or two buttons) |
+| `#F4D9A7` → `#F5C868` | **Logo gold gradient.** The wordmark is a metallic gradient from pale champagne at the top (`#F4D9A7`/`#EBD5A7`) to warm yellow-gold at the bottom (`#F5C868`/`#F8CB77`). It is always baked into an image; never reproduce it as a CSS colour. | logo only |
+| `#D3BA79` | **Ornament gold.** The double rules and script lettering of the "Limited Edition" divider graphic. Slightly cooler and paler than the button. | divider graphics only |
+| `#1B1A1A` | **Studio backdrop.** The near-black sweep behind product still-lifes (UroClub shots). It sits on the `#000` ground as a slightly lifted rectangle. | inside photos only |
 
-**Text**
-- **Near-black `#151515`**: the logo and h3 headings (`rgb(21,21,21)` in the CSS). Body copy is `#000000`.
-- **White `#FFFFFF`**: all text on black blocks and on photographic banners.
+**Combinations actually used:** white text on black; black text on the gold button; gold logo on black; white rules on black. Nothing else. You won't see gold body text, coloured headlines, grey text, tinted panels or gradients in HTML.
 
-**Accents**
-- **Gold**: the signature accent. On cans it is a metallic gradient from about `#B68C33` to `#F6C153` (mid tone `#E9B64B`). On the black-ground badges it is a paler champagne gold from about `#E9C778` to `#F9E6B8`. Gold appears only in illustration, foil and badges, at about 2–5% of a page. **Don't set gold as a flat fill behind text, and don't use it for body copy.** The one exception is text links in legal copy, which are a muted dark gold of roughly `#A89A70`. That value is approximate, because it was measured from anti-aliased text.
-- **Navy `#444C6A`** (deep `#242B46`): from the Still Mountain Water can. Use it only when that product is the subject.
+**Website colours (for reference, not for email grounds):** the site is the opposite of the emails. It uses a white ground, near-black text (`#151515` on h3), black-filled buttons, and full-bleed **saturated gradient banners** per product line: violet/purple for energy, hot magenta for soda, acid green for iced tea, electric blue for mountain water (see the `banner-*` assets). These loud colours appear in email only *inside* product imagery. Don't use them as section fills unless a campaign explicitly calls for a site-style banner image.
 
-**Product-line flood colours.** Each line has a saturated, flat, slightly vignetted backdrop used behind floating cans:
-- Sparkling Energy: violet `#570098` / `#3A0276`
-- Soda-flavoured sparkling water: hot magenta `#FF01FA` / `#E900D7`
-- Iced tea: acid green `#01B701` / `#009700`
-- Mountain Water: night-blue forest photo, or black
-
-Cross-retailer promos have used deep navy `#003B75` / `#01224C` (the Amazon banner). These floods appear only in full-bleed, baked image banners, where they fill 100% of the banner. Never use them as HTML section backgrounds behind live text, and never pair two of them in one block.
-
-**Combinations the brand uses:** black on white, white on black, and gold illustration on black. Cans also pair their flood colour with gold, white and black. The site never uses a third chrome colour.
+---
 
 ## Typography
 
-The CSS declares one working family, **Acumin Pro** (Adobe Fonts), in weights 400, 600 and 700. It renders very narrow, the Condensed / Extra Condensed cut. The site's fallback stack is `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, …`. The page also loads SuperClarendon (on can typography), Barlow / Barlow Condensed, Inter and two script faces. I could not confirm where those are used on the pages I captured.
+### Faces
 
-**Email substitute for Acumin Pro Condensed:** **Barlow Condensed** (Google Fonts), which the site itself loads. Stack:
-`"Barlow Condensed", "Acumin Pro Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif`. Oswald is a second choice, but it is taller and more rounded.
+| Role | Real face (emails / site) | Google Fonts substitute | Fallback stack |
+|---|---|---|---|
+| Logo / display wordmark | Custom blackletter (the "Liquid Death" mark). **Always an image.** | *(do not substitute; use the asset)* | — |
+| Collab script ("Limited Edition", partner marks) | Copperplate-style script lettering, baked into images | *(do not substitute)* | — |
+| Headlines | **Acumin Pro Condensed** Bold/Semibold (site loads `acumin-pro-condensed` 400/700). Two of the three emails rendered the headline in a Roboto-Condensed-like fallback, so the live headline font does fall back in some clients. | **Roboto Condensed** 700 (alt: Barlow Semi Condensed 600) | `"acumin-pro-condensed", "Acumin Pro Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif` |
+| Body | **Acumin Pro Condensed** Regular | **Roboto Condensed** 400 | same stack |
+| Buttons | Acumin Pro Condensed Bold | Roboto Condensed 700 | same stack |
+| Footer nav links | Acumin Pro Condensed Bold | Roboto Condensed 700 | same stack |
+| Legal | Acumin Pro Condensed Regular | Roboto Condensed 400 | same stack |
 
-| Role | Real face | Email set-up |
-|---|---|---|
-| **Logotype** | Custom blackletter wordmark ("Liquid Death"). It is not a font. | Use only the logo files. Never type it, and never imitate it with UnifrakturCook or similar. |
-| **Display / hero** | Acumin Pro Condensed Bold, all caps | Barlow Condensed 700, uppercase. On the site: 60px at 1440 wide. In a 600px email: about 40–48px desktop, 32px mobile, line-height about 1.0–1.05, tracking 0. Lines are short and stacked, 1–3 words each ("DEADLY MOUNTAINS. / DELICIOUS WATER."). |
-| **Section heading** | Same, bold caps | Barlow Condensed 700 uppercase. Site h3 is 32px, colour `#151515`. In email: about 28–32px, line-height 1.1, centred above product rows ("MURDER YOUR THIRST", "KILLER MERCH"). |
-| **Product name** | Acumin Pro Condensed Bold caps | 20–24px uppercase, centred under the can, with a regular-weight 13–14px category line beneath ("Energy", "Iced Tea"). Below that, a grey pill reads "5 Calories". |
-| **Body** | Acumin Pro Condensed Regular, 16px | Barlow Condensed 400, or Barlow Semi Condensed 400 if long copy needs it, at 16–17px, line-height about 1.4. Colour `#000000` on white or `#FFFFFF` on black. Bold (600–700) is used inline to pick out the offer ("**2 FREE Liquid Death Can Coolers**"). Body copy is sentence case and kept to 1–3 lines. |
-| **Labels / nav / buttons** | Acumin Pro Condensed, 600–700, caps | Barlow Condensed 600–700, uppercase, 14–16px, **letter-spacing 1px** (CSS value). Nav items are 13–14px caps. |
-| **Legal / fine print** | Acumin Pro Condensed Regular | 11–13px, `#000` or white, tight line-height about 1.25; links in muted gold, underlined. |
-| **Can typography** | SuperClarendon (slab serif) plus wide-tracked caps ("MURDER YOUR THIRST") | This is packaging art. Don't use it for email chrome. If you need it in a graphic, bake it into the image. Google has no close Clarendon; Zilla Slab Bold is only a rough stand-in. |
+The site's `page.json` reports `"Acumin Pro"` on body/h2/h3/p, with the condensed cuts loaded. The site also declares Barlow Condensed, Inter, Poppins and others; these belong to embeds and popups and are not brand faces.
 
-**Live text versus images.** On the site, every headline, button and product name is live HTML, apart from the hero banners. Hero banners are images, each in desktop (2624×1300) and mobile (1200×1500) versions. Most hero headlines are live text overlaid on the banner photo. Some campaign banners have type baked in: the Amazon banner uses a heavy geometric sans with a gold-to-white two-line lockup. For email, my inferred approach is to keep headlines, body, product names and buttons live in Barlow Condensed, and bake only the logo, badges, can art and partner lockups.
+### Habits (600px email)
+
+- **Headline (the "dek" between rules):** ~21–22px, bold, **sentence case** (not caps), normal tracking, line-height ~1.35 (~29px). Left-aligned, full content width, one or two lines. It reads as a sentence and often ends with a full stop or "!". Examples: "We teamed up with Van Leeuwen Ice Cream so you could chug a sparkling hot fudge sundae." / "Spare yourself. Take our survey."
+- **Body:** ~16–17px regular, white, line-height ~1.55 (~26px), left-aligned, ragged right. Paragraphs are separated by one blank line (~16–18px). The condensed face fits a lot of words per line (~95 characters on 580px).
+- **Inline links:** same size and colour as body, plain underline ("buy it on Amazon right now.").
+- **Button labels:** ~17–18px bold, **ALL CAPS**, black, tight/normal tracking (the site adds 1px tracking on buttons; emails look closer to 0–0.5px).
+- **Footer nav (FAQ / PRIVACY POLICY / CONTACT):** ~20px bold ALL CAPS, white, stacked one per line ~38px apart, left-aligned.
+- **Legal:** ~12–13px regular, white, sentence case, lines spaced ~40px apart (very airy).
+- The emails don't use big display type in HTML. The largest live text is the ~22px headline. Anything bigger (product names, "URO club", partner logos, "Limited Edition") is baked into an image.
+- The **site** sets headings in condensed bold ALL CAPS at large sizes (h2 60px, h3 32px uppercase): "MURDER YOUR THIRST", "KILLER MERCH". If a campaign needs a big shouty title in email, set it in that style (condensed bold caps, white on black, tight leading ~1.0), but note the three reference emails never do this as live text.
+
+**Live vs baked:** live HTML covers the headline, body, links, buttons, footer links and legal. Baked images cover the logo and partner lockups, "Limited Edition" divider, product cans, campaign titles over photos ("URO club / Bad Birdie × Liquid Death"), and the video play triangle.
+
+---
 
 ## Composition
 
-*This section is translated from the website. Treat the measurements as starting points.*
+- **Width & margins:** 600px email, black to the edges. Content sits in a **580px column with ~10px side gutters**. That gutter is unusually tight, and it gives the brand its slightly raw, newsletter-ish edge. Photos also sit in this 580px column (inset 10px), not truly full-bleed.
+- **Header block:** ~48px black above the logo. The logo (or co-brand lockup) is centred, ~120px wide for the stacked mark and ~170px for the horizontal wordmark. ~45px of black follows before the first rule.
+- **The signature rule sandwich:** the headline always sits **between two heavy white horizontal rules** (~2–3px, full 580px width), with ~12px padding above and below the text. This is the most recognisable move in the system. The same heavy white rules also divide the footer into bands (above the social icons, below them, below the footer nav).
+- **Sections meet by black space and rules,** never by colour changes. Typical gaps: rule → hero image ~22px; image → body copy ~24px; body → button ~35px; button → next section ~70px; last button → footer rule ~40px.
+- **Hero:** a commercial still or GIF in the 580px column, roughly square to 4:5 portrait, with a **semi-transparent white play triangle** (no circle, no shadow) laid over the centre when it links to a video.
+- **Product moments:** a single can, large (~300px wide, centred), cropped by the frame at the bottom or top so it feels monumental. Sometimes a baked gold ornamental divider sits above it ("—— *Limited Edition* ——").
+- **Grids:** when there are several images, use a two-up row (two ~285px tiles, ~10px gutter) followed by a full-width 580px image ~10px below. Tight gutters and no captions.
+- **Rhythm:** short emails, one idea each. The pattern is headline → hero → 1–2 short paragraphs → button, optionally a second beat (product + one-liner + button), then the footer. One email (survey) is text only: greeting, four one-sentence paragraphs, button.
+- **Alignment:** text is **left-aligned**; logo, images, buttons and social icons are **centred**. Footer links and legal are left-aligned.
+- **Designed graphics vs HTML:** roughly half and half. Photography and baked lockups take most of the height, but every word of copy is live HTML.
+- **Never:** white or coloured section grounds, rounded cards, drop shadows, gradients in HTML, centred body copy, emoji, multiple button colours, outlined or ghost buttons (the site popup uses one; the emails don't), product grids with prices, discount badges or countdown timers.
 
-- **Width and margins:** the site uses a 64px gutter on a 1440 canvas, about 4.5%. On a 600px email, use a 600px body with 24–32px side padding for text and product grids. Hero banners and black feature blocks run full-bleed to 600px.
-- **How sections meet:** flat, hard colour changes, from white to a black block and back to white. The site has no rules between major sections, no rounded cards and no overlaps. A single 1px `#000` or light-grey rule frames the merch category nav, and that is the only divider style. Black tiles are hard-edged rectangles. Two sit side by side with a 16px gap (Country Club / Death Peddlers), each with a full-width black button bar attached below it.
-- **Rhythm:** about 64–80px of white space above each section headline at 1440, or about 40–48px in email. Headlines sit about 24–32px above their content. Product rows have about 32px between image and name, then about 4px to the category line.
-- **Alignment:** section headlines, product cards, buttons and promo copy are centred. Hero copy is left-aligned on desktop, sitting in the lower left third over the image. Footer columns are left-aligned.
-- **Product display:** cans float on pure white (transparent PNGs, no shadow, no plinth), three or four across, the centre can sometimes larger. Merch sits on white as studio cut-outs with name, price and a bold "ADD TO CART" text link.
-- **Signature moves:**
-  - A full-bleed flood-colour hero with two cans tumbling at an angle in the right half. The left half is empty for a stacked condensed caps headline.
-  - A huge, deadpan, all-caps statement as a section headline.
-  - A black block carrying a gold illustrated badge (skull, scythes, ribbon banner) above a white condensed caps call to action.
-  - A black panel with a gold melting skull above the headline (the signup modal).
-- **Things it never does:** rounded corners, pastel or soft gradients, script or friendly rounded fonts, emoji, drop shadows on cards, stock-photo smiles, busy multi-colour layouts in the HTML chrome, or centred long paragraphs.
+---
 
 ## Buttons and links
 
-- **Shape:** sharp rectangles, `border-radius: 0` everywhere.
-- **Primary (on white):** solid black `#000` fill with white Barlow Condensed 700 caps at 15–16px, letter-spacing 1px. On site it measures about 152×50px with roughly 40px horizontal padding. Labels include "SHOP NOW" and "ADD TO CART".
-- **On black or on a photo:** a ghost button with a 1–2px white border, transparent fill and white caps label. On site these are about 124–166×48–56px ("HELL YES", "LEARN MORE"). On the dimmed merch hero there is a mid-grey filled variant ("WATCH VIDEO"). Treat it as a rare option.
-- **Bar CTA:** a full-width black bar under a black tile with a 28–32px white caps label and a thin chevron ">" ("JOIN THE CLUB >", "SELL LIQUID DEATH >").
-- **Text links:** "ADD TO CART" is set as bold caps without an underline. Links in legal copy are muted gold and underlined.
-- **Labels** are 1–3 words in caps: SHOP NOW, LEARN MORE, LEARN HOW, WATCH VIDEO, HELL YES, JOIN THE CLUB, ADD TO CART.
+- **Shape:** sharp rectangle, **0 border-radius**, no border, no shadow.
+- **Fill:** `#D2AC5B` flat gold. **Label:** black (`#000`), bold condensed, ALL CAPS, ~17–18px, centred.
+- **Size:** 48px tall. Width hugs the label with ~48–50px horizontal padding: "HELL YES" ≈ 160px wide, "WATCH COMMERCIAL" ≈ 236px, "WATCH THE COMMERCIAL" ≈ 264px. Always centred in the column.
+- **Usually one button per beat** and at most two per email.
+- **Labels:** either a deadpan enthusiastic shout ("HELL YES", the brand's default CTA, also used for the site's signup) or a plain literal action ("WATCH THE COMMERCIAL", "WATCH COMMERCIAL"). Avoid generic "SHOP NOW" in email. "HELL YES" is the house style.
+- **Inline links:** white, underlined, same size as body.
+
+---
 
 ## Imagery
 
-**Product (the workhorse):** photoreal 3D renders of cans, straight-on and centred, on transparent or pure white grounds. They are crisp and evenly lit, with no environment. In hero banners the same renders tilt about 15–25° and float in pairs, slightly overlapping, beaded with condensation droplets, over a flat saturated flood colour with a soft central glow. The cans always show the blackletter wordmark and the gold "melting skull" illustration. The ring of gold foil at the top is part of the look.
+**Commercial stills (email heroes):** frames from the brand's comedic TV spots. Real people mid-action doing something absurd with the product: chugging a can while foam pours down their face and shirt, a gloved golfer unscrewing a golf-club urinal. Warm, slightly underexposed indoor light, or bright hazy daylight with shallow depth of field. Tight, cinematic framing, often an extreme close-up of hands or a face, with visible film grain. The mood is a straight-faced performance of a ridiculous premise.
 
-**Lifestyle:** shot like gritty editorial or music photography.
-- Light: golden-hour or sunset back-light with a warm haze, or night shots with neon and light streaks and visible grain.
-- Framing: often first person, a tattooed hand with a gold watch holding the product into the frame against a shallow-focus scene (a horse at a fence, light trails).
-- People: casual, tattooed, unpolished.
-- Mood: cool, unbothered, slightly menacing, funny on a second look.
+**Comedic stills / key art:** a posed, flat-on group photo in harsh midday sun, deep saturated colour (vivid green golf course, blue sky). Subjects are often older men or unexpected casting, looking skyward with blank expressions, holding cans. Campaign title lettering is baked into the lower third in white.
 
-**Comedy stills:** deadpan horror gags, such as a model in a gym with fake blood running from her mouth, holding a Blood Zero can. The tone is a straight-faced commercial with one absurd detail. Gore is cartoonish and minimal, never shocking.
+**Product renders:** hero cans with gold rims and lids and **condensation droplets**, either on pure black or transparent cutouts. On the site they float tilted at ~10–15° in pairs over saturated gradient fields. The can art always shows the blackletter logo plus the melting-skull illustration in gold, white or silver line work.
 
-**Landscape:** monochrome night-blue mountain forests and rivers with a painterly or sharpened finish (the Mountain Water banner).
+**Product still-life (merch/collabs):** single object on a near-black studio sweep (`#1B1A1A`), raking hard side light, crisp specular highlights, generous negative space, the object often cropped dramatically.
 
-**Illustration:** hand-inked, melting, dripping skulls, scythes, snakes, coffins and ribbon banners in a tattoo-flash and metal-merch style. It is usually rendered in gold foil on black, sometimes white on colour.
+**Illustration:** hand-drawn, heavy-metal / tattoo-flash line work. Skulls dissolve into dripping, melting strands, reapers' scythes and pickaxes, banner ribbons. It is rendered in metallic gold on black (Country Club badge, popup skull) or single colour on the cans.
 
-**What looks wrong:** bright airy lifestyle stock, wellness or yoga clichés, smiling families, flat-lay pastel props, plastic bottles anywhere except as a villain, realistic violence, and cute or cartoon-mascot illustration.
+**What looks wrong:** bright airy white-background lifestyle shots, smiling stock-photo wellness models, pastel palettes, cute or cartoony illustration, gore or real violence (the "death" is always comic, never graphic), plastic bottles (the brand is explicitly anti-plastic), and polished CGI without grain or humour.
+
+---
 
 ## Voice
 
-Deadpan, metal and horror vocabulary applied to wholesome drinks. It reads as a confident heckle rather than a hard sell, with self-aware jokes about marketing itself.
+Deadpan, irreverent, self-aware. It sounds like a heavy-metal-loving copywriter who also knows marketing is ridiculous. The copy takes absurd ideas completely seriously, then undercuts them with a dark or childish punchline. It writes short sentences, asks itself a rhetorical question and answers it ("How? All you have to do is…", "Uroclub? Is that a golf club you urinate in? It sure is."), and speaks to the reader as "you".
 
-- **Vocabulary:** murder, death, killer, slaughter, grave, reaper, chainsaw, obituary, guillotine, brainwashed, vampires, plus puns on product names ("Rest In Peach", "Mango Chainsaw", "Killer Merch", "Death's A Beach Chair").
-- **Headlines:** short, all caps, often two clipped parallel sentences with full stops.
-  - "DEADLY MOUNTAINS. DELICIOUS WATER."
-  - "LESS SUGAR.* HUGE FLAVOR."
-  - "EASY-DRINKING ENERGY FOR PEOPLE-DRINKING VAMPIRES"
-  - "MURDER YOUR THIRST" (the tagline)
-- **Punchy questions and invitations:** "WANNA CHEAT ON YOUR OTHER BEVERAGE COMPANY?", "FOR A GOOD TIME CALL:"
-- **Body:** plain, conversational sentence case with a twist: "Let us hit you up sometime to make you laugh and shower you with special deals." Even legal copy gets a joke: "agree to be brainwashed by Liquid Death marketing through rare (but hilarious) emails."
-- **Activism:** stated flatly as fact: "PLASTIC RECYCLING IS A MYTH. MOST PLASTIC IS SENT TO LANDFILLS. ALUMINUM IS INFINITELY RECYCLABLE."
-- **Punctuation:** asterisks for claims and terms ("GET A FREE CHAINSAW*"). It uses full stops in headlines but almost no exclamation marks and no emoji. The brand gets its emphasis from caps, not punctuation.
-- **Button labels:** enthusiastic but terse: "HELL YES", "SHOP NOW", "LEARN HOW".
+- **Vocabulary:** death and violence puns used lightly (murder, killer, spare, scrap them for parts, conquer the human race), plus casual intensifiers ("literally", "massively", "extremely limited"). Mild profanity is fine ("suck", "hell"). Anything stronger is out.
+- **Urgency is always a joke:** "Hurry because Hot Fudge Sundae will be gone faster than your childhood." / "Hurry because there are less than 100 of these special edition UroClubs in existence."
+- **Self-mockery about marketing:** "Surveys suck. But this one is literally just three questions…" / "add more power to our marketing robots…or scrap them for parts." / (site) "agree to be brainwashed by Liquid Death marketing through rare (but hilarious) emails."
+- **Headlines:** one plain declarative sentence, sentence case, often a pun or a twist. "Spare yourself. Take our survey." / "Introducing Liquid Death x Bad Birdie Edition Uroclub!"
+- **Collabs** are written "Liquid Death x Partner" with a lowercase x in copy; in baked lockups a small × sits between the marks.
+- **Punctuation:** full stops on headlines, occasional "!", ellipsis written as "…" with no spaces, "Yes." as a one-word opener. No emoji, no ALL-CAPS shouting in body copy.
+- **Buttons:** "HELL YES" or a literal verb phrase.
+- **Greeting:** first-name personalisation is used in plain-text-style sends ("Hello Andrew,").
+
+---
 
 ## Header and footer
 
-*Inferred from the site. No Liquid Death email header or footer was available.*
+**Header (every email):** black ground and no navigation bar, pre-header link or "view in browser" line. Only the centred gold logo, with ~48px of space above it:
+- Solo sends use the **stacked gold "Liquid / Death"** mark (`assets/logo.png`), ~120px wide.
+- Collab sends use a stacked lockup: the **horizontal gold wordmark** (`assets/logo-horizontal-gold.png`, ~170px wide) above a small "×" and the partner's logo in the same gold gradient, all centred. Build the partner half as a baked image in matching gold.
 
-- **Header:** the wordmark is small and left-aligned on the site (about 95px wide at 1440). In email, centre it or set it left at about 140–180px wide, on white (`logo.png`) or black (`logo-dark`). The site nav reads BEVERAGES · MERCH · STORE LOCATOR · COUNTRY CLUB · ABOUT (plus TIMEWASTER 5000) in 13–14px condensed caps. If you add a nav row, use 3–4 of these. The site uses no pre-header promo bar.
-- **Footer (site pattern):** white ground.
-  - "FOR A GOOD TIME CALL:" as a bold condensed caps heading over large black Instagram and TikTok icons. Each icon carries a follower count (7.5M / 7.2M) and "@liquiddeath".
-  - Link columns headed INFORMATION (Where To Buy, Earn Skulls, Gift Card Balance, Contact Us) and COMPANY (Country Club, Death To Plastic Bottles, FAQ, About).
-  - Small legal line: "© 2026 Liquid Death Mountain Water", with info@liquiddeath.com and the accessibility phone number (888) 980-5384.
-  - Terms copy in 11–13px with gold underlined links.
-- **Postal address:** not shown on the pages I captured. Get the correct mailing address from the client before sending; email law requires one. Add unsubscribe and preference links in the legal line.
+The header is followed directly by the rule–headline–rule band.
+
+**Footer (identical on all three emails), top to bottom:**
+1. Heavy white rule (full 580px).
+2. Five **white circular social icons** with black glyphs, ~31px discs ~21px apart, centred: Instagram, YouTube, TikTok, Facebook, Spotify (`assets/icons-social-row.png` shows the reference look; rebuild each as an individual linked image).
+3. Heavy white rule.
+4. Stacked bold caps links, left-aligned: **FAQ**, **PRIVACY POLICY**, **CONTACT**.
+5. Heavy white rule.
+6. Small white legal lines, each ~40px apart, left-aligned:
+   - `Unsubscribe`
+   - `© 2024 Liquid Death Mountain Water. All rights reserved.` (update the year)
+   - `Supplying Demand Inc., 4077 Redwood Ave., Los Angeles, CA, 90066`
+7. ~60–80px of black below.
+
+---
 
 ## Assets
 
 | File | What it is / when to use |
 |---|---|
-| `assets/logo.png` | Blackletter "Liquid Death" wordmark, `#151515` on transparent, 800×204. Use on white or light grounds. |
-| `assets/logo.svg` | Vector source of the same wordmark (fill `#151515`). |
-| `assets/logo-dark.svg` | The same wordmark recoloured white (`#FFFFFF`) for black grounds. **It is SVG only.** Export a PNG at about 2× display width before use, because most email clients won't render SVG. |
-| `assets/product-can-mountain-water-still.png` | White and navy Still Mountain Water can, transparent, 1550×2006. Hero or grid product shot for water. |
-| `assets/product-can-mountain-water-sparkling.png` | Black and gold Sparkling Mountain Water can, transparent. The flagship can, and the best "brand" can for generic sends. |
-| `assets/product-can-doctor-death.png` | Purple and gold Doctor Death soda-flavoured sparkling water can, transparent. |
-| `assets/product-can-mango-chainsaw.png` | Gold and black Mango Chainsaw flavoured sparkling water can, transparent. |
-| `assets/product-can-blood-zero-energy.png` | Tall red, purple and white Blood Zero Sparkling Energy can, transparent. Use for energy-line sends. |
-| `assets/banner-four-cans-colour-blocks.jpg` | 1500×743 banner of four cans on purple, magenta, green and forest panels over a navy band. It includes baked Amazon promo text, so use it only as a reference for the multi-line look or for a cropped top half. |
-| `assets/banner-energy-cans-purple.jpg` | Two tilted energy cans on violet flood, empty left half for a headline. Energy hero. |
-| `assets/banner-soda-cans-magenta.jpg` | Doctor Death and Cherry Obituary cans on hot magenta. Soda hero. It has small baked footnote text at the bottom right, so crop it off or keep the claim. |
-| `assets/banner-tea-cans-green.jpg` | Rest In Peach and Dead Billionaire tea cans on acid green. Iced tea hero. It has a baked footnote at the bottom right. |
-| `assets/banner-mountain-water-forest-night.jpg` | Still and sparkling water cans over a night-blue mountain river. Water hero. |
-| `assets/lifestyle-slaughter-bottle-horse.png` | First-person hand holding the black Slaughter Bottle by a horse at sunset. Merch or sustainability lifestyle image. |
-| `assets/lifestyle-flasket-neon.jpg` | Hand holding the silver coffin Flasket against orange neon light trails. Merch or nightlife mood. |
-| `assets/graphic-country-club-badge.jpg` | Gold skull, scythes and "Country Club" ribbon on black, 648×363, cropped from a site screenshot. Use for loyalty-club sections at no more than about 320px wide. |
-| `assets/graphic-death-peddlers-badge.jpg` | Gold circular "Death Peddlers United" seal on black, 648×363, screenshot crop. Use for wholesale or "sell Liquid Death" content at no more than about 320px wide. |
-| `assets/graphic-death-to-plastic-bottles.jpg` | Gold blackletter "Death to Plastic Bottles" lockup on black, 150×140. It is a screenshot crop at low resolution, so use it at no more than about 75px wide or ask the client for the vector. |
-| `assets/graphic-melting-skull-gold.jpg` | Gold melting-skull icon on black, 125×100, cropped from the signup modal. **This is a thumbnail only.** Use it at no more than about 60px wide, or ask the client for the source art. A larger version of the same skull appears on every can. |
+| `assets/logo.png` | Stacked gold-gradient "Liquid Death" wordmark on black, cropped from a reference email (290×225 at 2×; display ~120px wide). The default email header logo. |
+| `assets/logo-dark.png` | Same gold-on-black stacked mark, saved as the dark-ground variant. In this brand the dark-ground logo *is* the email logo. |
+| `assets/logo-horizontal-gold.png` | One-line gold wordmark on black, cropped from the Van Leeuwen email (380×82 at 2×; display ~170–190px). Use it as the top half of collab lockups or where a wider, shorter mark fits. |
+| `assets/logo-black.svg` | Clean vector one-line wordmark in black, from the website. Use it on light grounds or as the master for recolouring (it can be filled white or gold for a crisp version). |
+| `assets/logo-black-on-white.png` | High-res (2160×1278) black wordmark on white from the site. Only for light grounds, which emails don't use. |
+| `assets/divider-limited-edition.png` | Baked gold "—— *Limited Edition* ——" ornament with double rules, full 600px width at 2×. Use it above a limited or collab product shot. |
+| `assets/icons-social-row.png` | Reference crop of the footer social row (white discs, black glyphs). Match this look; ideally rebuild as five separate linked icons. |
+| `assets/badge-country-club.png` | Gold Liquid Death Country Club skull-and-scythes badge on black (screenshot quality, ~650px). For loyalty/"Country Club" mentions at ≤300px display width. |
+| `assets/product-can-mountain-water-sparkling.png` | Black can with gold skull, sparkling Mountain Water, transparent cutout. The flagship product; it sits naturally on the black ground. |
+| `assets/product-can-mountain-water-still.png` | White and navy still Mountain Water can, cutout. |
+| `assets/product-can-mango-chainsaw.png` | Gold Mango Chainsaw sparkling-water can, cutout. |
+| `assets/product-can-doctor-death.png` | Purple Doctor Death soda-flavoured sparkling water can, cutout. |
+| `assets/product-can-killer-cola.png` | Royal-blue Killer Cola can with condensation, cutout. |
+| `assets/product-can-sweet-reaper-tea.png` | Gold and black Sweet Reaper iced tea can, cutout. |
+| `assets/product-can-blood-zero-energy.png` | Tall red, purple and white Blood Zero sparkling energy can, cutout (limited edition). |
+| `assets/lifestyle-mountain-water-cans-night-river.jpg` | Still and sparkling Mountain Water cans floating over a moody blue night forest river (1500×743). The most on-brand atmospheric hero for water. Keep any copy on the dark left side. |
+| `assets/banner-soda-cans-magenta.jpg` | Doctor Death and Cherry Obituary cans on a hot-magenta gradient (site banner; includes a tiny legal line bottom right, so crop it off or keep the claim). |
+| `assets/banner-iced-tea-cans-green.jpg` | Rest In Peach and Dead Billionaire tea cans on an acid-green gradient (site banner; contains a tiny legal line). |
+| `assets/banner-energy-cans-purple.jpg` | Blood Zero and Subliminal Lime energy cans on a violet gradient (site banner). |
+| `assets/lifestyle-collab-spill-bar-scene.jpg` | Feastables × Liquid Death key art: MrBeast in a dim bar, soaked in spilled drink, holding a can. A good example of the commercial-still style. It is collab-specific, so use it only for that partnership or as an art-direction reference. |
+
+**Not obtained (crop or request if needed):** the gold skull illustration from the site's signup popup (only available as a low-res screenshot), clean transparent gold logos, partner logos, and the video play-triangle overlay (recreate it as a ~70px semi-transparent white triangle, roughly 60% opacity). I couldn't measure the site's gold link colour reliably from the screenshots.

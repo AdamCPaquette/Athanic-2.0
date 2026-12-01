@@ -145,7 +145,11 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   // A working directory that already has a brief is an interrupted job. Each finished stage
   // left its file behind, so the job picks up at the first stage that did not finish.
   const resumed = existsSync(path.join(req.workDir, "brief.md"));
-  if (!resumed) prepareWorkDir(req);
+  const startedFile = path.join(req.workDir, "started.txt");
+  if (!resumed) {
+    prepareWorkDir(req);
+    writeFileSync(startedFile, new Date().toISOString());
+  }
   const downFile = path.join(req.workDir, IMAGE_SERVICE_DOWN_FILE);
   if (existsSync(downFile)) unlinkSync(downFile);
   // An email designed while the image service refused the account is not a fair result: the
@@ -261,7 +265,9 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     ].some(
       (job) => label === `${job}${suffix}` || (suffix === "|" && label?.startsWith(`${job}|`)),
     );
-  const ledger = readSpend();
+  // A job redone under the same label must not be charged for the attempt it replaced.
+  const since = existsSync(startedFile) ? readFileSync(startedFile, "utf8").trim() : "";
+  const ledger = readSpend().filter((e) => e.at >= since);
   const imageSpend = ledger.filter((e) => e.kind === "image" && mine(e.label, "|"));
   agent.seatUsd = ledger
     .filter((e) => e.kind === "model" && mine(e.label, ""))

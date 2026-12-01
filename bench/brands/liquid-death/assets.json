@@ -1,52 +1,48 @@
 [
   {
+    "file": "badge-country-club.png"
+  },
+  {
     "file": "banner-energy-cans-purple.jpg",
     "url": "https://liquiddeath.com/cdn/shop/files/LD_Energy_Banner_Homepage_Desktop.jpg?v=1791903628&width=1500"
   },
   {
-    "file": "banner-four-cans-colour-blocks.jpg",
-    "url": "https://liquiddeath.com/cdn/shop/files/T12-WEBSITE-BANNERS_Desktop-2624x1300-FINAL_V1_R2.jpg?v=1795032854&width=1500"
-  },
-  {
-    "file": "banner-mountain-water-forest-night.jpg",
-    "url": "https://liquiddeath.com/cdn/shop/files/LD_MW_Desktop.jpg?v=1769735886&width=1500"
+    "file": "banner-iced-tea-cans-green.jpg",
+    "url": "https://liquiddeath.com/cdn/shop/files/LD_TEA_Desktop.jpg?v=1769735886&width=1500"
   },
   {
     "file": "banner-soda-cans-magenta.jpg",
     "url": "https://liquiddeath.com/cdn/shop/files/LD_SODA_Desktop.jpg?v=1769735886&width=1500"
   },
   {
-    "file": "banner-tea-cans-green.jpg",
-    "url": "https://liquiddeath.com/cdn/shop/files/LD_TEA_Desktop.jpg?v=1769735886&width=1500"
+    "file": "divider-limited-edition.png"
   },
   {
-    "file": "graphic-country-club-badge.jpg"
+    "file": "icons-social-row.png"
   },
   {
-    "file": "graphic-death-peddlers-badge.jpg"
+    "file": "lifestyle-collab-spill-bar-scene.jpg",
+    "url": "https://liquiddeath.com/cdn/shop/files/LD_Feastables_Home-DT-2624x1300.webp?v=1785450697&width=1500"
   },
   {
-    "file": "graphic-death-to-plastic-bottles.jpg"
+    "file": "lifestyle-mountain-water-cans-night-river.jpg",
+    "url": "https://liquiddeath.com/cdn/shop/files/LD_MW_Desktop.jpg?v=1769735886&width=1500"
   },
   {
-    "file": "graphic-melting-skull-gold.jpg"
+    "file": "logo-black-on-white.png",
+    "url": "https://cdn.cookielaw.org/logos/302f9988-33e4-4200-b7eb-85b1d0857948/0193878a-0df6-7bd0-82ed-69f1a126f2df/8ab1f310-6635-4f23-8e3b-3977e3044aa6/LD_Text_Only_Logo_No_Water_Black_Horizontal.png"
   },
   {
-    "file": "lifestyle-flasket-neon.jpg",
-    "url": "https://liquiddeath.com/cdn/shop/files/Liquiddeath-Flasket-Mobile_1500x.webp?v=1718824821"
+    "file": "logo-black.svg"
   },
   {
-    "file": "lifestyle-slaughter-bottle-horse.png",
-    "url": "https://liquiddeath.com/cdn/shop/files/Liquiddeath-Slaughter-Bottle-Merch-Banner-Mobile_80d0a2db-f204-4ffa-af0f-de1e2bc803c8_1500x.png?v=1701740615"
+    "file": "logo-dark.png"
   },
   {
-    "file": "logo-dark.svg"
+    "file": "logo-horizontal-gold.png"
   },
   {
     "file": "logo.png"
-  },
-  {
-    "file": "logo.svg"
   },
   {
     "file": "product-can-blood-zero-energy.png",
@@ -55,6 +51,10 @@
   {
     "file": "product-can-doctor-death.png",
     "url": "https://liquiddeath.com/cdn/shop/files/LD-COM-PDP-12oz-6pk_Homepage-Carousel.webp?v=1778154694&width=1550"
+  },
+  {
+    "file": "product-can-killer-cola.png",
+    "url": "https://liquiddeath.com/cdn/shop/files/LD_Killer_Cola_12_oz_Can_Condensation_copy_dfc3cdfe-e1e0-4133-86b7-420667b0cfe1.webp?v=1760486539"
   },
   {
     "file": "product-can-mango-chainsaw.png",
@@ -67,5 +67,9 @@
   {
     "file": "product-can-mountain-water-still.png",
     "url": "https://liquiddeath.com/cdn/shop/files/LD_Mountain_Still_12oz_Can_-_PREFERRED_IMAGE_80d31a61-16b3-4a14-b619-59ff475d5127.webp?v=1738268731&width=1550"
+  },
+  {
+    "file": "product-can-sweet-reaper-tea.png",
+    "url": "https://liquiddeath.com/cdn/shop/files/LD_Sweet_Reaper_12oz_Can_3ee60591-021a-4337-b942-589843383c3e.webp?v=1738269502&width=1550"
   }
 ]

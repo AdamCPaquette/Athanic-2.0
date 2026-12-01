@@ -1,66 +1,54 @@
-# Creative Brief — '47 "Give Us a Chance" Fan Favorites Email
-
-> **Brand mismatch:** This job was labelled Olipop (drinkolipop.com), but the email it's based on is from **'47** (47brand.com), the sports headwear brand. This brief is written for '47, and all product photos come from 47brand.com. Olipop's site has nothing related to this campaign.
+# Creative Brief: OLIPOP Win-Back Email
 
 ## Campaign
-"Give Us a Chance": a customer-review-led email that pushes our best-selling hats to shoppers who haven't bought yet.
+"Come Back" win-back: 20% off a one-time order or 30% off a first subscription order, for lapsed customers.
 
 ## Goal
-Get browsers and subscribers who haven't bought to place a first order. Use what real customers say about quality, fit and style to build trust, then send them to our best-selling hats. The urgency is that popular styles are selling out. This goes out during the holiday shopping season, while the Holiday '25 Gift Guide is live. A second goal is to get readers to join the '47 Family loyalty program, which is free.
+Get past customers who haven't ordered in a while to buy again on drinkolipop.com. The main ask is a one-time order with 20% off. The second, longer-term ask is to start a subscription so they stop running out of pop. Why now: it's a limited-time offer, and the one-time code expires 04/30/24 at 11:59pm PST.
 
 ## Audience
-Email subscribers who have browsed or signed up but haven't bought, or haven't bought recently. They are sports fans and casual-style shoppers in the US who are still deciding about the brand.
+Lapsed OLIPOP customers who have bought on drinkolipop.com before but haven't reordered recently. They already know the product and liked it enough to buy once. They are not current subscribers, since the subscription offer is for first-time subscription orders.
 
 ## Subject line and preview text
-- **Subject:** Give us a chance — here's what fans are saying
-- **Preview:** "The quality and fit are amazing." Shop fan favorites before they sell out.
+- **Subject:** We want you back (here's 20% off)
+- **Preview:** Code COMEBACK20 is waiting for you. Or take 30% off your first subscription order.
 
 ## What it must say (in order of importance)
-1. **Social proof:** two real customer reviews, quoted exactly and credited:
-   - "Love these hats! The quality and fit are amazing" — Karlee M.
-   - "Great fit, the style is unreal" — Tyler Z
-2. **Invitation to keep shopping** the latest '47 styles and trends, with the reason to act now: grab your pick before styles sell out.
-3. **Fan Favorites:** a curated set of best-selling hats (see below).
-4. **Shipping offer:** free shipping on all orders when you join the '47 Family.
-5. **'47 Family benefits:** free to sign up, earn points for money off, early access to sales, free shipping on all orders.
-6. **Standard service promises:** create a '47 Family account, free exchanges and easy returns, free shipping on orders $75+.
-7. **Range of leagues:** MLB, NFL, NHL, NBA, WNBA, NCAA, MiLB, NASCAR, Soccer.
-8. **Hat finder quiz:** a quick quiz that helps shoppers find their style.
-9. **Text alerts:** sign up to hear about drops, sales and more.
-10. **Legal footer:** unsubscribe link; postal address "15 SW Park Westwood, Massachusetts 02090"; Privacy Policy; Terms of Service; view-in-browser link.
-
-Do not add discounts or prices. This send doesn't include any.
+1. **The win-back offer:** 20% off a one-time order with code **COMEBACK20**, applied at checkout. Ends **04/30/24 at 11:59pm PST**.
+2. **The subscription offer:** 30% off your first subscription order with code **THIRTYSUB**, plus free shipping in the contiguous US.
+3. **Why subscribe:** customers are busy and forget to restock. A subscription brings OLIPOP straight to their door and includes:
+   - 15% off every recurring shipment
+   - early access to new flavors
+   - "and more" (no other perks are named, so don't add any)
+4. **The emotional message:** we miss you and want you back. Admit it openly and keep it playful, a little like a friend asking to meet up again.
+5. **Brand line:** OLIPOP, A new kind of soda.™
+6. **Legal / fine print (required, word for word in substance):**
+   - Discount applies to orders placed through drinkolipop.com.
+   - For all one-time orders, discount is 20% off with code COMEBACK20 applied at checkout. Offer ends on 04/30/24 at 11:59pm PST.
+   - For all first-time subscription orders, discount is 30% off your first subscription order plus free shipping in the contiguous US, applied with code THIRTYSUB at checkout.
+   - Note: The introductory subscription discount is an additional 15% off the standard 15% off discount, totaling 30% off our regular full price. Future subscription recurring orders will be 15% off, with free shipping in the contiguous US.
+   - Discount does not apply to shipping cost, gift cards, or taxes. Cannot be combined with any other offer.
+   - Unsubscribe link and postal address: OLIPOP, 360 Grand Ave #259, Oakland, CA 94610.
 
 ## Products and stories featured
-- **Tampa Bay Lightning headwear (hero story):** a group of Lightning hats, including a rope trucker with mesh back, a performance cap with the bolt logo, and a two-tone "Tampa Bay" script snapback. These hats illustrate the customer reviews.
-- **Fan Favorites:**
-  - Los Angeles Dodgers '47 Hitch: off-white, rope detail, Rawlings patch, "Los Angeles Dodgers" script.
-  - Toronto Blue Jays '47 Hitch: royal blue, primary logo.
-  - New Balance '47 Clean Up: black.
-  - New Balance '47 Clean Up: burgundy, tonal logo.
-  - New Balance '47 Clean Up: olive, tonal logo.
-  - Philadelphia Phillies '47 Clean Up: orange colourway, "P" logo.
+- **OLIPOP Cherry Cola** is the hero product for this send. It's the familiar, crave-worthy flavor that should pull people back. Don't give it a price, since this email lists none. On-pack claims you may refer to: Supports Digestive Health; prebiotics, botanicals, plant fiber; Non-GMO; 12 fl oz can. Only use claims that are printed on the product.
+- **Subscribe & Save** is the second story. It's about convenience, never running out, ongoing savings, and getting new flavors first.
 
 ## Calls to action
-- **Continue shopping** (main CTA after the reviews): https://www.47brand.com/collections/new-arrivals
-- **Shop Fan Favorites:** https://www.47brand.com/collections/best-sellers
-- **Shop by league** (MLB, NFL, NHL, NBA, WNBA, NCAA, MiLB, NASCAR, Soccer): https://www.47brand.com/collections/mlb (and the matching league pages)
-- **Take the hat finder quiz:** https://www.47brand.com/pages/hat-finder-quiz
-- **Category links** (Women, Men, Holiday '25 Gift Guide, New Drops, Dogs, Kids): https://www.47brand.com/collections/womens, /mens, /holiday-gift-guide, /new-arrivals, /dogs, /kids
-- **Join the '47 Family for free:** https://www.47brand.com/pages/47-family
-- **Sign up for text alerts:** https://www.47brand.com/pages/sms-signup
+- **Primary: Shop now** (one-time order with COMEBACK20) → https://drinkolipop.com/collections/all
+- **Secondary: Subscribe now** (first subscription order with THIRTYSUB) → https://drinkolipop.com/pages/subscribe
+- Standard navigation and footer links:
+  - Shop Our Flavors / Find Your Flavor → https://drinkolipop.com/collections/all
+  - Store Locator → https://drinkolipop.com/pages/store-locator
+  - Subscribe & Save → https://drinkolipop.com/pages/subscribe
+  - Ingredients → https://drinkolipop.com/pages/ingredients
+  - Social: Instagram, Twitter, Facebook, Pinterest
 
 ## Tone for this send
-Confident but humble, like a friendly nudge to give us a try. Let customers' own words carry the email. It should feel like the voice of a fellow fan, with real urgency about stock running out and no hard selling.
+Warm, cheeky, and a bit self-aware. It's a "we miss you" note that has fun with playing it cool before admitting we really want them back. Make it feel like an easy invitation from a friend, not a hard sell, and keep both offers easy to see and understand.
 
-## Campaign assets (`assets/`)
-- `toronto-blue-jays-47-hitch-royal.jpg`: Toronto Blue Jays '47 Hitch in royal blue, product shot from 47brand.com.
-- `new-balance-47-clean-up-black.jpg`: New Balance '47 Clean Up in black, product shot from 47brand.com.
-- `philadelphia-phillies-47-clean-up-red.jpg`: Philadelphia Phillies '47 Clean Up. The site only had this in red, not the orange colourway the email features, so treat it as a placeholder until merchandising sends the orange shot.
-
-**No usable site photo found** for these:
-- the Dodgers Rawlings rope '47 Hitch (off-white)
-- the burgundy and olive New Balance '47 Clean Up colourways
-- the Tampa Bay Lightning hats in the hero group
-
-Ask merchandising for these.
+## Campaign assets (in `assets/`, all from drinkolipop.com/products/cherry-cola)
+- `cherry-cola-can-and-12-pack.png`: clean packshot of a Cherry Cola can next to the 12-pack (shows "9g Fiber" and "12 Pack").
+- `cherry-cola-sipping-lifestyle.png`: lifestyle shot of someone sipping from a Cherry Cola can.
+- `cherry-cola-friends-lifestyle.png`: lifestyle shot of two friends holding Cherry Cola cans.
+- `olipop-logo.png`: OLIPOP wordmark logo.

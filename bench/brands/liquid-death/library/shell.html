@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title data-slot="title"></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; padding:0; background-color:#000000; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+  table { border-collapse:collapse; }
+  img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+  a img { border:0; }
+
+  .bg { background-color:#000000; }
+  .container { width:100%; max-width:600px; background-color:#000000; }
+  .preheader { display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all; color:#000000; }
+
+  /* Spacing: every section owns the space below it */
+  .gut { padding-left:10px; padding-right:10px; }
+  .pb { padding-bottom:56px; }
+  .pb-band { padding-bottom:24px; }
+
+  /* Heavy white rule */
+  .rule { background-color:#FFFFFF; height:3px; font-size:1px; line-height:1px; mso-line-height-rule:exactly; }
+
+  /* Type: Acumin Pro Condensed, Roboto Condensed stand-in */
+  .dek { margin:0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:22px; line-height:30px; font-weight:700; color:#FFFFFF; }
+  .dek-cell { padding-top:12px; padding-bottom:13px; }
+  .body { margin:0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:17px; line-height:27px; font-weight:400; color:#FFFFFF; }
+  .body-next { margin:16px 0 0 0; }
+  .body a, .small a, .quote-by a { color:#FFFFFF; text-decoration:underline; }
+  .shout { margin:0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:54px; line-height:52px; font-weight:700; color:#FFFFFF; text-transform:uppercase; letter-spacing:-0.5px; }
+  .shout-xl { font-size:64px; line-height:60px; }
+  .eyebrow { margin:0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:15px; line-height:20px; font-weight:700; color:#FFFFFF; text-transform:uppercase; letter-spacing:1.5px; }
+  .name { margin:0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:20px; line-height:24px; font-weight:700; color:#FFFFFF; text-transform:uppercase; }
+  .name-lg { font-size:32px; line-height:34px; }
+  .small { margin:0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:15px; line-height:22px; font-weight:400; color:#FFFFFF; }
+  .legal { margin:0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:13px; line-height:18px; font-weight:400; color:#FFFFFF; }
+  .legal a { color:#FFFFFF; text-decoration:none; }
+  .quote { margin:0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:30px; line-height:36px; font-weight:700; color:#FFFFFF; }
+  .quote-bar { border-left:3px solid #FFFFFF; padding-left:20px; }
+  .quote-by { margin:14px 0 0 0; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:15px; line-height:20px; font-weight:700; color:#FFFFFF; text-transform:uppercase; letter-spacing:1px; }
+  .navlink { font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:20px; line-height:24px; font-weight:700; color:#FFFFFF; text-decoration:none; text-transform:uppercase; }
+
+  /* Button: flat gold, sharp, black caps */
+  .btn-td { background-color:#D2AC5B; border-radius:0; }
+  .btn { display:inline-block; padding:15px 48px; font-family:"acumin-pro-condensed","Acumin Pro Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; font-size:17px; line-height:18px; font-weight:700; color:#000000; text-decoration:none; text-transform:uppercase; letter-spacing:0.3px; mso-padding-alt:0; }
+  .btn-space { padding-top:35px; }
+
+  /* Images */
+  .img { display:block; width:100%; height:auto; border:0; }
+  .center { text-align:center; }
+
+  @media only screen and (max-width:620px) {
+    .gut { padding-left:14px !important; padding-right:14px !important; }
+    .pb { padding-bottom:44px !important; }
+    .stack { display:block !important; width:100% !important; max-width:100% !important; }
+    .stack-pad { padding-left:0 !important; padding-right:0 !important; padding-top:20px !important; }
+    .shout { font-size:40px !important; line-height:39px !important; }
+    .shout-xl { font-size:46px !important; line-height:44px !important; }
+    .dek { font-size:21px !important; line-height:28px !important; }
+    .quote { font-size:25px !important; line-height:31px !important; }
+    .name-lg { font-size:28px !important; line-height:30px !important; }
+    .gut-half { padding-left:9px !important; padding-right:9px !important; }
+    .trio-cell { padding:0 5px !important; }
+    .trio-name { font-size:16px !important; line-height:19px !important; padding-top:12px !important; }
+    .trio-line { font-size:14px !important; line-height:19px !important; }
+    .feature-img { max-width:200px !important; margin:0 auto !important; }
+    .btn-left { margin:0 auto !important; }
+    .row-img { width:96px !important; }
+    .header-pad { padding-top:40px !important; padding-bottom:36px !important; }
+  }
+</style>
+</head>
+<body class="bg" style="margin:0; padding:0; background-color:#000000;">
+<div class="preheader" data-slot="preheader"></div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000">
+  <tr>
+    <td align="center" valign="top" class="bg">
+      <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="width:100%; max-width:600px;">
+        <tr>
+          <td valign="top">
+<!-- sections -->
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

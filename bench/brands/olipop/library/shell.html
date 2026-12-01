@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title data-slot="title"></title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,0&display=swap" rel="stylesheet">
+<style>
+/* ============ CAMPAIGN PALETTE — the only lines a campaign changes ============
+   Default: berry / holiday. Presets for summer and others are in index.md.   */
+.bg-flavor { background-color:#EB7EA5; }   /* full-bleed flavour ground (hero-seamless, product-cards) */
+.bg-soft   { background-color:#FDBBC5; }   /* pale story ground (hero-sticker, story-text, offer-panel) */
+.bg-accent { background-color:#E01483; }   /* saturated panel (offer-panel) */
+.bg-card   { background-color:#FCF5EF; }   /* card fill on the flavour ground (product-cards) */
+.t-flavor  { color:#02382C; }              /* text on the flavour ground: OLIPOP Green, deepened until body copy reaches 4.5:1 */
+.t-accent  { color:#C80E74; }              /* accent headline / punchline on the soft ground (magenta, deepened to 3:1+) */
+.t-soft    { color:#55180F; }              /* body text on the soft ground */
+.btn-accent { background-color:#FF8D6B; }  /* accent pill button */
+.lbl-accent { color:#55180F; }             /* its label */
+/* ============================================================================ */
+
+/* Core colours (fixed) */
+.bg-white { background-color:#FFFFFF; }
+.bg-deep  { background-color:#034537; }
+.bg-mid   { background-color:#006953; }
+.bg-leaf  { background-color:#7FBD5A; }
+.bg-lime  { background-color:#B5F175; }
+.bg-cream { background-color:#FCF5EF; }
+.c-deep  { color:#034537; }
+.c-mid   { color:#006953; }
+.c-cream { color:#FFF6EA; }
+.c-white { color:#FFFFFF; }
+.c-lime  { color:#B5F175; }
+
+/* Reset */
+body { margin:0; padding:0; width:100% !important; background-color:#FFF6EA; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+table { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+td { mso-line-height-rule:exactly; }
+img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+a { text-decoration:none; }
+.page { background-color:#FFF6EA; }
+.container { width:100%; max-width:600px; }
+.preheader { display:none; max-height:0; max-width:0; overflow:hidden; opacity:0; mso-hide:all; font-size:1px; line-height:1px; color:#FFF6EA; }
+
+/* Band rhythm: every text band is 48px top & bottom, 40px sides. Image-only sections are 0. */
+.band { padding:48px 40px; }
+.band-top { padding:48px 40px 0 40px; }
+.band-bottom { padding:24px 40px 48px 40px; }
+.band-cont { padding:16px 40px 48px 40px; }  /* story-text body row; with no headline it sits 48+16px under the band above */
+.band-list { padding:34px 40px; }          /* lists whose items carry 14px each side: edges total 48 */
+.item { padding:14px 0; }
+.pt-8 { padding-top:8px; }
+.pt-16 { padding-top:16px; }
+.pt-24 { padding-top:24px; }
+.pt-28 { padding-top:28px; }
+.pb-14 { padding-bottom:14px; }
+.pb-28 { padding-bottom:28px; }
+.pb-18 { padding-bottom:18px; }
+.band-tiles { padding:48px 30px 38px 30px; }   /* tile grid: 10px cell spacing makes the edges 40/48 */
+.tiles { border-collapse:separate; border-spacing:10px; }
+.tile { padding:22px 12px 22px 12px; border-radius:20px; }
+.card-text { padding:28px 10px 28px 26px; }
+.card-img { padding:22px 18px 0 0; }
+.panel-pad { padding:40px 36px 42px 36px; }
+.feature-img { padding:28px 28px 0 28px; }
+.feature-text { padding:22px 40px 40px 40px; }
+
+/* Display type — Windsor stand-in */
+.display { font-family:'Fraunces','Cooper Black','Cooper Std',Georgia,'Times New Roman',serif; font-weight:900; font-variation-settings:'SOFT' 100, 'WONK' 0; letter-spacing:-0.01em; mso-line-height-rule:exactly; }
+.h-hero  { margin:0; font-size:56px; line-height:57px; text-align:center; }
+.h-split { margin:0; font-size:40px; line-height:42px; text-align:center; }
+.h-sec   { margin:0; font-size:36px; line-height:38px; text-align:center; }
+.h-card  { margin:0; font-size:28px; line-height:30px; text-align:center; }
+.h-punch { margin:22px 0 0 0; font-size:30px; line-height:32px; text-align:center; }
+.h-stat  { margin:0; font-size:58px; line-height:60px; text-align:center; }
+.h-mega  { margin:0; font-size:100px; line-height:96px; text-align:center; letter-spacing:-0.02em; }
+.h-tile  { margin:14px 0 0 0; font-size:22px; line-height:24px; text-align:center; }
+
+/* Body type — Ano stand-in */
+.sans { font-family:'Figtree','Helvetica Neue',Helvetica,Arial,sans-serif; }
+.p { margin:16px auto 0 auto; font-size:19px; line-height:26px; font-weight:400; text-align:center; max-width:420px; }
+.p-first { margin:0 auto; }
+.p-split { font-size:18px; line-height:25px; }
+.p-lead { margin-top:20px; }
+.p-closing { margin-top:32px; }
+.nowrap { white-space:nowrap; }
+.split-text { padding:40px 26px 40px 26px; }
+.stat-pad { padding:26px 22px 28px 22px; }
+.tile-table { height:100%; }
+.p a { color:inherit; text-decoration:underline; }
+.p strong, .p b { font-weight:700; }
+.eyebrow { margin:0 0 14px 0; font-size:14px; line-height:18px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; text-align:center; }
+.facts { margin:12px 0 0 0; font-size:16px; line-height:22px; font-weight:700; letter-spacing:0.02em; text-align:center; }
+.stat-label { margin:6px 0 0 0; font-size:18px; line-height:24px; font-weight:400; text-align:center; }
+.tile-note { margin:6px 0 0 0; font-size:15px; line-height:20px; font-weight:400; text-align:center; }
+.tile-link { margin:10px 0 0 0; font-size:15px; line-height:20px; font-weight:700; text-align:center; }
+.tile-link a { color:#034537; text-decoration:none; }
+.fine { margin:18px auto 0 auto; font-size:13px; line-height:18px; font-weight:400; text-align:center; max-width:420px; }
+
+/* Pill buttons: the <td> carries fill + radius, the <a> carries padding so all of it is clickable */
+.btn { border-radius:40px; text-align:center; }
+.btn-a { display:inline-block; padding:21px 46px; font-family:'Figtree','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:19px; line-height:22px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; text-decoration:none; border-radius:40px; }
+.btn-a-sm { display:inline-block; padding:15px 30px; font-family:'Figtree','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:16px; line-height:20px; font-weight:700; letter-spacing:0.13em; text-transform:uppercase; text-decoration:none; border-radius:30px; }
+.btn-deep { background-color:#034537; }
+.btn-leaf { background-color:#7FBD5A; }
+.btn-orange { background-color:#EF5B2D; }
+.lbl-white { color:#FFFFFF; }
+.lbl-deep { color:#034537; }
+.lbl-cream { color:#FFF6EA; }
+
+/* Rounded modules */
+.card { border-radius:20px; }
+.panel { border-radius:24px; }
+.chip { border-radius:14px; padding:12px 24px; }
+.chip-text { margin:0; font-family:'Figtree','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:18px; line-height:22px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; text-align:center; }
+
+/* Header */
+.hdr-logo { padding:32px 20px 22px 20px; }
+.hdr-nav { padding:0 10px 30px 10px; }
+.nav { font-family:'Figtree','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:18px; line-height:22px; font-weight:700; text-align:center; }
+.nav a { color:#034537; text-decoration:none; }
+
+/* Footer */
+.ftr-lockup { padding:56px 20px 58px 20px; }
+.tagline { margin:28px 0 0 0; font-family:'Figtree','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:30px; line-height:34px; font-weight:700; text-align:center; letter-spacing:-0.01em; }
+.tm { font-size:15px; line-height:0; vertical-align:super; }
+.ftr-links { padding:44px 20px 46px 20px; }
+.ftr-link { margin:0; padding:12px 0; font-family:'Figtree','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:20px; line-height:26px; font-weight:400; text-align:center; }
+.ftr-link a { color:#FFFFFF; text-decoration:none; }
+.ftr-legal { padding:34px 20px 34px 20px; }
+.social { padding:0 10px; }
+.legal { margin:10px 0 0 0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:18px; font-weight:400; color:#555555; text-align:center; }
+.legal a { color:#2A7AA0; text-decoration:underline; }
+.legal a.quiet { color:#555555; text-decoration:none; }
+.legal-first { margin-top:24px; }
+
+/* Phones */
+@media only screen and (max-width:620px) {
+  .band { padding:40px 24px !important; }
+  .band-top { padding:40px 24px 0 24px !important; }
+  .band-bottom { padding:20px 24px 40px 24px !important; }
+  .band-cont { padding:14px 24px 40px 24px !important; }
+  .band-list { padding:28px 18px !important; }
+  .item { padding:12px 0 !important; }
+  .h-hero { font-size:42px !important; line-height:44px !important; }
+  .h-split { font-size:36px !important; line-height:38px !important; }
+  .h-sec { font-size:30px !important; line-height:32px !important; }
+  .h-card { font-size:22px !important; line-height:24px !important; }
+  .h-punch { font-size:25px !important; line-height:28px !important; }
+  .h-stat { font-size:48px !important; line-height:50px !important; }
+  .h-mega { font-size:72px !important; line-height:70px !important; }
+  .h-tile { font-size:17px !important; line-height:19px !important; margin-top:10px !important; }
+  .p { font-size:17px !important; line-height:24px !important; }
+  .stat-label { font-size:16px !important; line-height:22px !important; }
+  .btn-a { padding:18px 30px !important; font-size:19px !important; line-height:22px !important; letter-spacing:0.12em !important; }
+  .p-split { font-size:17px !important; line-height:24px !important; }
+  .btn-a-sm { padding:12px 18px !important; font-size:13px !important; line-height:16px !important; letter-spacing:0.1em !important; }
+  .nav { font-size:14px !important; line-height:18px !important; }
+  .hdr-logo { padding:26px 20px 18px 20px !important; }
+  .hdr-nav { padding:0 4px 24px 4px !important; }
+  .tagline { font-size:24px !important; line-height:28px !important; }
+  .stack { display:block !important; width:100% !important; max-width:100% !important; }
+  .split-text { padding:36px 24px 40px 24px !important; }
+  .card-text { padding:22px 6px 22px 16px !important; }
+  .card-img { padding:16px 10px 0 0 !important; }
+  .tile { padding:14px 6px 16px 6px !important; }
+  .band-tiles { padding:40px 14px 34px 14px !important; }
+  .tiles { border-spacing:6px !important; }
+  .hide-m { display:none !important; max-height:0 !important; overflow:hidden !important; }
+  .feature-text { padding:20px 22px 34px 22px !important; }
+  .panel-pad { padding:34px 22px 36px 22px !important; }
+}
+</style>
+</head>
+<body class="page">
+<div class="preheader" data-slot="preheader" style="display:none; max-height:0; overflow:hidden; mso-hide:all;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="page">
+  <tr>
+    <td align="center" valign="top">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="container" style="width:100%; max-width:600px;">
+        <tr>
+          <td align="center" valign="top">
+<!-- sections -->
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
