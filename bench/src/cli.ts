@@ -29,7 +29,8 @@ const USAGE = `bench <command>
   compare <name> --library <run> --hybrid <run> --bespoke <run> [--cases a,b]
                               Build the blind page comparing creativity modes case by case.
   agreement <run>             Compare the judge's outcomes with a person's blind picks.
-  consistency <run>|real      Rate how consistent each brand's two emails are with each other.
+  consistency <run>|real [--cases a,b]
+                              Rate how consistent each brand's two emails are with each other.
   review <run>                Build the blind review page: generated beside real, sides shuffled.
   grab <url> <dir>            Save a public page's screenshot, images, text, fonts and colours.
 `;
@@ -92,7 +93,13 @@ async function main(): Promise<void> {
     await writeSheets(positionals, values.cases?.split(","));
     return;
   }
-  if (command === "consistency" && rest[0]) return rateConsistency(rest[0]);
+  if (command === "consistency" && rest[0]) {
+    const { values } = parseArgs({
+      args: rest.slice(1),
+      options: { cases: { type: "string" } },
+    });
+    return rateConsistency(rest[0], values.cases?.split(","));
+  }
   if (command === "agreement" && rest[0]) return agreement(rest[0]);
   if (command === "compare" && rest[0]) {
     const { values } = parseArgs({

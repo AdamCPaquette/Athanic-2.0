@@ -45,9 +45,9 @@ interface Rating {
  * "real" it rates the brand's own two held-out emails, which is the level to match: a real
  * brand is not perfectly consistent with itself either.
  */
-export async function rateConsistency(run: string): Promise<void> {
+export async function rateConsistency(run: string, only?: string[]): Promise<void> {
   const byBrand = new Map<string, BenchCase[]>();
-  for (const c of listCases()) byBrand.set(c.brand, [...(byBrand.get(c.brand) ?? []), c]);
+  for (const c of listCases(only)) byBrand.set(c.brand, [...(byBrand.get(c.brand) ?? []), c]);
   const shot = (c: BenchCase) =>
     run === "real"
       ? path.join(c.targetDir, "full.jpg")
