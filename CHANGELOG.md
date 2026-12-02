@@ -2,6 +2,14 @@
 
 One note per version.
 
+## V0 continued — mode settled, model bake-off round one run (2026-12-02)
+
+- **Hybrid confirmed as the default creativity mode** on a second cohort of six brands; no mode separated on quality, cost or time.
+- **Any model can take the designer's seat.** A second agent runner drives models through OpenRouter with the same contract (prompt, working directory, file tools, four commands), with its own spending ceiling.
+- **Bake-off round one:** seven designer models on six campaigns, reviewers held on Opus 5.5. Sonnet 5.5, GLM 5.4 and Gemini 4 Neon match Opus on the judge's read; DeepSeek V4.1 Flash edges it at a twentieth of the designer cost but is slow and leaves more image flaws; Haiku 5.5 and GPT-6.2 Sol fall short. The judge does not separate the top group, so the founder's blind review decides. Table in `docs/DECISIONS.md`.
+- **Failure handling:** a run stops when the image account is refused; the fetcher takes a page's own screenshot or fails; a dropped connection to an outside model is retried.
+- **Review pages** compare any set of runs, with positions balanced across cases.
+
 ## V0 — engine proven on the benchmark, awaiting founder review (2026-11-30)
 
 The design engine and its benchmark exist and run from the command line. No app yet.

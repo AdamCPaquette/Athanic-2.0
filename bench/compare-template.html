@@ -209,7 +209,12 @@ function start() {
       const snap = await db.collection(DATA.collection).get();
       for (const doc of snap.docs) {
         const d = doc.data();
-        if (d && d.name === DATA.name && Array.isArray(d.parity)) answers[doc.id] = { parity: d.parity, best: typeof d.best === "number" ? d.best : null, note: typeof d.note === "string" ? d.note : "" };
+        const c = cases.find((x) => x.id === doc.id);
+        const by = d && (d.byArm || d.byMode);
+        if (!c || !by || d.name !== DATA.name) continue;
+        // Read back by arm, not by position, so a rebuilt page with a new order stays right.
+        const best = c.candidates.findIndex((cand) => cand.arm === (d.bestArm || d.bestMode));
+        answers[doc.id] = { parity: c.candidates.map((cand) => by[cand.arm] || null), best: best < 0 ? null : best, note: typeof d.note === "string" ? d.note : "" };
       }
       paint();
     } catch {}

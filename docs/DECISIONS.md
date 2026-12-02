@@ -83,3 +83,30 @@ Two things learned about the review itself. Every "best of three" pick was the f
 
 Open quality gap from this round: generated photography should match the brand's own photographic register (resolution, lighting, polish), not default to hyperreal. Picks are in `bench/calibration/c2-modes.json`.
 
+
+## 2026-12-02 — Model bake-off, round one: designer only (founder review pending)
+
+Seven models took the designer's seat on the six cohort 2 campaigns the founder had marked at parity for Opus (`--cases bakeoff`). Hybrid mode, one review round. The art director, retoucher and judge stayed on Opus 5.5 so only the designer varied. Outside models ran through OpenRouter under a $50 ceiling for paid model calls; $47.05 was spent.
+
+| Designer | Emails | Pass floor checks | Judge: at parity | Designer cost per email | Images per email | Minutes per email | Image flaws left |
+|---|---|---|---|---|---|---|---|
+| Opus 5.5 (reference) | 6 | 6 | 4 of 6 | $4.03 seat value | $0.53 | 13 | 1 |
+| Sonnet 5.5 | 6 | 6 | 4 of 6 | $1.43 seat value | $0.34 | 11 | 0 |
+| DeepSeek V4.1 Flash | 6 | 6 | 5 of 6 | $0.19 | $0.55 | 31 | 8 |
+| GLM 5.4 | 6 | 6 | 4 of 6 | $2.21 | $0.49 | 18 | 5 |
+| Gemini 4 Neon | 6 | 6 | 4 of 6 | $2.56 | $0.47 | 17 | 3 |
+| Kimi K3.1 Pro | 6 | 6 | 3 of 6 | $1.74 | $0.26 | 11 | 5 |
+| GPT-6.2 Sol | 5 | 5 | 2 of 5 | $1.33 | $0.15 | 17 | 3 |
+| Haiku 5.5 | 5 | 3 | 1 of 5 | $0.22 seat value | $0.06 | 9 | 0 |
+
+The Opus reviewers add about $1.65 of seat value to every email whichever model designs. Minutes are understated for the three cases that were resumed.
+
+What the numbers do and do not say:
+
+- **The judge does not separate the top group.** Every model loses Glossier 2 and all but DeepSeek lose Patagonia 1, the two campaigns where the judge was stricter than the founder on Opus. Opus, Sonnet, GLM and Neon get the same outcome on all six. The founder's blind review decides; it is at `bench/runs/bake-models` with six models (Opus as the anchor, then Sonnet, DeepSeek, GLM, Neon, Kimi).
+- **Out on this evidence:** Haiku 5.5 (two emails fail floor checks, one case produced no email) and GPT-6.2 Sol (2 of 5 at parity, 30% pass as real, one case not rerun for lack of budget).
+- **DeepSeek is cheapest by a wide margin and the slowest**, uses the most images and leaves the most image flaws, mostly misspelled product labels. Its saving is in the designer's seat only; images and reviewers cost the same as for any model.
+
+Two changes to the method came out of this round. A connection dropped mid-reply killed four jobs; the runner now retries it like any transient failure. And the comparison page no longer shuffles positions by chance: the order rotates so every model sits in every position equally often, because the founder's picks in the mode review followed position.
+
+Billed spend stands at $99.95 of the $100 ceiling (images $52.90, outside models $47.05). No further paid work runs until the founder raises it.

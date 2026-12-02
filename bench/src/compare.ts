@@ -56,7 +56,7 @@ const campaignOf = (briefFile: string) =>
     ?.trim()
     .replace(/\.$/, "") ?? "";
 
-/** A stable shuffle per case, so candidates do not move between rebuilds. */
+/** A stable shuffle, so candidates do not move between rebuilds. */
 function shuffled<T>(items: T[], seed: string): T[] {
   return items
     .map((item, i) => ({
@@ -68,8 +68,22 @@ function shuffled<T>(items: T[], seed: string): T[] {
 }
 
 /**
+ * The order of the arms on each case's row. People favour the first position, so the
+ * order is rotated from case to case and every arm takes each position about equally
+ * often, instead of leaving that to chance over a handful of cases.
+ */
+export function balancedOrders<T>(arms: T[], caseCount: number, seed: string): T[][] {
+  const base = shuffled(arms, seed);
+  const starts = shuffled(
+    Array.from({ length: caseCount }, (_, i) => i % arms.length),
+    `${seed}:starts`,
+  );
+  return starts.map((start) => [...base.slice(start), ...base.slice(0, start)]);
+}
+
+/**
  * Builds the page on which a person compares arms case by case: the real email as the
- * reference and one candidate per arm, in shuffled order with the arm hidden. Only cases
+ * reference and one candidate per arm, in an order that changes from case to case, with the arm hidden. Only cases
  * every arm finished are shown. Written to `bench/runs/<name>/index.html` with its images.
  */
 export async function buildComparison(
@@ -80,22 +94,21 @@ export async function buildComparison(
 ): Promise<string> {
   const outDir = path.join(RUNS_DIR, name);
   mkdirSync(path.join(outDir, "img"), { recursive: true });
+  const shotOf = (arm: Arm, caseId: string) =>
+    path.join(runDir(arm.run), caseId, "render", "email-only.png");
+  const complete = listCases(only).filter((c) => arms.every((a) => existsSync(shotOf(a, c.id))));
+  const orders = balancedOrders(arms, complete.length, name);
   const cases = [];
-  for (const c of listCases(only)) {
-    const shots = arms.map((arm) => ({
-      arm: arm.key,
-      shot: path.join(runDir(arm.run), c.id, "render", "email-only.png"),
-    }));
-    if (!shots.every((s) => existsSync(s.shot))) continue;
+  for (const [n, c] of complete.entries()) {
     const real = `img/${c.id}-r.jpg`;
     await sharp(await normalise(path.join(c.targetDir, "full.jpg"))).toFile(
       path.join(outDir, real),
     );
     const candidates = [];
-    for (const [i, s] of shuffled(shots, `${name}:${c.id}`).entries()) {
+    for (const [i, arm] of (orders[n] ?? arms).entries()) {
       const image = `img/${c.id}-${i + 1}.jpg`;
-      await sharp(await normalise(s.shot)).toFile(path.join(outDir, image));
-      candidates.push({ image, arm: s.arm });
+      await sharp(await normalise(shotOf(arm, c.id))).toFile(path.join(outDir, image));
+      candidates.push({ image, arm: arm.key });
     }
     cases.push({
       id: c.id,
@@ -114,7 +127,7 @@ export async function buildComparison(
     kicker: words.kicker,
     heading: words.heading,
     intro: [
-      `Each row is one campaign. The first email is the one the brand really sent. The other ${arms.length} were designed by Athanic from the same brief, ${words.what}. Their order is shuffled in every row.`,
+      `Each row is one campaign. The first email is the one the brand really sent. The other ${arms.length} were designed by Athanic from the same brief, ${words.what}. Their order changes in every row.`,
       "For each candidate, say whether it is at parity with the real email or below it. If one is clearly the best of its row, mark it; leave that unmarked when none stands out.",
     ],
     cases,

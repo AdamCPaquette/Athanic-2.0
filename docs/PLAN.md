@@ -258,7 +258,7 @@ Founder decisions, 2026-11-30.
 
 Settled by V0 evidence (details in `DECISIONS.md`): the authoring medium is HTML; hybrid is the default creativity mode (confirmed on a second cohort, 2026-12-02), with library-only and fully bespoke kept as settings; every draft gets an art-director review and one revision.
 
-Still open: which cheaper model can replace Opus in each step, and how to bring the cost and time of the review round down.
+Still open: which cheaper model can replace Opus in each step (round one of the designer bake-off is run and awaits the founder's blind review; reviewer roles come next), and how to bring the cost and time of the review round down.
 
 ---
 
