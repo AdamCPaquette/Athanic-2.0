@@ -1,0 +1,218 @@
+{
+  "page": "c2-modes",
+  "reviewedAt": "2026-12-02",
+  "founderSummary": "All results good; slight edge to candidate A, then B, then C; A candidates slightly more polished on average. Candidate letters are screen positions, shuffled per row, not modes.",
+  "runs": {
+    "library": "c2-library",
+    "hybrid": "c2-hybrid",
+    "bespoke": "c2-bespoke2"
+  },
+  "byMode": {
+    "library": {
+      "parity": 9,
+      "below": 1,
+      "best": 2,
+      "unmarked": 2
+    },
+    "hybrid": {
+      "parity": 6,
+      "below": 1,
+      "best": 1,
+      "unmarked": 5
+    },
+    "bespoke": {
+      "parity": 6,
+      "below": 2,
+      "best": 3,
+      "unmarked": 4
+    }
+  },
+  "bestByPosition": {
+    "A": 6,
+    "B": 0,
+    "C": 0
+  },
+  "judgeVersion": 3,
+  "judgeAgreementOnParity": {
+    "same": 19,
+    "of": 25
+  },
+  "picks": [
+    {
+      "case": "allbirds-1",
+      "order": [
+        "library",
+        "bespoke",
+        "hybrid"
+      ],
+      "parity": [
+        "parity",
+        null,
+        null
+      ],
+      "best": null,
+      "bestMode": null,
+      "note": "candidate B did not match the CTA pattern"
+    },
+    {
+      "case": "allbirds-2",
+      "order": [
+        "bespoke",
+        "hybrid",
+        "library"
+      ],
+      "parity": [
+        "parity",
+        "parity",
+        "parity"
+      ],
+      "best": 0,
+      "bestMode": "bespoke",
+      "note": ""
+    },
+    {
+      "case": "glossier-1",
+      "order": [
+        "hybrid",
+        "bespoke",
+        "library"
+      ],
+      "parity": [
+        "parity",
+        "parity",
+        "parity"
+      ],
+      "best": null,
+      "bestMode": null,
+      "note": ""
+    },
+    {
+      "case": "glossier-2",
+      "order": [
+        "hybrid",
+        "bespoke",
+        "library"
+      ],
+      "parity": [
+        "parity",
+        "parity",
+        "parity"
+      ],
+      "best": null,
+      "bestMode": null,
+      "note": ""
+    },
+    {
+      "case": "liquid-death-1",
+      "order": [
+        "library",
+        "bespoke",
+        "hybrid"
+      ],
+      "parity": [
+        "below",
+        "below",
+        "below"
+      ],
+      "best": null,
+      "bestMode": null,
+      "note": "only putting it below because the Photography in our examples are more hyperreal than liquid death's low res grounded photography. the html and layout is spot on"
+    },
+    {
+      "case": "mejuri-1",
+      "order": [
+        "hybrid",
+        "bespoke",
+        "library"
+      ],
+      "parity": [
+        "parity",
+        "parity",
+        "parity"
+      ],
+      "best": 0,
+      "bestMode": "hybrid",
+      "note": ""
+    },
+    {
+      "case": "mejuri-2",
+      "order": [
+        "library",
+        "bespoke",
+        "hybrid"
+      ],
+      "parity": [
+        "parity",
+        "parity",
+        null
+      ],
+      "best": 0,
+      "bestMode": "library",
+      "note": ""
+    },
+    {
+      "case": "olipop-1",
+      "order": [
+        "library",
+        "hybrid",
+        "bespoke"
+      ],
+      "parity": [
+        "parity",
+        "parity",
+        "below"
+      ],
+      "best": null,
+      "bestMode": null,
+      "note": ""
+    },
+    {
+      "case": "olipop-2",
+      "order": [
+        "bespoke",
+        "library",
+        "hybrid"
+      ],
+      "parity": [
+        "parity",
+        "parity",
+        null
+      ],
+      "best": 0,
+      "bestMode": "bespoke",
+      "note": ""
+    },
+    {
+      "case": "patagonia-1",
+      "order": [
+        "library",
+        "hybrid",
+        "bespoke"
+      ],
+      "parity": [
+        "parity",
+        "parity",
+        null
+      ],
+      "best": 0,
+      "bestMode": "library",
+      "note": ""
+    },
+    {
+      "case": "patagonia-2",
+      "order": [
+        "bespoke",
+        "library",
+        "hybrid"
+      ],
+      "parity": [
+        null,
+        null,
+        null
+      ],
+      "best": 0,
+      "bestMode": "bespoke",
+      "note": ""
+    }
+  ]
+}
