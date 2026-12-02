@@ -103,6 +103,8 @@ export const runWithClaudeCli: AgentRunner = (task) => {
         ...process.env,
         PATH: `${ENGINE_BIN}:${process.env.PATH ?? ""}`,
         ATHANIC_LABEL: task.label,
+        // Set for our own API calls; the CLI manages its own networking.
+        NODE_USE_ENV_PROXY: undefined,
       },
       stdio: ["pipe", "pipe", "pipe"],
     });

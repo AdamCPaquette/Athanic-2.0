@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { runWithOpenRouter } from "../agent/openrouter.ts";
 import {
   type AgentResult,
   type AgentRunner,
@@ -51,6 +52,8 @@ export interface DesignRequest {
   model?: string;
   /** Model for the designer alone; the reviewers stay on `model`. Used to compare designers. */
   designerModel?: string;
+  /** Stop a designer stage (first draft, or revision) once it has cost this much. */
+  designerBudgetUsd?: number;
   runner?: AgentRunner;
   effort?: "medium" | "high" | "xhigh";
   /** Have an art director review the draft, and the designer revise once in response. */
@@ -70,6 +73,11 @@ export interface DesignResult {
 
 /** The image account refused the job, so every other job would fail the same way. */
 export class ImagesUnavailable extends Error {}
+
+/** A model named like "vendor/model" is served through OpenRouter; anything else is Claude. */
+export function runnerFor(model: string | undefined): AgentRunner {
+  return model?.includes("/") ? runWithOpenRouter : runWithClaudeCli;
+}
 
 /** Adds up the cost and effort of consecutive agent runs on one job. */
 function combine(a: AgentResult, b: AgentResult): AgentResult {
@@ -139,6 +147,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const mode = req.mode ?? "bespoke";
   const medium = mode === "bespoke" ? (req.medium ?? "html") : "html";
   const runner = req.runner ?? runWithClaudeCli;
+  const designRunner = req.runner ?? runnerFor(req.designerModel ?? req.model);
   const sourceName =
     mode === "library" ? "email.json" : medium === "mjml" ? "email.mjml" : "email.html";
   const sourceFile = path.join(req.workDir, sourceName);
@@ -172,6 +181,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     commands: ["athanic"],
     effort: req.effort ?? "high",
     timeoutMs: 45 * 60_000,
+    maxSeatUsd: req.designerBudgetUsd,
   };
   let agent: AgentResult = {
     text: "",
@@ -182,7 +192,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     denied: [],
   };
   if (!existsSync(sourceFile)) {
-    agent = await runner({
+    agent = await designRunner({
       ...designer,
       label: `design:${req.label}`,
       prompt: resumed
@@ -232,7 +242,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
       if (inspection.agent) agent = combine(agent, inspection.agent);
     }
     if (reviewed === "revise" && existsSync(reviewFile)) {
-      const revision = await runner({
+      const revision = await designRunner({
         ...designer,
         label: `design:${req.label}:revise`,
         prompt:

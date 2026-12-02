@@ -13,6 +13,8 @@ export interface RunOptions {
   model?: string;
   /** Model for the designer alone; reviewers stay on `model`. */
   designerModel?: string;
+  /** Stop a designer stage once it has cost this much. */
+  designerBudgetUsd?: number;
   concurrency?: number;
   effort?: "medium" | "high" | "xhigh";
 }
@@ -102,6 +104,7 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
       libraryDir: path.join(brandDir(c.brand), "library"),
       model: opts.model,
       designerModel: opts.designerModel,
+      designerBudgetUsd: opts.designerBudgetUsd,
       effort: opts.effort,
     });
     const outcome = outcomeFrom(c.id, JSON.parse(readFileSync(resultFile, "utf8")) as StoredResult);

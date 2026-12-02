@@ -8,7 +8,7 @@
   },
   "scripts": {
     "athanic": "tsx packages/engine/src/cli.ts",
-    "bench": "tsx bench/src/cli.ts",
+    "bench": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx bench/src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
