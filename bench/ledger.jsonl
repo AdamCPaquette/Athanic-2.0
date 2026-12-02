@@ -19,3 +19,8 @@
 {"run":"c2-bespoke2","against":"real","at":"2026-12-01T08:36:12.137Z","wins":3,"ties":5,"losses":4,"parity":0.6666666666666666,"preference":0.4583333333333333,"passesAsReal":0.625,"seatUsd":3.3006938,"n":12,"judge":3}
 {"run":"bake-sonnet","against":"real","at":"2026-12-02T08:43:44.980Z","wins":0,"ties":4,"losses":2,"parity":0.6666666666666666,"preference":0.375,"passesAsReal":0.5833333333333334,"seatUsd":1.6852757999999999,"n":6,"judge":3}
 {"run":"bake-haiku","against":"real","at":"2026-12-02T08:44:20.701Z","wins":0,"ties":1,"losses":4,"parity":0.2,"preference":0.15,"passesAsReal":0.4,"seatUsd":1.2801152,"n":5,"judge":3}
+{"run":"bake-kimi","against":"real","at":"2026-12-02T09:05:43.094Z","wins":0,"ties":3,"losses":2,"parity":0.6,"preference":0.25,"passesAsReal":0.6,"seatUsd":1.3287693999999997,"n":5,"judge":3}
+{"run":"bake-sol","against":"real","at":"2026-12-02T09:11:12.905Z","wins":0,"ties":2,"losses":3,"parity":0.4,"preference":0.2,"passesAsReal":0.3,"seatUsd":1.2601062,"n":5,"judge":3}
+{"run":"bake-neon","against":"real","at":"2026-12-02T09:33:39.009Z","wins":0,"ties":2,"losses":2,"parity":0.5,"preference":0.21875,"passesAsReal":0.375,"seatUsd":1.1024668000000002,"n":4,"judge":3}
+{"run":"bake-glm","against":"real","at":"2026-12-02T09:39:42.697Z","wins":0,"ties":4,"losses":2,"parity":0.6666666666666666,"preference":0.3125,"passesAsReal":0.5,"seatUsd":1.6605068000000003,"n":6,"judge":3}
+{"run":"bake-deepseek","against":"real","at":"2026-12-02T10:15:07.104Z","wins":0,"ties":5,"losses":1,"parity":0.8333333333333334,"preference":0.375,"passesAsReal":0.75,"seatUsd":1.5967902,"n":6,"judge":3}

@@ -1,8 +1,8 @@
-<title>Athanic Mode Review</title>
+<title>/*TITLE*/</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a proofing table. Each case is a row of proofs on a neutral mat: the real email as the reference, then three candidates in shuffled order, each with its own verdict. */
+/* Layout: a proofing table. Each case is a row of proofs on a neutral mat: the real email as the reference, then the candidates in shuffled order, each with its own verdict. */
 :root {
   --mat: #e3e5e8;
   --surface: #f6f7f8;
@@ -29,6 +29,7 @@ h2 { font-size: 19px; font-weight: 600; margin: 0; text-wrap: balance; }
 p { margin: 0; max-width: 72ch; }
 .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .intro { display: flex; flex-direction: column; gap: 12px; }
+#intro { display: contents; }
 .notice { font-size: 14px; color: var(--muted); }
 .status { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); }
 .status strong { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -41,7 +42,7 @@ button[data-parity="below"][aria-pressed="true"] { background: var(--warn); bord
 .case { display: flex; flex-direction: column; gap: 12px; }
 .case-head { display: flex; flex-direction: column; gap: 2px; }
 .scroller { overflow-x: auto; padding-bottom: 8px; }
-.row { display: grid; grid-template-columns: repeat(4, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 1fr); gap: 16px; align-items: start; }
 .proof { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .proof img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); }
 .proof-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; min-height: 20px; }
@@ -59,17 +60,16 @@ td.num { font-family: var(--mono); }
 
 <div class="wrap">
   <header class="intro">
-    <span class="label">Athanic 2.0 · creativity modes · cohort 2</span>
-    <h1>Which way of working reaches parity?</h1>
-    <p>Each row is one campaign. The first email is the one the brand really sent. The other three were designed by Athanic from the same brief, each in a different creativity mode: built only from the brand's section library, built freely with the library to hand, and built from scratch. Their order is shuffled in every row.</p>
-    <p>For each of the three, say whether it is at parity with the real email or below it. If one of the three is clearly the best, mark it; leave that unmarked when none stands out.</p>
+    <span class="label" id="kicker"></span>
+    <h1 id="heading"></h1>
+    <div id="intro"></div>
     <p class="notice">Your answers are saved as you go.</p>
   </header>
 
   <div class="status" role="status">
     <span class="grow">Judged <strong id="count">0</strong> of <strong id="total">0</strong> emails</span>
     <span class="notice" id="save-state"></span>
-    <button id="reveal" type="button" aria-pressed="false">Show the modes</button>
+    <button id="reveal" type="button" aria-pressed="false"></button>
   </div>
 
   <section id="summary" class="summary" hidden></section>
@@ -79,7 +79,8 @@ td.num { font-family: var(--mono); }
 <script>
 const DATA = /*DATA*/null;
 const cases = DATA ? DATA.cases : [];
-const MODE_NAMES = { library: "Library only", hybrid: "Hybrid", bespoke: "Fully bespoke" };
+const ARMS = DATA ? DATA.arms : {};
+const blank = (c) => ({ parity: c.candidates.map(() => null), best: null, note: "" });
 const answers = {};
 let revealed = false;
 let db = null;
@@ -107,7 +108,7 @@ function renderCase(c) {
   row.append(real);
 
   c.candidates.forEach((cand, i) => {
-    const letter = "ABC"[i];
+    const letter = "ABCDEFGH"[i];
     const proof = el("div", { class: "proof" });
     const top = el("div", { class: "proof-head" });
     top.append(el("span", { class: "label" }, "Candidate " + letter), el("span", { class: "who", "data-who": String(i) }));
@@ -117,7 +118,7 @@ function renderCase(c) {
       b.addEventListener("click", () => save(c, (a) => { a.parity[i] = a.parity[i] === value ? null : value; }));
       controls.append(b);
     }
-    const best = el("button", { type: "button", "data-best": String(i), "aria-pressed": "false" }, "Best of three");
+    const best = el("button", { type: "button", "data-best": String(i), "aria-pressed": "false" }, "Best of the row");
     best.addEventListener("click", () => save(c, (a) => { a.best = a.best === i ? null : i; }));
     controls.append(best);
     proof.append(top, controls, el("img", { src: cand.image, alt: "Candidate " + letter + " for " + c.brand, loading: "lazy" }));
@@ -136,35 +137,35 @@ function renderCase(c) {
 function paint() {
   let done = 0;
   const tally = {};
-  for (const mode of Object.keys(MODE_NAMES)) tally[mode] = { parity: 0, below: 0, best: 0 };
+  for (const arm of Object.keys(ARMS)) tally[arm] = { parity: 0, below: 0, best: 0 };
   for (const c of cases) {
     const section = document.getElementById("case-" + c.id);
-    const a = answers[c.id] || { parity: [null, null, null], best: null, note: "" };
+    const a = answers[c.id] || blank(c);
     c.candidates.forEach((cand, i) => {
-      if (a.parity[i]) { done += 1; tally[cand.mode][a.parity[i]] += 1; }
-      if (a.best === i) tally[cand.mode].best += 1;
+      if (a.parity[i]) { done += 1; tally[cand.arm][a.parity[i]] += 1; }
+      if (a.best === i) tally[cand.arm].best += 1;
     });
     for (const b of section.querySelectorAll("[data-parity]")) b.setAttribute("aria-pressed", String(a.parity[Number(b.dataset.slot)] === b.dataset.parity));
     for (const b of section.querySelectorAll("[data-best]")) b.setAttribute("aria-pressed", String(a.best === Number(b.dataset.best)));
-    for (const who of section.querySelectorAll("[data-who]")) who.textContent = revealed ? MODE_NAMES[c.candidates[Number(who.dataset.who)].mode] : "";
+    for (const who of section.querySelectorAll("[data-who]")) who.textContent = revealed ? ARMS[c.candidates[Number(who.dataset.who)].arm] : "";
     const input = section.querySelector(".note input");
     if (a.note && document.activeElement !== input) input.value = a.note;
   }
   document.getElementById("count").textContent = String(done);
-  document.getElementById("total").textContent = String(cases.length * 3);
+  document.getElementById("total").textContent = String(cases.reduce((n, c) => n + c.candidates.length, 0));
   const reveal = document.getElementById("reveal");
   reveal.setAttribute("aria-pressed", String(revealed));
-  reveal.textContent = revealed ? "Hide the modes" : "Show the modes";
+  reveal.textContent = (revealed ? "Hide the " : "Show the ") + DATA.subject + "s";
   const summary = document.getElementById("summary");
   summary.hidden = !revealed;
   if (revealed) {
     const table = el("table");
     const headRow = el("tr");
-    for (const h of ["Mode", "At parity", "Below", "Best of three"]) headRow.append(el("th", {}, h));
+    for (const h of [DATA.subject, "At parity", "Below", "Best of the row"]) headRow.append(el("th", {}, h));
     table.append(headRow);
-    for (const [mode, name] of Object.entries(MODE_NAMES)) {
+    for (const [arm, name] of Object.entries(ARMS)) {
       const tr = el("tr");
-      tr.append(el("td", {}, name), el("td", { class: "num" }, String(tally[mode].parity)), el("td", { class: "num" }, String(tally[mode].below)), el("td", { class: "num" }, String(tally[mode].best)));
+      tr.append(el("td", {}, name), el("td", { class: "num" }, String(tally[arm].parity)), el("td", { class: "num" }, String(tally[arm].below)), el("td", { class: "num" }, String(tally[arm].best)));
       table.append(tr);
     }
     summary.replaceChildren(table);
@@ -172,18 +173,18 @@ function paint() {
 }
 
 async function save(c, change) {
-  const a = answers[c.id] ? JSON.parse(JSON.stringify(answers[c.id])) : { parity: [null, null, null], best: null, note: "" };
+  const a = answers[c.id] ? JSON.parse(JSON.stringify(answers[c.id])) : blank(c);
   change(a);
   answers[c.id] = a;
   paint();
   const state = document.getElementById("save-state");
-  try { localStorage.setItem("athanic-modes-" + DATA.name, JSON.stringify(answers)); } catch {}
+  try { localStorage.setItem("athanic-" + DATA.collection + "-" + DATA.name, JSON.stringify(answers)); } catch {}
   if (!db) { state.textContent = "Saved in this browser only"; return; }
-  // Stored by mode, so the record reads the same whatever order the page showed.
-  const byMode = {};
-  c.candidates.forEach((cand, i) => { byMode[cand.mode] = a.parity[i]; });
+  // Stored by arm, so the record reads the same whatever order the page showed.
+  const byArm = {};
+  c.candidates.forEach((cand, i) => { byArm[cand.arm] = a.parity[i]; });
   try {
-    await db.doc("modes/" + c.id).set({ name: DATA.name, case: c.id, parity: a.parity, best: a.best, byMode, bestMode: a.best === null ? "" : c.candidates[a.best].mode, note: a.note || "", at: new Date().toISOString() });
+    await db.doc(DATA.collection + "/" + c.id).set({ name: DATA.name, case: c.id, parity: a.parity, best: a.best, byArm, bestArm: a.best === null ? "" : c.candidates[a.best].arm, note: a.note || "", at: new Date().toISOString() });
     state.textContent = "Saved";
   } catch (error) {
     state.textContent = "Could not save to the page: " + (error && error.code ? error.code : "error") + ". Kept in this browser.";
@@ -191,9 +192,12 @@ async function save(c, change) {
 }
 
 function start() {
+  document.getElementById("kicker").textContent = DATA.kicker;
+  document.getElementById("heading").textContent = DATA.heading;
+  for (const text of DATA.intro) document.getElementById("intro").append(el("p", {}, text));
   const host = document.getElementById("cases");
   for (const c of cases) host.append(renderCase(c));
-  try { Object.assign(answers, JSON.parse(localStorage.getItem("athanic-modes-" + DATA.name) || "{}")); } catch {}
+  try { Object.assign(answers, JSON.parse(localStorage.getItem("athanic-" + DATA.collection + "-" + DATA.name) || "{}")); } catch {}
   document.getElementById("reveal").addEventListener("click", () => { revealed = !revealed; paint(); });
   paint();
   if (!window.claude || !window.claude.use) return;
@@ -202,7 +206,7 @@ function start() {
     db = handle;
     if (!db) { state.textContent = "Saving in this browser only"; return; }
     try {
-      const snap = await db.collection("modes").get();
+      const snap = await db.collection(DATA.collection).get();
       for (const doc of snap.docs) {
         const d = doc.data();
         if (d && d.name === DATA.name && Array.isArray(d.parity)) answers[doc.id] = { parity: d.parity, best: typeof d.best === "number" ? d.best : null, note: typeof d.note === "string" ? d.note : "" };

@@ -304,26 +304,39 @@ export const runWithOpenRouter: AgentRunner = async (task: AgentTask): Promise<A
 
   const complete = async (): Promise<Completion> => {
     for (let attempt = 0; ; attempt++) {
-      const response = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // In cloud sessions a proxy injects the real key; elsewhere OPENROUTER_API_KEY supplies it.
-          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY ?? "proxy-injected"}`,
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          tools,
-          max_tokens: 32_000,
-          reasoning: {
-            effort: task.effort === "low" || task.effort === "medium" ? task.effort : "high",
+      let response: Response;
+      let raw: string;
+      try {
+        response = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            // In cloud sessions a proxy injects the real key; elsewhere OPENROUTER_API_KEY supplies it.
+            Authorization: `Bearer ${process.env.OPENROUTER_API_KEY ?? "proxy-injected"}`,
           },
-          usage: { include: true },
-        }),
-        signal: AbortSignal.timeout(Math.max(1000, Math.min(15 * 60_000, deadline - Date.now()))),
-      });
-      const raw = await response.text();
+          body: JSON.stringify({
+            model,
+            messages,
+            tools,
+            max_tokens: 32_000,
+            reasoning: {
+              effort: task.effort === "low" || task.effort === "medium" ? task.effort : "high",
+            },
+            usage: { include: true },
+          }),
+          signal: AbortSignal.timeout(Math.max(1000, Math.min(15 * 60_000, deadline - Date.now()))),
+        });
+        raw = await response.text();
+      } catch (error) {
+        // A connection dropped mid-reply says nothing about the model, so the call is made again.
+        const timedOut = error instanceof Error && /Timeout|Abort/.test(error.name);
+        if (timedOut || attempt >= 4) throw error;
+        trace(
+          `retry after a dropped connection: ${error instanceof Error ? error.message : error}`,
+        );
+        await new Promise((r) => setTimeout(r, 4000 * 2 ** attempt));
+        continue;
+      }
       let body: Completion;
       try {
         body = JSON.parse(raw) as Completion;

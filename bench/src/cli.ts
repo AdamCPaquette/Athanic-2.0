@@ -2,7 +2,7 @@ import { tmpdir } from "node:os";
 import { parseArgs } from "node:util";
 import type { DesignMode, Medium } from "@athanic/engine";
 import { indexAssets, restoreAssets } from "./assets.ts";
-import { buildComparison } from "./compare.ts";
+import { buildComparison, modeArms, parseArm } from "./compare.ts";
 import { rateConsistency } from "./consistency.ts";
 import { fetchBrands } from "./fetch.ts";
 import { grabPage } from "./grab.ts";
@@ -27,7 +27,9 @@ const USAGE = `bench <command>
   sheet <run> [run...] [--cases a,b]
                               One image per case: each run's email beside the real one.
   compare <name> --library <run> --hybrid <run> --bespoke <run> [--cases a,b]
-                              Build the blind page comparing creativity modes case by case.
+  compare <name> --arm key=run=Name [--arm ...] [--cases a,b]
+                              Build the blind page comparing creativity modes, or designer
+                              models, case by case.
   agreement <run>             Compare the judge's outcomes with a person's blind picks.
   consistency <run>|real [--cases a,b]
                               Rate how consistent each brand's two emails are with each other.
@@ -112,11 +114,17 @@ async function main(): Promise<void> {
         library: { type: "string" },
         hybrid: { type: "string" },
         bespoke: { type: "string" },
+        arm: { type: "string", multiple: true },
         cases: { type: "string" },
       },
     });
-    const { cases, ...runs } = values;
-    await buildComparison(rest[0], runs, cases?.split(","));
+    const { cases, arm, ...modes } = values;
+    await buildComparison(
+      rest[0],
+      arm ? arm.map(parseArm) : modeArms(modes),
+      arm ? "model" : "mode",
+      cases?.split(","),
+    );
     return;
   }
   if (command === "review" && rest[0]) {
