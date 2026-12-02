@@ -256,7 +256,7 @@ Founder decisions, 2026-11-30.
 | Merging and deploys | I merge my own PRs when CI is green; Railway deploys from `main` |
 | V0 billed spend | $100 ceiling, now image generation only |
 
-Settled by V0 evidence (details in `DECISIONS.md`): the authoring medium is HTML; hybrid is the provisional default creativity mode, with library-only kept as a per-brand setting; every draft gets an art-director review and one revision.
+Settled by V0 evidence (details in `DECISIONS.md`): the authoring medium is HTML; hybrid is the default creativity mode (confirmed on a second cohort, 2026-12-02), with library-only and fully bespoke kept as settings; every draft gets an art-director review and one revision.
 
 Still open: which cheaper model can replace Opus in each step, and how to bring the cost and time of the review round down.
 

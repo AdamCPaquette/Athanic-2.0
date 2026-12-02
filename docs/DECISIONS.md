@@ -67,3 +67,19 @@ Two silent failures spoiled part of the cohort 2 mode test. Both are now loud.
 
 The rule taken from this: an agent's objection to its inputs is a failure of the step, not a note in its output. Prep steps that say their inputs are wrong should fail; that check is still to be built.
 
+## 2026-12-02 — Hybrid is the default creativity mode
+
+Settled by the cohort 2 mode test: six new brands, twelve briefs, all three modes, each with review. The founder marked candidates blind against the real email.
+
+| Mode | At parity | Below | Best of three | Not marked |
+|---|---|---|---|---|
+| Library-only | 9 | 1 | 2 | 2 |
+| Hybrid | 6 | 1 | 1 | 5 |
+| Fully bespoke | 6 | 2 | 3 | 4 |
+
+No mode separates on quality, cost or time. 21 of the 25 marked candidates are at parity; three of the four below are one campaign (a Liquid Death launch with no product photos), marked below in every mode because generated photography was too polished for that brand. With quality level, the choice is made on product fit: hybrid gives reusable sections and still allows a new layout when a campaign needs one. Library-only and fully bespoke stay available as settings.
+
+Two things learned about the review itself. Every "best of three" pick was the first candidate after the real email, whatever mode it held, so position matters and future pages should keep shuffling. Judge v3 agreed with the founder on 19 of 25 parity calls (76%), at the bar for use; five of its six misses were it being stricter than the founder.
+
+Open quality gap from this round: generated photography should match the brand's own photographic register (resolution, lighting, polish), not default to hyperreal. Picks are in `bench/calibration/c2-modes.json`.
+
