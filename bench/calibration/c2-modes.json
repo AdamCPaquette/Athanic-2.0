@@ -40,176 +40,88 @@
   "picks": [
     {
       "case": "allbirds-1",
-      "order": [
-        "library",
-        "bespoke",
-        "hybrid"
-      ],
-      "parity": [
-        "parity",
-        null,
-        null
-      ],
+      "order": ["library", "bespoke", "hybrid"],
+      "parity": ["parity", null, null],
       "best": null,
       "bestMode": null,
       "note": "candidate B did not match the CTA pattern"
     },
     {
       "case": "allbirds-2",
-      "order": [
-        "bespoke",
-        "hybrid",
-        "library"
-      ],
-      "parity": [
-        "parity",
-        "parity",
-        "parity"
-      ],
+      "order": ["bespoke", "hybrid", "library"],
+      "parity": ["parity", "parity", "parity"],
       "best": 0,
       "bestMode": "bespoke",
       "note": ""
     },
     {
       "case": "glossier-1",
-      "order": [
-        "hybrid",
-        "bespoke",
-        "library"
-      ],
-      "parity": [
-        "parity",
-        "parity",
-        "parity"
-      ],
+      "order": ["hybrid", "bespoke", "library"],
+      "parity": ["parity", "parity", "parity"],
       "best": null,
       "bestMode": null,
       "note": ""
     },
     {
       "case": "glossier-2",
-      "order": [
-        "hybrid",
-        "bespoke",
-        "library"
-      ],
-      "parity": [
-        "parity",
-        "parity",
-        "parity"
-      ],
+      "order": ["hybrid", "bespoke", "library"],
+      "parity": ["parity", "parity", "parity"],
       "best": null,
       "bestMode": null,
       "note": ""
     },
     {
       "case": "liquid-death-1",
-      "order": [
-        "library",
-        "bespoke",
-        "hybrid"
-      ],
-      "parity": [
-        "below",
-        "below",
-        "below"
-      ],
+      "order": ["library", "bespoke", "hybrid"],
+      "parity": ["below", "below", "below"],
       "best": null,
       "bestMode": null,
       "note": "only putting it below because the Photography in our examples are more hyperreal than liquid death's low res grounded photography. the html and layout is spot on"
     },
     {
       "case": "mejuri-1",
-      "order": [
-        "hybrid",
-        "bespoke",
-        "library"
-      ],
-      "parity": [
-        "parity",
-        "parity",
-        "parity"
-      ],
+      "order": ["hybrid", "bespoke", "library"],
+      "parity": ["parity", "parity", "parity"],
       "best": 0,
       "bestMode": "hybrid",
       "note": ""
     },
     {
       "case": "mejuri-2",
-      "order": [
-        "library",
-        "bespoke",
-        "hybrid"
-      ],
-      "parity": [
-        "parity",
-        "parity",
-        null
-      ],
+      "order": ["library", "bespoke", "hybrid"],
+      "parity": ["parity", "parity", null],
       "best": 0,
       "bestMode": "library",
       "note": ""
     },
     {
       "case": "olipop-1",
-      "order": [
-        "library",
-        "hybrid",
-        "bespoke"
-      ],
-      "parity": [
-        "parity",
-        "parity",
-        "below"
-      ],
+      "order": ["library", "hybrid", "bespoke"],
+      "parity": ["parity", "parity", "below"],
       "best": null,
       "bestMode": null,
       "note": ""
     },
     {
       "case": "olipop-2",
-      "order": [
-        "bespoke",
-        "library",
-        "hybrid"
-      ],
-      "parity": [
-        "parity",
-        "parity",
-        null
-      ],
+      "order": ["bespoke", "library", "hybrid"],
+      "parity": ["parity", "parity", null],
       "best": 0,
       "bestMode": "bespoke",
       "note": ""
     },
     {
       "case": "patagonia-1",
-      "order": [
-        "library",
-        "hybrid",
-        "bespoke"
-      ],
-      "parity": [
-        "parity",
-        "parity",
-        null
-      ],
+      "order": ["library", "hybrid", "bespoke"],
+      "parity": ["parity", "parity", null],
       "best": 0,
       "bestMode": "library",
       "note": ""
     },
     {
       "case": "patagonia-2",
-      "order": [
-        "bespoke",
-        "library",
-        "hybrid"
-      ],
-      "parity": [
-        null,
-        null,
-        null
-      ],
+      "order": ["bespoke", "library", "hybrid"],
+      "parity": [null, null, null],
       "best": 0,
       "bestMode": "bespoke",
       "note": ""

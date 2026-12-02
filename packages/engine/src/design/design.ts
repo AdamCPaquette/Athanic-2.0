@@ -49,6 +49,8 @@ export interface DesignRequest {
   libraryDir?: string;
   medium?: Medium;
   model?: string;
+  /** Model for the designer alone; the reviewers stay on `model`. Used to compare designers. */
+  designerModel?: string;
   runner?: AgentRunner;
   effort?: "medium" | "high" | "xhigh";
   /** Have an art director review the draft, and the designer revise once in response. */
@@ -166,7 +168,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const designer: Omit<AgentTask, "label" | "prompt"> = {
     systemPrompt: designerSystemPrompt(medium, mode),
     cwd: req.workDir,
-    model: req.model,
+    model: req.designerModel ?? req.model,
     commands: ["athanic"],
     effort: req.effort ?? "high",
     timeoutMs: 45 * 60_000,
@@ -291,6 +293,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
         reviewed: reviewed ?? null,
         imageDefects,
         model: req.model ?? null,
+        designerModel: req.designerModel ?? req.model ?? null,
         checksPass: result.report.pass,
         failing: result.report.findings.filter((f) => f.severity === "fail"),
         seatUsd: agent.seatUsd,

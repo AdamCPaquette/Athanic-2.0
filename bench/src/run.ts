@@ -11,6 +11,8 @@ export interface RunOptions {
   mode?: DesignMode;
   review?: boolean;
   model?: string;
+  /** Model for the designer alone; reviewers stay on `model`. */
+  designerModel?: string;
   concurrency?: number;
   effort?: "medium" | "high" | "xhigh";
 }
@@ -99,6 +101,7 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
       review: opts.review,
       libraryDir: path.join(brandDir(c.brand), "library"),
       model: opts.model,
+      designerModel: opts.designerModel,
       effort: opts.effort,
     });
     const outcome = outcomeFrom(c.id, JSON.parse(readFileSync(resultFile, "utf8")) as StoredResult);
@@ -123,7 +126,7 @@ export async function runBench(opts: RunOptions): Promise<RunSummary> {
     startedAt: new Date().toISOString(),
     medium: opts.medium ?? "html",
     mode: opts.mode ?? "bespoke",
-    model: opts.model ?? null,
+    model: opts.designerModel ?? opts.model ?? null,
     commit: gitCommit(),
     cases: [],
   };

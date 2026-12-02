@@ -15,13 +15,27 @@ export interface BenchCase {
 /** The smoke subset: one case from each of four visually different brands. */
 export const SMOKE = ["aesop-1", "graza-1", "huel-1", "floyd-1"];
 
+/**
+ * The model bake-off set: the six cohort 2 cases where the founder marked the Opus hybrid
+ * design at parity with the real email. A cheaper designer is asked to reach parity where
+ * the reference designer is known to.
+ */
+export const BAKEOFF = [
+  "allbirds-2",
+  "glossier-1",
+  "glossier-2",
+  "mejuri-1",
+  "olipop-1",
+  "patagonia-1",
+];
+
 export function listCases(filter?: string[]): BenchCase[] {
   const root = path.join(BENCH_ROOT, "cases");
   const ids = readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(path.join(root, d.name, "brief.md")))
     .map((d) => d.name)
     .sort();
-  const wanted = filter?.includes("smoke") ? SMOKE : filter;
+  const wanted = filter?.includes("smoke") ? SMOKE : filter?.includes("bakeoff") ? BAKEOFF : filter;
   // "cohort2" selects every case of the brands in cohort 2.
   const cohorts = (wanted ?? [])
     .map((w) => Number(w.match(/^cohort(\d+)$/)?.[1]))

@@ -20,7 +20,7 @@ const USAGE = `bench <command>
   prep kit|brief [brand...]   Build brand kits, or briefs for the held-out emails.
   library [brand...]          Stock each brand's section library (for hybrid and library modes).
   run --name <run> [--cases a,b|smoke] [--mode bespoke|hybrid|library] [--medium html|mjml] [--review]
-      [--model id] [--concurrency n]
+      [--model id] [--designer-model id] [--concurrency n]
                               Design every selected case into bench/runs/<run>.
   judge <run> [--against real|<run>] [--cases a,b]
                               Blind pairwise comparison, both orderings, on the seat.
@@ -59,6 +59,7 @@ async function main(): Promise<void> {
         mode: { type: "string" },
         review: { type: "boolean", default: false },
         model: { type: "string" },
+        "designer-model": { type: "string" },
         effort: { type: "string" },
         concurrency: { type: "string" },
       },
@@ -71,6 +72,7 @@ async function main(): Promise<void> {
       mode: values.mode as DesignMode | undefined,
       review: values.review,
       model: values.model,
+      designerModel: values["designer-model"],
       effort: values.effort as "medium" | "high" | "xhigh" | undefined,
       concurrency: values.concurrency ? Number(values.concurrency) : undefined,
     });
