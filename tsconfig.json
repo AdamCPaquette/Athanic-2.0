@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["packages/*/src", "packages/*/test", "bench/src"]
+  "include": ["packages/*/src", "packages/*/test", "apps/*/src", "apps/*/test", "bench/src"]
 }

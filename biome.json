@@ -10,7 +10,10 @@
       "!**/*.html",
       "!**/*.mjml",
       "!bench/brands",
-      "!bench/cases"
+      "!bench/cases",
+      "!packages/platform/migrations",
+      "!**/.next",
+      "!**/next-env.d.ts"
     ]
   },
   "formatter": {
