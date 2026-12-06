@@ -9,6 +9,7 @@ import { grabPage } from "./grab.ts";
 import { agreement, judgeRun } from "./judge.ts";
 import { stockLibraries } from "./library.ts";
 import { prep } from "./prep.ts";
+import { replay } from "./replay.ts";
 import { buildReview } from "./review.ts";
 import { runBench } from "./run.ts";
 import { writeSheets } from "./sheet.ts";
@@ -34,6 +35,14 @@ const USAGE = `bench <command>
   compare <name> --arm key=run=Name [--arm ...] [--cases a,b]
                               Build the blind page comparing creativity modes, or designer
                               models, case by case.
+  replay <run> [run...] --model <id> [--seat retoucher|art-director] [--reference id]
+      [--cases a,b] [--concurrency n]
+                              Would another model have caught what the reviewers caught? Runs
+                              that model's retoucher on each finished email and compares its
+                              findings, image by image, with those in result.json; and runs its
+                              art director beside the reference's (default: the engine's model)
+                              to compare verdicts. Designs nothing. Writes replay-*.json and .md
+                              into each run; delete them to replay again.
   agreement <run>             Compare the judge's outcomes with a person's blind picks.
   consistency <run>|real [--cases a,b]
                               Rate how consistent each brand's two emails are with each other.
@@ -118,6 +127,33 @@ async function main(): Promise<void> {
       options: { cases: { type: "string" } },
     });
     return rateConsistency(rest[0], values.cases?.split(","));
+  }
+  if (command === "replay" && rest[0]) {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      options: {
+        model: { type: "string" },
+        seat: { type: "string", multiple: true },
+        reference: { type: "string" },
+        cases: { type: "string" },
+        concurrency: { type: "string" },
+      },
+      allowPositionals: true,
+    });
+    if (!values.model) throw new Error("replay needs --model");
+    const seats = values.seat as ("retoucher" | "art-director")[] | undefined;
+    if (seats?.some((s) => s !== "retoucher" && s !== "art-director")) {
+      throw new Error("--seat is retoucher or art-director");
+    }
+    await replay({
+      runs: positionals,
+      model: values.model,
+      seats,
+      reference: values.reference,
+      cases: values.cases?.split(","),
+      concurrency: values.concurrency ? Number(values.concurrency) : undefined,
+    });
+    return;
   }
   if (command === "agreement" && rest[0]) return agreement(rest[0]);
   if (command === "compare" && rest[0]) {
