@@ -1,0 +1,17 @@
+{
+  "name": "@athanic/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@athanic/engine": "workspace:*",
+    "@athanic/platform": "workspace:*",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

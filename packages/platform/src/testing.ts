@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import type { Auth } from "./auth.ts";
 import {
   type Database,
   type Db,
@@ -76,3 +77,45 @@ export const TINY_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==",
   "base64",
 );
+
+/** A signed-in person in a test: their cookie, and the organisation they act for. */
+export interface TestMember {
+  cookie: string;
+  userId: string;
+  organizationId: string;
+}
+
+/**
+ * Signs a new person up and creates their organisation, through the sign-in API exactly as
+ * a browser would, and returns the session cookie to send with later requests.
+ */
+export async function signUpWithOrganization(
+  auth: Auth,
+  baseUrl: string,
+  name: string,
+): Promise<TestMember> {
+  const post = (path: string, body: unknown, cookie = "") =>
+    auth.handler(
+      new Request(`${baseUrl}/api/auth${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: baseUrl, cookie },
+        body: JSON.stringify(body),
+      }),
+    );
+  const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${unique++}`;
+  const signedUp = await post("/sign-up/email", {
+    name,
+    email: `${slug}@example.test`,
+    password: "a-long-test-password",
+  });
+  if (!signedUp.ok) throw new Error(`sign-up failed: ${await signedUp.text()}`);
+  const { user } = (await signedUp.json()) as { user: { id: string } };
+  const cookie = signedUp.headers
+    .getSetCookie()
+    .map((c) => c.split(";")[0])
+    .join("; ");
+  const created = await post("/organization/create", { name: `${name} Co`, slug }, cookie);
+  if (!created.ok) throw new Error(`organisation was not created: ${await created.text()}`);
+  const organization = (await created.json()) as { id: string };
+  return { cookie, userId: user.id, organizationId: organization.id };
+}

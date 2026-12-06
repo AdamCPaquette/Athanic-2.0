@@ -39,6 +39,7 @@ export {
 export type { AssetKind, JobStatus, KitStatus } from "./db/schema.ts";
 export * as schema from "./db/schema.ts";
 export { DomainError } from "./errors.ts";
+export { type Api, type ApiDeps, createApi, type Endpoint } from "./http/api.ts";
 export { type ImageInfo, readImageInfo } from "./image-info.ts";
 export {
   approveKit,
@@ -63,6 +64,7 @@ export {
   extendLease,
   failJob,
   getJob,
+  JOB_TYPES,
   type Job,
   type JobContext,
   type JobHandler,

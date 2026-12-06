@@ -5,6 +5,14 @@ import { jobs } from "./db/schema.ts";
 
 export type Job = typeof jobs.$inferSelect;
 
+/** The kinds of job the app queues. The worker has a handler for each. */
+export const JOB_TYPES = {
+  /** From a brand's website address to a draft brand kit. */
+  brandIntake: "brand.intake",
+  /** From a brief to a designed email. */
+  emailDesign: "email.design",
+} as const;
+
 export interface EnqueueInput {
   type: string;
   payload?: Record<string, unknown>;
