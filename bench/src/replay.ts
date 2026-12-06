@@ -312,6 +312,23 @@ async function reviewCopy(
   }
 }
 
+/**
+ * The reference's reviews already made for this run while replaying other candidates. A
+ * finished email's reference review does not depend on the candidate, so it is made once and
+ * every candidate is compared with the same notes.
+ */
+function referenceReviews(run: string, reference: string): Map<string, Review> {
+  const known = new Map<string, Review>();
+  for (const name of readdirSync(runDir(run))) {
+    if (!/^replay-art-director-.*\.json$/.test(name)) continue;
+    const earlier = saved<ArtDirectorReplay>(path.join(runDir(run), name));
+    for (const c of earlier?.cases ?? []) {
+      if (c.reference.model === reference && !known.has(c.id)) known.set(c.id, c.reference);
+    }
+  }
+  return known;
+}
+
 /** The replay already saved for this run and candidate, so an interrupted replay resumes. */
 function saved<T>(file: string): T | undefined {
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : undefined;
@@ -394,7 +411,8 @@ async function replaySeat<C extends { id: string }, R extends { cases: C[]; fail
   summarise: (cases: C[], failed: Failure[]) => R,
   page: (replay: R) => string,
 ): Promise<R> {
-  const cases = (saved<R>(file)?.cases ?? []).filter((c) => ids.includes(c.id));
+  // Every saved case is kept, so replaying a few cases never drops the rest from the summary.
+  const cases = saved<R>(file)?.cases ?? [];
   const failed: Failure[] = [];
   const write = () => {
     cases.sort((a, b) => a.id.localeCompare(b.id));
@@ -460,6 +478,7 @@ export async function replay(
     }
     if (seats.includes("art-director")) {
       const file = path.join(runDir(run), `replay-art-director-${slug(opts.model)}.json`);
+      const known = referenceReviews(run, reference);
       const done = await replaySeat<ArtDirectorCase, ArtDirectorReplay>(
         file,
         ids,
@@ -467,7 +486,7 @@ export async function replay(
         async (id) => {
           const [candidate, ref] = await Promise.all([
             reviewCopy(run, id, opts.model, "candidate"),
-            reviewCopy(run, id, reference, "reference"),
+            known.get(id) ?? reviewCopy(run, id, reference, "reference"),
           ]);
           console.log(
             `${run}/${id} art director: ${opts.model} ${candidate.verdict}, ${reference} ${ref.verdict}`,
