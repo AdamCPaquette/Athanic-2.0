@@ -30,7 +30,6 @@ export { requireEnv, storeFromEnv } from "./config.ts";
 export {
   type Database,
   type Db,
-  migrateDatabase,
   openDatabase,
   rowsOf,
   type Tenant,

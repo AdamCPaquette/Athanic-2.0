@@ -1,4 +1,4 @@
-import { migrateDatabase } from "./client.ts";
+import { migrateDatabase } from "./migrate.ts";
 
 // Run before each deploy goes live: `pnpm --filter @athanic/platform db:migrate`.
 const url = process.env.DATABASE_URL;

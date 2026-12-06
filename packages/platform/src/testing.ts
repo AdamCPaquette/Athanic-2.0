@@ -3,13 +3,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import type { Auth } from "./auth.ts";
-import {
-  type Database,
-  type Db,
-  MIGRATIONS_DIR,
-  migrateDatabase,
-  openDatabase,
-} from "./db/client.ts";
+import { type Database, type Db, openDatabase } from "./db/client.ts";
+import { MIGRATIONS_DIR, migrateDatabase } from "./db/migrate.ts";
 import * as schema from "./db/schema.ts";
 
 export interface TestDatabase extends Database {

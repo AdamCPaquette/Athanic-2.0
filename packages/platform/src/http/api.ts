@@ -3,7 +3,6 @@ import { z } from "zod";
 import {
   type Asset,
   deleteAsset,
-  getAsset,
   listAssets,
   MAX_ASSET_BYTES,
   readAsset,
@@ -146,7 +145,7 @@ export function createApi(deps: ApiDeps) {
       } catch {
         return json({ ok: false }, 503);
       }
-    }) satisfies Endpoint,
+    }) as Endpoint,
 
     listBrands: member(async (who) => ({ brands: await scoped(who, listBrands) })),
 
@@ -282,10 +281,6 @@ export function createApi(deps: ApiDeps) {
         throw error;
       }
     }),
-
-    getAsset: member<{ assetId: string }>(async (who, _request, { assetId }) => ({
-      asset: assetView(await scoped(who, (t) => getAsset(t, uuid(assetId, "Asset")))),
-    })),
 
     /**
      * Serves an asset's bytes to a member of the organisation that owns it. The bucket is

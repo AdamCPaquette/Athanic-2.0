@@ -269,7 +269,6 @@ describe("from a new account to a reviewed brand kit", () => {
       call(api.updateKit, eve, { kitId }, { method: "PATCH", json: { content: "mine now" } }),
       call(api.approveKit, eve, { kitId }, { method: "POST" }),
       call(api.reviseKit, eve, { kitId }, { method: "POST" }),
-      call(api.getAsset, eve, { assetId }),
       call(api.getAssetContent, eve, { assetId }),
       call(api.deleteAsset, eve, { assetId }, { method: "DELETE" }),
       call(api.getJob, eve, { jobId }),

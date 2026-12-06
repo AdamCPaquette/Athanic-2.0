@@ -1,7 +1,5 @@
-import path from "node:path";
 import { type ExtractTablesWithRelations, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
 import type { PgDatabase, PgQueryResultHKT, PgTransaction } from "drizzle-orm/pg-core";
 import pg from "pg";
 import * as schema from "./schema.ts";
@@ -29,8 +27,6 @@ export interface Tenant {
   readonly tx: Transaction;
 }
 
-export const MIGRATIONS_DIR = path.resolve(import.meta.dirname, "../../migrations");
-
 export interface Database {
   db: Db;
   close(): Promise<void>;
@@ -42,16 +38,6 @@ export function openDatabase(url: string, options: { poolSize?: number } = {}): 
   // An idle connection dropped by the server must not take the process down.
   pool.on("error", (error) => console.error("postgres pool:", error.message));
   return { db: drizzle(pool, { schema }), close: () => pool.end() };
-}
-
-/** Applies every migration not yet applied. Safe to run on each deploy. */
-export async function migrateDatabase(url: string): Promise<void> {
-  const pool = new pg.Pool({ connectionString: url, max: 1 });
-  try {
-    await migrate(drizzle(pool), { migrationsFolder: MIGRATIONS_DIR });
-  } finally {
-    await pool.end();
-  }
 }
 
 /**

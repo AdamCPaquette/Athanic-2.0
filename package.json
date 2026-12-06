@@ -9,6 +9,10 @@
   "scripts": {
     "athanic": "tsx packages/engine/src/cli.ts",
     "bench": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx bench/src/cli.ts",
+    "web": "pnpm --filter @athanic/web dev",
+    "worker": "pnpm --filter @athanic/worker start",
+    "db:migrate": "pnpm --filter @athanic/platform db:migrate",
+    "db:generate": "pnpm --filter @athanic/platform db:generate",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
@@ -18,6 +22,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "@types/node": "^22.10.0",
+    "railway": "3.20.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.0",
     "vitest": "^4.1.2"

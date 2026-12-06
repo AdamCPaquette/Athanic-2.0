@@ -1,0 +1,15 @@
+.git
+**/node_modules
+**/.next
+.cache
+.data
+.env*
+*.log
+# Benchmark results and fetched third-party brand material have no place in an image.
+bench/runs
+bench/brands/*/refs
+bench/brands/*/heldout
+bench/brands/*/assets
+bench/brands/*/judge
+bench/brands/*/library
+bench/cases/*/assets
