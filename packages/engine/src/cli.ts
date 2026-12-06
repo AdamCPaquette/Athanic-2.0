@@ -9,6 +9,7 @@ import {
   type ImageQuality,
   ImageServiceDown,
 } from "./images/openai.ts";
+import { grabPage } from "./intake/grab.ts";
 
 function printBuild(out: BuildOutput): void {
   const rel = (f: string) => path.relative(process.cwd(), f);
@@ -42,6 +43,7 @@ const USAGE = `athanic <command>
   palette <image>       Measure the dominant colours of an image as hex values.
   crop <in> <out> <left> <top> <width> <height>
                         Cut a rectangle out of an image, in source pixels.
+  grab <url> <dir>      Save a public web page's screenshot, images, text, fonts and colours.
 `;
 
 async function main(): Promise<void> {
@@ -104,6 +106,10 @@ async function main(): Promise<void> {
       height: Number(height),
     });
     console.log(`Wrote ${out} — ${size.width}x${size.height}`);
+    return;
+  }
+  if (command === "grab" && rest[0] && rest[1]) {
+    await grabPage(rest[0], rest[1]);
     return;
   }
   console.log(USAGE);
