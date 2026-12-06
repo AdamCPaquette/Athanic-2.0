@@ -112,15 +112,28 @@ describe("checkEmail", () => {
     ).not.toContain("contrast");
   });
 
-  it("fails layout CSS that Gmail and Outlook drop, a missing unsubscribe link and oversized HTML", () => {
+  it("fails layout CSS that Gmail drops, a missing unsubscribe link and oversized HTML", () => {
     const html =
-      '<html><body><table><tr><td style="display:flex"><p>Hello</p></td></tr></table></body></html>';
+      '<html><body><table><tr><td style="position:absolute"><p>Hello</p></td></tr></table></body></html>';
     const report = checkEmail(compiled(html, 150_000), renders());
-    expect(rules(report)).toEqual(expect.arrayContaining(["client-support", "footer", "size"]));
+    expect(rules(report)).toEqual(expect.arrayContaining(["css-position", "footer", "size"]));
+  });
+
+  it("warns as the HTML nears Gmail's clipping limit, before it fails", () => {
+    const near = checkEmail(compiled(GOOD_HTML, 90_000), renders());
+    expect(near.pass).toBe(true);
+    expect(near.findings).toMatchObject([{ rule: "size", severity: "warn" }]);
+  });
+
+  it("lets a problem only classic Outlook has through with a warning", () => {
+    const html = GOOD_HTML.replace("<td>", '<td style="float:left">');
+    const report = checkEmail(compiled(html), renders());
+    expect(report.pass).toBe(true);
+    expect(report.findings).toMatchObject([{ rule: "css-float", severity: "warn" }]);
   });
 
   it("allows fragile CSS inside a media query, where it only ever enhances", () => {
-    const html = `<html><head><style>@media (max-width:480px){.c{float:left!important}}</style></head><body><table><tr><td><a href="https://x.test/u">Unsubscribe</a></td></tr></table></body></html>`;
-    expect(rules(checkEmail(compiled(html), renders()))).not.toContain("client-support");
+    const html = `<html><head><style>@media (max-width:480px){.c{position:absolute!important}}</style></head><body><table><tr><td><a href="https://x.test/u">Unsubscribe</a></td></tr></table></body></html>`;
+    expect(checkEmail(compiled(html), renders()).findings).toEqual([]);
   });
 });

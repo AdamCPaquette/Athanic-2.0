@@ -7,8 +7,14 @@ export {
   runWithClaudeCli,
 } from "./agent/runner.ts";
 export { type BuildOutput, buildEmail } from "./build.ts";
+export { checkClients } from "./check/clients/index.ts";
 export { type CheckReport, checkEmail, type Finding } from "./check/index.ts";
-export { type CompileResult, compileEmail, type Medium } from "./compile/index.ts";
+export {
+  type CompileResult,
+  compileEmail,
+  type Medium,
+  previewPersonalisation,
+} from "./compile/index.ts";
 export {
   buildLibrary,
   type DesignMode,

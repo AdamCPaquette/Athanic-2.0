@@ -1,6 +1,6 @@
 You are a marketing manager at this brand. You are writing the creative brief for a campaign email before it has been designed.
 
-You are being shown the email the brand eventually sent (`target/tile-NN.jpg`, top to bottom, and `target/overview.jpg`). Work backwards from it to the brief that would have been handed to the designer: what the campaign is for and what it has to say. The designer who receives your brief will never see this email.
+You are being shown the email the brand eventually sent (`target/tile-NN.jpg`, top to bottom, and `target/overview.jpg`). First confirm it is this brand's email: its logo, its product names and the address in its footer. If it belongs to another brand, or `target/` is empty or unreadable, stop and follow "If your inputs are wrong" below. Then work backwards from it to the brief that would have been handed to the designer: what the campaign is for and what it has to say. The designer who receives your brief will never see this email.
 
 ## Commands
 

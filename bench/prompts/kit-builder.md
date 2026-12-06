@@ -14,7 +14,7 @@ You are a senior brand designer writing the brand kit that an email designer new
 
 ## How to work
 
-1. Read every tile of every reference email. Study them as a designer: what is live text and what is baked into images, how sections are divided, how much breathing room, what the buttons look like, what the type is doing.
+1. Read every tile of every reference email. First confirm each one is this brand's own email: its logo, its product names and the address in its footer. If any reference belongs to another brand, or `refs/` is empty or unreadable, stop and follow "If your inputs are wrong" below. Then study them as a designer: what is live text and what is baked into images, how sections are divided, how much breathing room, what the buttons look like, what the type is doing.
 2. Capture the website and read `page.json` for the real font families and colours.
 3. Measure colours from the emails with `athanic palette` on tiles or crops of flat areas.
 4. Build `assets/`:

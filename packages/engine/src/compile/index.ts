@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import * as cheerio from "cheerio";
 import juice from "juice";
+import { repairForClients } from "./clients.ts";
 
 export type Medium = "html" | "mjml";
 
@@ -23,11 +24,6 @@ const HEAD_META: [selector: string, tag: string][] = [
   [
     'meta[name="x-apple-disable-message-reformatting"]',
     '<meta name="x-apple-disable-message-reformatting">',
-  ],
-  ['meta[name="color-scheme"]', '<meta name="color-scheme" content="light dark">'],
-  [
-    'meta[name="supported-color-schemes"]',
-    '<meta name="supported-color-schemes" content="light dark">',
   ],
 ];
 
@@ -51,6 +47,7 @@ function finishHtml(source: string, issues: string[]): string {
     if ($(selector).length === 0) $("head").prepend(tag);
   }
   if (!$.html().includes("o:PixelsPerInch")) $("head").append(MSO_SETTINGS);
+  repairForClients($);
   if (!$("html").attr("lang")) $("html").attr("lang", "en");
   if ($("title").length === 0) {
     issues.push("Missing <title>; some clients show it and screen readers announce it.");
