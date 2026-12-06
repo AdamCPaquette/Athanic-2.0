@@ -24,8 +24,25 @@ export {
   designerSystemPrompt,
   ImagesUnavailable,
   type LibraryRequest,
+  type ReviewRequest,
+  reviewDraft,
+  runnerFor,
+  seatModels,
+  verdictFrom,
 } from "./design/design.ts";
-export { generateImage, type ImageRequest, type ImageResult } from "./images/openai.ts";
+export {
+  generatedImagesIn,
+  type ImageDefects,
+  type InspectRequest,
+  inspectImages,
+} from "./images/inspect-image.ts";
+export {
+  generateImage,
+  type ImageRequest,
+  type ImageResult,
+  type Imagery,
+  ImagesNotAllowed,
+} from "./images/openai.ts";
 export { assembleEmail, type EmailSpec, listSections } from "./library/assemble.ts";
 export { launchBrowser } from "./render/browser.ts";
 export { captureFull, renderEmail, type ViewportRender } from "./render/screenshot.ts";

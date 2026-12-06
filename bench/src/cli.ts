@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
 import { parseArgs } from "node:util";
-import type { DesignMode, Medium } from "@athanic/engine";
+import type { DesignMode, Imagery, Medium } from "@athanic/engine";
 import { indexAssets, restoreAssets } from "./assets.ts";
 import { buildComparison, modeArms, parseArm } from "./compare.ts";
 import { rateConsistency } from "./consistency.ts";
@@ -9,6 +9,7 @@ import { grabPage } from "./grab.ts";
 import { agreement, judgeRun } from "./judge.ts";
 import { stockLibraries } from "./library.ts";
 import { prep } from "./prep.ts";
+import { replay } from "./replay.ts";
 import { buildReview } from "./review.ts";
 import { runBench } from "./run.ts";
 import { writeSheets } from "./sheet.ts";
@@ -20,8 +21,12 @@ const USAGE = `bench <command>
   prep kit|brief [brand...]   Build brand kits, or briefs for the held-out emails.
   library [brand...]          Stock each brand's section library (for hybrid and library modes).
   run --name <run> [--cases a,b|smoke] [--mode bespoke|hybrid|library] [--medium html|mjml] [--review]
-      [--model id] [--designer-model id] [--designer-budget usd] [--concurrency n]
-                              Design every selected case into bench/runs/<run>.
+      [--model id] [--designer-model id] [--reviewer-model id] [--inspector-model id]
+      [--imagery generate|assets-only] [--designer-budget usd] [--concurrency n]
+                              Design every selected case into bench/runs/<run>. A model id
+                              with a "/" runs through OpenRouter. --reviewer-model is the art
+                              director's seat, --inspector-model the retoucher's. assets-only
+                              forbids generated images: the brand's own photos, cropped at most.
   judge <run> [--against real|<run>] [--cases a,b]
                               Blind pairwise comparison, both orderings, on the seat.
   sheet <run> [run...] [--cases a,b]
@@ -30,6 +35,14 @@ const USAGE = `bench <command>
   compare <name> --arm key=run=Name [--arm ...] [--cases a,b]
                               Build the blind page comparing creativity modes, or designer
                               models, case by case.
+  replay <run> [run...] --model <id> [--seat retoucher|art-director] [--reference id]
+      [--cases a,b] [--concurrency n]
+                              Would another model have caught what the reviewers caught? Runs
+                              that model's retoucher on each finished email and compares its
+                              findings, image by image, with those in result.json; and runs its
+                              art director beside the reference's (default: the engine's model)
+                              to compare verdicts. Designs nothing. Writes replay-*.json and .md
+                              into each run; delete them to replay again.
   agreement <run>             Compare the judge's outcomes with a person's blind picks.
   consistency <run>|real [--cases a,b]
                               Rate how consistent each brand's two emails are with each other.
@@ -62,12 +75,18 @@ async function main(): Promise<void> {
         review: { type: "boolean", default: false },
         model: { type: "string" },
         "designer-model": { type: "string" },
+        "reviewer-model": { type: "string" },
+        "inspector-model": { type: "string" },
+        imagery: { type: "string" },
         "designer-budget": { type: "string" },
         effort: { type: "string" },
         concurrency: { type: "string" },
       },
     });
     if (!values.name) throw new Error("run needs --name");
+    if (values.imagery && values.imagery !== "generate" && values.imagery !== "assets-only") {
+      throw new Error("--imagery is generate or assets-only");
+    }
     await runBench({
       name: values.name,
       cases: values.cases?.split(","),
@@ -76,6 +95,9 @@ async function main(): Promise<void> {
       review: values.review,
       model: values.model,
       designerModel: values["designer-model"],
+      reviewerModel: values["reviewer-model"],
+      inspectorModel: values["inspector-model"],
+      imagery: values.imagery as Imagery | undefined,
       designerBudgetUsd: values["designer-budget"] ? Number(values["designer-budget"]) : undefined,
       effort: values.effort as "medium" | "high" | "xhigh" | undefined,
       concurrency: values.concurrency ? Number(values.concurrency) : undefined,
@@ -105,6 +127,33 @@ async function main(): Promise<void> {
       options: { cases: { type: "string" } },
     });
     return rateConsistency(rest[0], values.cases?.split(","));
+  }
+  if (command === "replay" && rest[0]) {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      options: {
+        model: { type: "string" },
+        seat: { type: "string", multiple: true },
+        reference: { type: "string" },
+        cases: { type: "string" },
+        concurrency: { type: "string" },
+      },
+      allowPositionals: true,
+    });
+    if (!values.model) throw new Error("replay needs --model");
+    const seats = values.seat as ("retoucher" | "art-director")[] | undefined;
+    if (seats?.some((s) => s !== "retoucher" && s !== "art-director")) {
+      throw new Error("--seat is retoucher or art-director");
+    }
+    await replay({
+      runs: positionals,
+      model: values.model,
+      seats,
+      reference: values.reference,
+      cases: values.cases?.split(","),
+      concurrency: values.concurrency ? Number(values.concurrency) : undefined,
+    });
+    return;
   }
   if (command === "agreement" && rest[0]) return agreement(rest[0]);
   if (command === "compare" && rest[0]) {

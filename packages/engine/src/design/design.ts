@@ -20,7 +20,7 @@ import { buildEmail } from "../build.ts";
 import type { CheckReport } from "../check/index.ts";
 import type { Medium } from "../compile/index.ts";
 import { defectNotes, type ImageDefects, inspectImages } from "../images/inspect-image.ts";
-import { IMAGE_SERVICE_DOWN_FILE } from "../images/openai.ts";
+import { IMAGE_SERVICE_DOWN_FILE, IMAGERY_ENV, type Imagery } from "../images/openai.ts";
 import { readSpend } from "../spend.ts";
 
 const PROMPTS = path.resolve(import.meta.dirname, "../../prompts");
@@ -52,6 +52,12 @@ export interface DesignRequest {
   model?: string;
   /** Model for the designer alone; the reviewers stay on `model`. Used to compare designers. */
   designerModel?: string;
+  /** Model for the art director alone. */
+  reviewerModel?: string;
+  /** Model for the retoucher alone. */
+  inspectorModel?: string;
+  /** `assets-only` forbids generated images: the email is built from the brand's own. */
+  imagery?: Imagery;
   /** Stop a designer stage (first draft, or revision) once it has cost this much. */
   designerBudgetUsd?: number;
   runner?: AgentRunner;
@@ -79,6 +85,18 @@ export function runnerFor(model: string | undefined): AgentRunner {
   return model?.includes("/") ? runWithOpenRouter : runWithClaudeCli;
 }
 
+/** The model in each seat. A seat without a model of its own takes the job's. */
+export function seatModels(
+  req: Pick<DesignRequest, "model" | "designerModel" | "reviewerModel" | "inspectorModel">,
+): { designer?: string; reviewer?: string; inspector?: string } {
+  return {
+    designer: req.designerModel ?? req.model,
+    reviewer: req.reviewerModel ?? req.model,
+    // The retoucher's environment default applies only when nothing names its model.
+    inspector: req.inspectorModel ?? req.model ?? (process.env.ATHANIC_INSPECT_MODEL || undefined),
+  };
+}
+
 /** Adds up the cost and effort of consecutive agent runs on one job. */
 function combine(a: AgentResult, b: AgentResult): AgentResult {
   return {
@@ -94,8 +112,26 @@ function combine(a: AgentResult, b: AgentResult): AgentResult {
 const LIBRARY_INPUT =
   "- `brand/library/` — the brand's approved section library: `index.md`, one file per section, and `specimen-desktop.jpg` showing them rendered.\n";
 
-export function designerSystemPrompt(medium: Medium, mode: DesignMode = "bespoke"): string {
+const IMAGE_COMMAND =
+  '- `athanic image --prompt "..." --out images/name.jpg --size <size> [--ref file ...] [--width px] [--transparent]` — generates an image. Sizes: `landscape` (3:2), `portrait` (2:3), `square`, `wide` (7:4), `tall` (4:7), or `WIDTHxHEIGHT`. `--ref` passes images the result must stay faithful to; repeat it for several. Use `.png` with `--transparent` for cut-outs.\n';
+
+const IMAGE_PLAN = {
+  generate:
+    "whether it is a supplied photo, a new photograph, an illustration, or a designed graphic with lettering",
+  "assets-only": "which supplied file it is and how it is cropped",
+};
+
+export function designerSystemPrompt(
+  medium: Medium,
+  mode: DesignMode = "bespoke",
+  imagery: Imagery = "generate",
+): string {
+  const generate = imagery === "generate";
   return prompt("designer.md")
+    .replace("{{IMAGERY_RULE}}", generate ? "" : `\n\n${prompt("imagery-assets-only.md")}`)
+    .replace("{{IMAGE_COMMAND}}", generate ? IMAGE_COMMAND : "")
+    .replace("{{IMAGE_PLAN}}", IMAGE_PLAN[imagery])
+    .replace("{{IMAGES}}", prompt(`images-${imagery}.md`))
     .replace("{{LIBRARY_INPUT}}", mode === "bespoke" ? "" : LIBRARY_INPUT)
     .replace("{{BUILD}}", prompt(`build-${mode}.md`))
     .replace("{{MEDIUM}}", prompt(`medium-${medium}.md`));
@@ -130,13 +166,52 @@ export function prepareWorkDir(req: DesignRequest): void {
     if (!req.libraryDir || !existsSync(path.join(req.libraryDir, "shell.html"))) {
       throw new Error(`design:${req.label} needs a section library for ${req.mode} mode`);
     }
-    cpSync(req.libraryDir, path.join(req.workDir, "brand", "library"), { recursive: true });
-    // Images the library's own sections refer to travel with it.
     const libraryImages = path.join(req.libraryDir, "images");
-    if (existsSync(libraryImages)) {
+    // The library's sample images were partly generated, so an assets-only job never sees them.
+    const withImages = req.imagery !== "assets-only";
+    cpSync(req.libraryDir, path.join(req.workDir, "brand", "library"), {
+      recursive: true,
+      filter: (src) => withImages || src !== libraryImages,
+    });
+    // Images the library's own sections refer to travel with it.
+    if (withImages && existsSync(libraryImages)) {
       cpSync(libraryImages, path.join(req.workDir, "images"), { recursive: true });
     }
   }
+}
+
+/** The art director's one-line reply, read strictly: anything but a plain `send` means revise. */
+export function verdictFrom(reply: string): "send" | "revise" {
+  return /\bsend\b/i.test(reply) && !/\brevise\b/i.test(reply) ? "send" : "revise";
+}
+
+const ASSETS_ONLY_REVIEW =
+  " This email may use only the brand's own images, the files in assets/ and brand/assets/, whole or cropped. Nothing can be generated for it, so ask for a different photograph or crop, not for a new image.";
+
+export interface ReviewRequest {
+  /** A designed email's working directory, already rendered into render/. */
+  workDir: string;
+  label: string;
+  model?: string;
+  runner?: AgentRunner;
+  imagery?: Imagery;
+}
+
+/** Has the art director review the rendered draft. Their notes are left in review.md. */
+export async function reviewDraft(
+  req: ReviewRequest,
+): Promise<{ verdict: "send" | "revise"; agent: AgentResult }> {
+  const agent = await (req.runner ?? runnerFor(req.model))({
+    label: req.label,
+    systemPrompt: prompt("art-director.md"),
+    prompt: `Review the draft email in this directory.${req.imagery === "assets-only" ? ASSETS_ONLY_REVIEW : ""}`,
+    cwd: req.workDir,
+    model: req.model,
+    fileTools: ["Read", "Glob", "Write"],
+    effort: "high",
+    timeoutMs: 20 * 60_000,
+  });
+  return { verdict: verdictFrom(agent.text), agent };
 }
 
 /**
@@ -146,8 +221,10 @@ export function prepareWorkDir(req: DesignRequest): void {
 export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const mode = req.mode ?? "bespoke";
   const medium = mode === "bespoke" ? (req.medium ?? "html") : "html";
-  const runner = req.runner ?? runWithClaudeCli;
-  const designRunner = req.runner ?? runnerFor(req.designerModel ?? req.model);
+  const imagery = req.imagery ?? "generate";
+  const models = seatModels(req);
+  const designRunner = req.runner ?? runnerFor(models.designer);
+  const inspectRunner = req.runner ?? runnerFor(models.inspector);
   const sourceName =
     mode === "library" ? "email.json" : medium === "mjml" ? "email.mjml" : "email.html";
   const sourceFile = path.join(req.workDir, sourceName);
@@ -175,10 +252,12 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     );
   };
   const designer: Omit<AgentTask, "label" | "prompt"> = {
-    systemPrompt: designerSystemPrompt(medium, mode),
+    systemPrompt: designerSystemPrompt(medium, mode, imagery),
     cwd: req.workDir,
-    model: req.designerModel ?? req.model,
+    model: models.designer,
     commands: ["athanic"],
+    // Read by `athanic image`, which then refuses instead of generating.
+    env: { [IMAGERY_ENV]: imagery },
     effort: req.effort ?? "high",
     timeoutMs: 45 * 60_000,
     maxSeatUsd: req.designerBudgetUsd,
@@ -213,40 +292,35 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
       const draft = await buildEmail(sourceFile, path.join(req.workDir, "render"));
       // The art director reviews the design while a retoucher inspects the images.
       const [review, inspection] = await Promise.all([
-        runner({
+        reviewDraft({
+          workDir: req.workDir,
           label: `review:${req.label}`,
-          systemPrompt: prompt("art-director.md"),
-          prompt: "Review the draft email in this directory.",
-          cwd: req.workDir,
-          model: req.model,
-          fileTools: ["Read", "Glob", "Write"],
-          effort: "high",
-          timeoutMs: 20 * 60_000,
+          model: models.reviewer,
+          runner: req.runner,
+          imagery,
         }),
         inspectImages({
           workDir: req.workDir,
           html: readFileSync(draft.compiledFile, "utf8"),
           label: `inspect:design:${req.label}`,
-          model: req.model,
-          runner,
+          model: models.inspector,
+          runner: inspectRunner,
         }),
       ]);
-      reviewed =
-        /\bsend\b/i.test(review.text) && !/\brevise\b/i.test(review.text) ? "send" : "revise";
+      reviewed = review.verdict;
       if (inspection.images.length) {
         reviewed = "revise";
         appendFileSync(reviewFile, defectNotes(inspection.images));
       }
       writeFileSync(verdictFile, reviewed);
-      agent = combine(agent, review);
+      agent = combine(agent, review.agent);
       if (inspection.agent) agent = combine(agent, inspection.agent);
     }
     if (reviewed === "revise" && existsSync(reviewFile)) {
       const revision = await designRunner({
         ...designer,
         label: `design:${req.label}:revise`,
-        prompt:
-          "You designed the email in this directory: plan.md is your plan, the email file and images/ are your work. Your art director has reviewed it and their notes are in review.md. Look at your current render and the references again, then make the changes the notes call for, including new images where they are needed. Keep what already works; do not start over. Render, check every tile at both widths, fix every failing check, and finish by replying with what you changed.",
+        prompt: `You designed the email in this directory: plan.md is your plan, the email file and images/ are your work. Your art director has reviewed it and their notes are in review.md. Look at your current render and the references again, then make the changes the notes call for, including ${imagery === "generate" ? "new images" : "different photographs or crops from the brand's own images"} where they are needed. Keep what already works; do not start over. Render, check every tile at both widths, fix every failing check, and finish by replying with what you changed.`,
       });
       agent = combine(agent, revision);
       stopIfImagesDown("revise");
@@ -261,8 +335,8 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
       workDir: req.workDir,
       html: readFileSync(build.compiledFile, "utf8"),
       label: `inspect:design:${req.label}:revise`,
-      model: req.model,
-      runner,
+      model: models.inspector,
+      runner: inspectRunner,
     });
     imageDefects = final.images;
   }
@@ -303,7 +377,10 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
         reviewed: reviewed ?? null,
         imageDefects,
         model: req.model ?? null,
-        designerModel: req.designerModel ?? req.model ?? null,
+        designerModel: models.designer ?? null,
+        reviewerModel: models.reviewer ?? null,
+        inspectorModel: models.inspector ?? null,
+        imagery,
         checksPass: result.report.pass,
         failing: result.report.findings.filter((f) => f.severity === "fail"),
         seatUsd: agent.seatUsd,

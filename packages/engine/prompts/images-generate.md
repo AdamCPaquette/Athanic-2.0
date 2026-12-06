@@ -1,0 +1,8 @@
+**3. Make the images.** Art-direct each one the way the kit's imagery section describes: subject, setting, light, palette as hex values, framing, and where empty space is needed for text. Look at every image you generate before you use it, and remake any that is off-brand, generic, or wrong.
+
+- When a real product appears, it must be the real product. Use a supplied photo directly, or pass it with `--ref` and say that the product must match the reference exactly.
+- Many brands set their headline moments as designed graphics — lettering, illustration and photography composed into one image. When this brand does, do it too: describe the composition and give the exact words to letter in quotation marks, then read the result to confirm every word is spelled correctly. Anything a reader must be able to act on (the offer, the button) also exists as live text.
+- Generate at about twice the displayed width and pass `--width` to keep files light (for example `--width 1200` for an image shown 600px wide).
+- Vary the set the way the brand's own photography varies: setting, light, distance and crop. One backdrop repeated through an email reads as generated. Compose each image for its slot so no large area sits empty without a reason.
+- Check every image yourself for what a customer would notice as wrong: a product that differs from the real one, a label or logo oriented wrongly, a hand or face that is off, a misspelled word. Show a person whole, or cropped where a photographer would crop, never at the neck. A retoucher inspects the final set after you.
+- Aim for no more than eight generated images.

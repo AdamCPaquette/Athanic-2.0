@@ -12,6 +12,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { cacheRoot, readSpend, recordSpend } from "../spend.ts";
 import type { AgentResult, AgentRunner, AgentTask } from "./runner.ts";
+import { assertCheckable, type Schema, schemaErrors } from "./schema.ts";
 
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 const ENGINE_BIN = path.resolve(import.meta.dirname, "../../bin");
@@ -20,6 +21,10 @@ const IMAGE = /\.(png|jpe?g|webp|gif)$/i;
 const IMAGE_MAX_SIDE = 1568;
 const MAX_TURNS = 200;
 const TEXT_LIMIT = 60_000;
+/** The tool a model gives a structured answer through. */
+const SUBMIT = "SubmitAnswer";
+/** How many times a model is told its structured answer is wrong before the run fails. */
+const MAX_CORRECTIONS = 3;
 
 /** Hard ceiling on what model APIs may bill, separate from the image ceiling. */
 export function modelCeilingUsd(): number {
@@ -110,6 +115,38 @@ const bashTool = (commands: string[]) =>
     ["command"],
   );
 
+/**
+ * A structured answer is asked for as a call to one last tool whose parameters are the schema.
+ * Every model this runner can drive already calls tools, whereas OpenRouter's `response_format`
+ * is supported endpoint by endpoint, fails the request where it is not, and is not documented
+ * to combine with tools.
+ */
+const submitTool = (schema: Schema) => ({
+  type: "function",
+  function: {
+    name: SUBMIT,
+    description:
+      "Give your final answer. Call this once, when your work is done. Its arguments are the answer.",
+    parameters: schema,
+  },
+});
+
+const SUBMIT_INSTRUCTIONS = `\n\n## Giving your answer\n\nGive your final answer by calling the ${SUBMIT} tool: its arguments are the answer. Do not write the answer out as a message.`;
+
+/** Reads an answer a model wrote or submitted, or says what is wrong with it. */
+export function readAnswer(raw: string, schema: Schema): { value: unknown } | { problem: string } {
+  // An answer written out as a message often arrives inside a code fence.
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
+  let value: unknown;
+  try {
+    value = JSON.parse(fenced?.[1] ?? raw);
+  } catch {
+    return { problem: "it is not valid JSON" };
+  }
+  const errors = schemaErrors(value, schema);
+  return errors.length ? { problem: errors.slice(0, 8).join("; ") } : { value };
+}
+
 /** Splits a command line into commands and their arguments, honouring quotes. No shell runs. */
 export function parseCommands(line: string): string[][] {
   const commands: string[][] = [];
@@ -160,15 +197,16 @@ export function parseCommands(line: string): string[][] {
   return commands;
 }
 
-function runCommand(argv: string[], cwd: string, label: string): Promise<string> {
+function runCommand(argv: string[], cwd: string, task: AgentTask): Promise<string> {
   return new Promise((resolve) => {
     const [cmd, ...args] = argv as [string, ...string[]];
     const child = spawn(cmd, args, {
       cwd,
       env: {
         ...process.env,
+        ...task.env,
         PATH: `${ENGINE_BIN}:${process.env.PATH ?? ""}`,
-        ATHANIC_LABEL: label,
+        ATHANIC_LABEL: task.label,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -197,7 +235,14 @@ function runCommand(argv: string[], cwd: string, label: string): Promise<string>
  */
 export const runWithOpenRouter: AgentRunner = async (task: AgentTask): Promise<AgentResult> => {
   if (!task.model) throw new Error(`${task.label}: an OpenRouter run needs a model id`);
-  if (task.schema) throw new Error(`${task.label}: structured replies are not supported here yet`);
+  const schema = task.schema;
+  if (schema) {
+    // Tool parameters must be an object, and a rule that cannot be checked is refused up front.
+    if (schema.type !== "object") {
+      throw new Error(`${task.label}: a structured reply's schema must be an object`);
+    }
+    assertCheckable(schema, task.label);
+  }
   const model = task.model;
   const cwd = path.resolve(task.cwd);
   const fileTools = task.fileTools ?? ["Read", "Write", "Edit", "Glob"];
@@ -205,6 +250,7 @@ export const runWithOpenRouter: AgentRunner = async (task: AgentTask): Promise<A
   const tools = [
     ...fileTools.map((t) => TOOLS[t]),
     ...(commands.length ? [bashTool(commands)] : []),
+    ...(schema ? [submitTool(schema)] : []),
   ];
   const started = Date.now();
   const deadline = started + (task.timeoutMs ?? 30 * 60_000);
@@ -223,7 +269,7 @@ export const runWithOpenRouter: AgentRunner = async (task: AgentTask): Promise<A
   };
 
   const messages: Message[] = [
-    { role: "system", content: task.systemPrompt },
+    { role: "system", content: task.systemPrompt + (schema ? SUBMIT_INSTRUCTIONS : "") },
     { role: "user", content: task.prompt },
   ];
   const denied: string[] = [];
@@ -231,6 +277,29 @@ export const runWithOpenRouter: AgentRunner = async (task: AgentTask): Promise<A
   let usd = 0;
   let turns = 0;
   let text = "";
+  let answer: { value: unknown } | undefined;
+  let corrections = 0;
+  /** Counts one more wrong answer and stops the run once the model has had its chances. */
+  const refuse = (problem: string) => {
+    trace(`answer refused: ${problem.slice(0, 200)}`);
+    if (++corrections > MAX_CORRECTIONS) {
+      throw new Error(
+        `${task.label}: ${model} gave no valid answer after ${MAX_CORRECTIONS} corrections. Last problem: ${problem}`,
+      );
+    }
+  };
+
+  /** Takes a submitted answer if it fits the schema, and otherwise says what to correct. */
+  const submit = (raw: string, expected: Schema): string => {
+    trace(SUBMIT);
+    const submitted = readAnswer(raw, expected);
+    if ("value" in submitted) {
+      answer = submitted;
+      return "Answer received.";
+    }
+    refuse(submitted.problem);
+    return `That answer was not accepted: ${submitted.problem}. Call ${SUBMIT} again with the whole answer, corrected.`;
+  };
 
   /** Carries out one tool call. Images are returned separately, as a message the model can see. */
   const useTool = async (
@@ -245,7 +314,7 @@ export const runWithOpenRouter: AgentRunner = async (task: AgentTask): Promise<A
         return { result: `"${refused[0]}" is not available. Commands: ${commands.join(", ")}.` };
       }
       const outputs: string[] = [];
-      for (const argv of parsed) outputs.push(await runCommand(argv, cwd, task.label));
+      for (const argv of parsed) outputs.push(await runCommand(argv, cwd, task));
       return { result: outputs.join("\n") };
     }
     if (!fileTools.includes(name as (typeof fileTools)[number])) {
@@ -385,23 +454,43 @@ export const runWithOpenRouter: AgentRunner = async (task: AgentTask): Promise<A
       });
       if (!calls.length) {
         text = said;
-        break;
+        if (!schema) break;
+        // A model that writes its answer out instead of submitting it has still answered.
+        const written = readAnswer(said, schema);
+        if ("value" in written) {
+          answer = written;
+          break;
+        }
+        refuse(`no ${SUBMIT} call, and the reply read as an answer fails: ${written.problem}`);
+        messages.push({
+          role: "user",
+          content: `Your work is not finished until you call the ${SUBMIT} tool with your answer as its arguments. Call it now.`,
+        });
       }
       const images: { file: string; url: string }[] = [];
       for (const call of calls) {
         let outcome: Awaited<ReturnType<typeof useTool>>;
-        try {
-          const input = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
-          trace(
-            `${call.function.name} ${String(input.command ?? input.file_path ?? input.pattern ?? "").slice(0, 160)}`,
-          );
-          outcome = await useTool(call.function.name, input);
-        } catch (error) {
-          outcome = { result: `Error: ${error instanceof Error ? error.message : String(error)}` };
+        if (schema && call.function.name === SUBMIT) {
+          // Outside the try below: running out of corrections must end the run, not be reported
+          // back to the model as one more tool error.
+          outcome = { result: submit(call.function.arguments, schema) };
+        } else {
+          try {
+            const input = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
+            trace(
+              `${call.function.name} ${String(input.command ?? input.file_path ?? input.pattern ?? "").slice(0, 160)}`,
+            );
+            outcome = await useTool(call.function.name, input);
+          } catch (error) {
+            outcome = {
+              result: `Error: ${error instanceof Error ? error.message : String(error)}`,
+            };
+          }
         }
         messages.push({ role: "tool", tool_call_id: call.id, content: outcome.result });
         if (outcome.image) images.push(outcome.image);
       }
+      if (answer) break;
       if (images.length) {
         messages.push({
           role: "user",
@@ -426,7 +515,9 @@ export const runWithOpenRouter: AgentRunner = async (task: AgentTask): Promise<A
   recordSpend({ kind: "model", model, usd, seatUsd: usd, label: task.label, tokens });
   if (failure) throw failure;
   return {
-    text,
+    // A caller that reads `text` gets the same answer as one that reads `structured`.
+    text: answer ? JSON.stringify(answer.value) : text,
+    ...(answer ? { structured: answer.value } : {}),
     seatUsd: usd,
     durationMs: Date.now() - started,
     turns,

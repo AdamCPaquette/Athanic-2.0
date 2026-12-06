@@ -42,6 +42,18 @@ export class ImageServiceDown extends Error {}
  */
 export const IMAGE_SERVICE_DOWN_FILE = "image-service-down.txt";
 
+/** Whether a job may have images generated for it, or must use the brand's own alone. */
+export type Imagery = "generate" | "assets-only";
+
+/** Carries a job's imagery setting to the commands its designer runs. */
+export const IMAGERY_ENV = "ATHANIC_IMAGERY";
+
+/**
+ * The job forbids generated images. Unlike `ImageServiceDown` this is the job working as
+ * asked, so nothing stops: the designer is told, and carries on with the brand's own images.
+ */
+export class ImagesNotAllowed extends Error {}
+
 /** Dollars per million tokens. Estimated from published rates; the OpenAI invoice is the truth. */
 const RATES = { textIn: 5, imageIn: 8, imageOut: 30 };
 
@@ -146,6 +158,12 @@ async function callOpenAi(
 
 /** Generates one image, or returns the cached result for an identical request. */
 export async function generateImage(req: ImageRequest): Promise<ImageResult> {
+  // Checked before the cache: an image generated for another job is still a generated image.
+  if (process.env[IMAGERY_ENV] === "assets-only") {
+    throw new ImagesNotAllowed(
+      "No image can be generated for this job: it may use only the brand's own images, the files in assets/ and brand/assets/. This is a rule of the job, not a fault, so do not try again. Use those images whole, or cut a different framing from one with `athanic crop`, and plan the email around them.",
+    );
+  }
   const model = req.model ?? process.env.ATHANIC_IMAGE_MODEL ?? DEFAULT_IMAGE_MODEL;
   const size = resolveSize(req.size);
   const hash = createHash("sha256");
