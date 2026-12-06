@@ -14,6 +14,8 @@ export interface AgentTask {
   model?: string;
   /** Shell commands the agent may run, by first word. Everything else is refused. */
   commands?: string[];
+  /** Extra environment for those commands. The agent cannot see or change it. */
+  env?: Record<string, string>;
   /** File tools the agent gets. An agent that only reads cannot change its inputs. */
   fileTools?: ("Read" | "Write" | "Edit" | "Glob")[];
   /** When set, the reply is validated JSON matching this schema. */
@@ -101,6 +103,7 @@ export const runWithClaudeCli: AgentRunner = (task) => {
       cwd: task.cwd,
       env: {
         ...process.env,
+        ...task.env,
         PATH: `${ENGINE_BIN}:${process.env.PATH ?? ""}`,
         ATHANIC_LABEL: task.label,
         // Set for our own API calls; the CLI manages its own networking.
