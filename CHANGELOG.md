@@ -2,6 +2,18 @@
 
 One note per version.
 
+## V1 begun — platform, client checks, round-two tooling, presentation plan (2026-12-06)
+
+Work done while the founder reviews the designer bake-off. Nothing here is deployed.
+
+- **Presentation layer planned** for the agency retention pod: `docs/PRESENTATION.md`, built on `docs/research/presentation-layer-2026-12-06.md` and the founder's decisions of this date (staged reveal with image zones, HTML with live text to Klaviyo, products from the Shopify store with a recommend-and-choose step, guest approval link, verified product facts).
+- **Platform backend:** schema with row-level security by organisation, sign-in and organisations, job queue, storage, worker, API routes; brand intake runs end to end through it. Dockerfiles and Railway configuration are written and untested.
+- **Mail-client checks** from caniemail data replace the blanket layout rule, and the compiler now repairs the commonest findings; 66 existing emails render unchanged.
+- **Round-two tooling:** a model per seat, replay of saved drafts through other reviewers, structured replies for outside models, and an imagery setting that uses only the brand's own images.
+- **Reviewer finding:** Sonnet 5.5 is too erratic to replace Opus as retoucher; as art director it needs a full run to judge.
+- **Review page** now takes a rank order on five axes (overall, on brand, layout, imagery, copy) as well as the parity call.
+- **A prep step fails loudly** when its agent says the source material is wrong.
+
 ## V0 continued — mode settled, model bake-off round one run (2026-12-02)
 
 - **Hybrid confirmed as the default creativity mode** on a second cohort of six brands; no mode separated on quality, cost or time.

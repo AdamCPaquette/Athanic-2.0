@@ -61,7 +61,7 @@ What does not carry over: the section taxonomy, blueprint grammar, skeletons, af
 
 ## 3. Product
 
-**Who it is for:** marketers and small agencies who send branded campaigns through an ESP and do not have a designer on every send.
+**Who it is for:** first, agency retention pods running email for several DTC brands (founder decision, 2026-12-06); then in-house marketers and founders who send branded campaigns without a designer on every send. The journey as that first persona meets it, screen by screen, is in `PRESENTATION.md`.
 
 **The journey:**
 
@@ -176,7 +176,7 @@ A design-critic persona (a peer agent reading the gallery as a creative director
 | Object storage | Railway Buckets (S3-compatible) | Buckets are private, so assets are served through an app route; ESP re-hosting covers sent mail |
 | Auth | Better Auth, storing users and organisations in Railway Postgres | No extra vendor; organisations, roles and invitations built in |
 | Models | Claude Opus 5.5 for design and judging, on the seat in testing and by API key in production; OpenAI GPT Image for imagery | Cheaper and open-source design models are compared once Opus clears the bar |
-| Presentation layer | Out of scope for this workstream | The app's UI gets its own research and planning step and a Claude design session that produces a prototype and design system. This workstream builds the engine, the benchmark and the platform, and implements the UI against that hand-off |
+| Presentation layer | Planned here, designed elsewhere | Research and the plan (`PRESENTATION.md`) are part of this workstream as of 2026-12-06. A Claude design session produces the prototype and design system from that plan; this workstream implements the UI against its hand-off |
 | Environments | Production plus per-PR preview environments; add staging when real users exist | PR environments get isolated buckets and databases |
 | Deploys | Railway deploys from `main`; I merge my own PRs once CI is green | Destructive or irreversible actions still wait for you |
 | CI | Typecheck, lint, unit tests, one end-to-end smoke | Kept small on purpose |
@@ -191,7 +191,7 @@ Each version ends with a deployed or runnable result, a Bench run, a gallery, an
 |---|---|---|
 | **V0 — Prove the engine** | Command-line engine and the Bench. No app. Benchmark set built; render-look-revise loop; medium bake-off; three-mode creativity test | You judge a clear majority of the 12 emails sendable with light edits; win-or-tie against real emails is measured and becomes the baseline; a default creativity mode is chosen on evidence; cost and time per email are known |
 | **V1 — Foundation and brand onboarding** | Railway project, auth, accounts, brands; intake from URL and uploads; brand kit review and correction; asset library | A new brand goes from URL to an approved kit in the deployed app; Bench results from extracted kits match hand-built kits |
-| **Design hand-off** *(separate workstream)* | UI research and planning, then a Claude design session producing a prototype and design system | Arrives before V1's screens are built; V1 backend work does not wait on it |
+| **Design hand-off** | UI research and plan from this workstream (`PRESENTATION.md`), then a separate Claude design session producing a prototype and design system | Arrives before V1's screens are built; V1 backend work does not wait on it |
 | **V2 — Campaign studio** | Brief to designed email with live progress; desktop, mobile and dark previews; chat for structural changes; click-to-edit for text, images, links and buttons; version history; HTML export | A campaign is briefed, refined and exported end to end without leaving the app |
 | **V3 — Sections library** | Save sections with slots; manage the library; the creativity mode V0 chose as default, with the others as a per-brand setting if warranted; agent reuse | Campaigns built from library sections stay consistent across sends and still pass the Bench |
 | **V4 — ESP delivery** | Klaviyo adapter, then a second ESP to prove neutrality | A campaign lands in both ESPs as an editable template with hosted images |
@@ -204,7 +204,7 @@ Each version ends with a deployed or runnable result, a Bench run, a gallery, an
 ## 8. How I will work
 
 - **Autonomous between versions.** I make engineering decisions and record the ones that matter. I stop only for things that are yours to decide: money, credentials, irreversible actions, product direction.
-- **Three documents, no more:** this plan, `DECISIONS.md` (one short entry per decision), `CHANGELOG.md` (one note per version). Document volume is treated as a cost.
+- **Three documents, no more:** this plan, `DECISIONS.md` (one short entry per decision), `CHANGELOG.md` (one note per version). Document volume is treated as a cost. One addition the founder asked for: `PRESENTATION.md`, the plan handed to the design session, with its evidence in `research/`.
 - **Tests where they pay:** unit tests on the compiler, adapters and tenancy; one end-to-end smoke; the Bench for quality.
 - **Costs are visible.** Every Bench run and every generated campaign records its model spend.
 - **Roll back to the root.** When something is not working I return to the decision that caused it and say so in the changelog.
@@ -252,13 +252,14 @@ Founder decisions, 2026-11-30.
 | Image provider | OpenAI's latest image model, no bake-off |
 | Where model work runs | This Claude seat for all testing; a Claude API key only for production |
 | Design agent model | Opus 5.5 first. Fable-class is too expensive for production. Cheaper frontier and open-source models are compared against Opus once it succeeds |
-| Presentation layer | Not this workstream. Separate research and planning, then a Claude design session for the prototype and design system |
+| Presentation layer | Research and planning in this workstream (changed 2026-12-06); a Claude design session for the prototype and design system |
+| First persona (2026-12-06) | Agency retention pod. Staged reveal with image zones; HTML with live text to Klaviyo; products from the Shopify store; guest approval link; verified product facts. Detail in `PRESENTATION.md` |
 | Merging and deploys | I merge my own PRs when CI is green; Railway deploys from `main` |
 | V0 billed spend | $100 ceiling, now image generation only |
 
 Settled by V0 evidence (details in `DECISIONS.md`): the authoring medium is HTML; hybrid is the default creativity mode (confirmed on a second cohort, 2026-12-02), with library-only and fully bespoke kept as settings; every draft gets an art-director review and one revision.
 
-Still open: which cheaper model can replace Opus in each step (round one of the designer bake-off is run and awaits the founder's blind review; reviewer roles come next), and how to bring the cost and time of the review round down.
+Still open: which cheaper model can replace Opus in each step (round one of the designer bake-off is run and awaits the founder's blind review; Sonnet is ruled out as retoucher and untested as art director), how to bring the cost and time of the review round down, and the three engine capabilities the presentation plan depends on: a fast zoned first draft, edits applied without a redesign, and a trustworthy product fact check.
 
 ---
 

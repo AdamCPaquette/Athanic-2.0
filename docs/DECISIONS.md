@@ -110,3 +110,42 @@ What the numbers do and do not say:
 Two changes to the method came out of this round. A connection dropped mid-reply killed four jobs; the runner now retries it like any transient failure. And the comparison page no longer shuffles positions by chance: the order rotates so every model sits in every position equally often, because the founder's picks in the mode review followed position.
 
 Billed spend stands at $99.95 of the $100 ceiling (images $52.90, outside models $47.05). No further paid work runs until the founder raises it.
+
+
+## 2026-12-06 — First persona and the shape of the app (founder)
+
+The first persona is the agency retention pod: many client brands under one account, unlimited seats, client approval by link. Four further decisions, all the founder's:
+
+- **The long wait is handled by a staged reveal.** The user first sees the designed email, layout and copy finished, with image zones where new imagery is needed. They fill each zone with their own media or by prompting, or leave Athanic to finish.
+- **Klaviyo receives HTML with live text.** Editing happens in Athanic and the email is re-pushed.
+- **Products come from the brand's Shopify store,** and a product step sits before design: the user gives a rough brief, the agent recommends a list, the user chooses.
+- **Guest approval link and verified product facts** are in the first usable version. Showing design reasoning and showing the email beside the brand's real sends are not.
+
+The plan built on these is `docs/PRESENTATION.md`; the evidence is `docs/research/presentation-layer-2026-12-06.md`. Planning the presentation layer moved into this workstream on the founder's instruction; the prototype and design system still come from a separate design session.
+
+The billed-spend ceiling stays at $100 (spent: $99.95). Until it is raised, no image is generated and no outside model is called; all work runs on the seat.
+
+## 2026-12-06 — Mail-client support is checked against data, and the compiler repairs what it can
+
+The old rule failed any email using flex, grid or float. It is replaced by a rule set built from a vendored snapshot of caniemail (MIT) plus structural rules: Gmail's style-block size limit, style placement, media-query syntax, background fallbacks, dark-mode opt-in, font fallbacks, hidden text, container and image widths, button padding, and a weight warning. A rule fails the email when Gmail, Apple Mail or new Outlook is affected and warns when only classic Outlook is, which matches the founder's graceful-degradation decision.
+
+Run over the 66 emails already made, the commonest findings were things the compiler should have been doing, so it now does them: button padding for Word, a fixed-width wrapper for Word, pixel widths on images, dark-mode declaration only when dark styles exist, web-font links hidden from Word, styles moved to the head. Warnings fell from 47 and 42 on the two commonest rules to 1 and 0, and all 66 emails render pixel-identical in Chromium before and after.
+
+One real defect surfaced: white text on a gradient that Outlook does not draw. The contrast check works on the rendered page, so it cannot see a background a client will drop; that class of defect is caught by the new background-fallback rule instead.
+
+**Not verified:** nothing here has been seen in a real mail client. The Word-engine repairs, dark-mode behaviour and Gmail with non-Google accounts need paid testing before launch.
+
+## 2026-12-06 — Reviewer seats: Sonnet does not replace Opus as retoucher; the art director needs a real run
+
+Saved drafts were replayed through cheaper reviewers at no billed cost. Of 13 image flaws Opus flagged across 12 emails and 101 images, Sonnet 5.5 caught 5, 8, 11 and 7 on four passes; Opus caught 11 and 10 on reruns. Sonnet is too erratic for the retoucher's seat.
+
+For the art director the replay cannot decide: Sonnet returned the same verdict as Opus on 12 of 12, but so did an Opus rerun, because every verdict was "revise". Sonnet raised about two-thirds of Opus's notes at about a third of the cost ($0.31 against $1.01 of seat value per review) and was weaker at spotting images that are untrue to the product. The real test is a full run with Sonnet as art director and Opus kept as retoucher, which needs image spend for the revisions and so waits on the ceiling.
+
+Built for round two: a model per seat (`--designer-model`, `--reviewer-model`, `--inspector-model`), `bench replay`, structured replies for outside models through a final answer tool validated locally, and an `assets-only` imagery setting. **Not verified:** structured replies have only been tested against a faked service.
+
+## 2026-12-06 — The platform is built as a library with thin services, and is not yet deployed
+
+`packages/platform` holds the schema, row-level security by organisation, sign-in with organisations (Better Auth), a Postgres job queue, storage, and the API as plain request handlers. `apps/web` exposes them as routes; `apps/worker` runs jobs. Brand intake moved into the engine (`buildBrandKit`) with a guard that refuses non-public addresses. One real intake ran end to end through the API, queue, worker, Chromium and the seat: 5 minutes 35 seconds, a draft kit with 20 assets.
+
+Known gaps, to close before any real user: the database connects as the owner without forced row-level security; foreign keys do not carry the organisation; the address guard does not pin the resolved address; agents run with shell tools and inherit API keys inside the worker, so they need a sandbox. **Not verified:** the Dockerfiles have never been built, the Railway configuration has never been applied, and storage has not been run against a real bucket.
+
