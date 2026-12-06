@@ -114,11 +114,12 @@ Billed spend stands at $99.95 of the $100 ceiling (images $52.90, outside models
 
 ## 2026-12-06 — First persona and the shape of the app (founder)
 
-The first persona is the agency retention pod: many client brands under one account, unlimited seats, client approval by link. Four further decisions, all the founder's:
+The first persona is the agency retention pod: many client brands under one account, unlimited seats, client approval by link. Five further decisions, all the founder's:
 
 - **The long wait is handled by a staged reveal.** The user first sees the designed email, layout and copy finished, with image zones where new imagery is needed. They fill each zone with their own media or by prompting, or leave Athanic to finish.
 - **Klaviyo receives HTML with live text.** Editing happens in Athanic and the email is re-pushed.
 - **Products come from the brand's Shopify store,** and a product step sits before design: the user gives a rough brief, the agent recommends a list, the user chooses.
+- **Client-facing pages are white-labelled.** The approval link carries the agency's name, logo and colour, and Athanic's name is never the default there.
 - **Guest approval link and verified product facts** are in the first usable version. Showing design reasoning and showing the email beside the brand's real sends are not.
 
 The plan built on these is `docs/PRESENTATION.md`; the evidence is `docs/research/presentation-layer-2026-12-06.md`. Planning the presentation layer moved into this workstream on the founder's instruction; the prototype and design system still come from a separate design session.

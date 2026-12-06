@@ -14,6 +14,7 @@
 | The 10–20 minute wait | **Staged reveal.** Show the designed email, layout and copy finished, with image zones. The user fills each zone with their own media or prompts their way to an image |
 | Handoff to Klaviyo | **HTML with live text.** Editing happens in Athanic |
 | Must-haves for the first usable version | Product images sourced from the brand's Shopify store. A product step: the user gives a high-level brief, the agent returns a recommended list, the user chooses what goes in. A guest approval link. Verified product facts |
+| What the client sees on an approval link | **White-labelled.** The agency can present the review as its own |
 | Not in the first version | Showing the design reasoning. Showing the email beside the brand's real sends |
 
 Earlier decisions that still hold: editing is chat plus click-to-edit with no drag-and-drop builder; classic Outlook gets a clean simplification; hybrid is the default creativity mode; first market is DTC ecommerce on Klaviyo.
@@ -104,6 +105,7 @@ How long the zoned draft takes is being measured now (section 8). The honest pro
 - The link shows one version. A later edit makes the approval stale and the agency sees that plainly; the client is asked again only when the agency re-sends.
 - Comments appear in the editor pinned to the same place, and can be resolved.
 - The agency can revoke a link. A link expires.
+- **The review is white-labelled.** The agency sets its own name, logo and accent colour once for the account, and can override them per client. With that set, nothing on the page, in the link preview or in the notification emails names Athanic. Until it is set the page carries the agency's name in plain type; Athanic's name is never the default.
 - Guest review without an account is established practice in email builders and absent from most of the AI designers (research §3, §4).
 
 ### 3.6 Hand off to Klaviyo
@@ -133,9 +135,9 @@ Named by job. The design session decides how they are laid out and whether any a
 | **Studio** | 3.3 and 3.4 | The centre of the product: preview, zones, chat, versions, previews by device |
 | Checks | 3.5 | Likely a panel of the studio |
 | Send for approval | Create and manage the guest link | |
-| **Guest review** | 3.5, for the client | No account, works well on a phone, carries the agency's name, not a tour of Athanic |
+| **Guest review** | 3.5, for the client | No account, works well on a phone, white-labelled with the agency's name, logo and accent colour |
 | Hand off | 3.6 | |
-| Team and account | Members, roles, usage, billing | Unlimited seats |
+| Team and account | Members, roles, usage, billing, and the agency's own branding for client-facing pages | Unlimited seats |
 | Notifications | "Draft ready", "client commented", "approved" | In-app and email |
 
 States every screen needs designed, not just the happy path: empty, working (with what is happening and how long is left), partly done, failed with what to do next, and out of credits.
@@ -153,7 +155,7 @@ States every screen needs designed, not just the happy path: empty, working (wit
 | Staged reveal with image zones; fill by upload, library, generation or prompt | Variants side by side | |
 | Click-to-edit and chat scoped to a selection; versions | Design reasoning shown; email beside the brand's real sends (both declined for now) | |
 | Checks panel with verified product facts | Real mail-client screenshots | |
-| Guest approval link with pinned comments | Named approvers, approval chains | |
+| Guest approval link with pinned comments, white-labelled with the agency's name, logo and colour | Named approvers, approval chains; the agency's own web address and sending address for review links | |
 | Push to Klaviyo as HTML with live text; HTML download | A second ESP; Klaviyo-editable regions | |
 | Section library: save and reuse | Library-only and bespoke as a per-brand setting | |
 | Credits shown before each run | Billing | |
@@ -178,6 +180,7 @@ The screens above need these. Status is as of 2026-12-06.
 | **Fact check**: extract every product claim from the final email and match it to catalogue and brief | 3.5 | Not built |
 | Mail-client checks and repairs | 3.5 | Built; calibrated on 66 emails; not yet tested in real mail clients |
 | Guest links: signed, expiring, revocable, one version; pinned comments; approval state | 3.5 | Not built |
+| Agency branding stored per account with a per-client override, applied to guest pages, link previews and notification emails | 3.5 | Not built |
 | Klaviyo adapter: connect per brand, upload images, create template | 3.6 | Not built |
 | Section library | 3.4 | Built in the engine; not exposed through the API |
 | Accounts, organisations, row-level security, job queue, storage, worker | Everything | Built; never deployed |
@@ -203,7 +206,7 @@ Three of these decide whether the product feels like the plan: the zoned draft b
 - The product name in the interface is Athanic.
 - Nothing may imply an email was sent or scheduled.
 - Waiting is always shown with what is happening and an honest range for how long is left.
-- The guest review must be usable by someone who has never heard of Athanic, on a phone, in under a minute.
+- The guest review must be usable by someone who has never heard of Athanic, on a phone, in under a minute. It is white-labelled: the design system needs a neutral frame that takes an agency's logo and one accent colour and still looks deliberate with neither.
 - Accessible to WCAG 2.1 AA.
 
 **Questions it should not settle alone,** because they are product decisions: whether the studio is one screen or a sequence; whether the approval link shows comment threads from earlier versions; what a client sees when an email has unfilled zones (this plan says the agency cannot send it for approval in that state).
@@ -218,7 +221,7 @@ For the founder:
 2. **Does the art director review the zoned draft, the filled email, or both?** Affects when review notes can appear in 3.3. Being decided with the measurement.
 3. **Who owns the store connection?** An agency usually has Klaviyo access for a client and often has no Shopify admin access. Section 9 proposes starting from the store's public catalogue, which needs no access at all.
 4. **Pricing unit.** The research found credits with unlimited seats to be the pattern for agencies, and edits metered separately from generations. Not needed for the prototype; needed before billing.
-5. **Should clients see Athanic's name** on the approval link, or only the agency's?
+5. **How far does white-labelling go in the first version?** This plan puts the agency's name, logo and colour on the guest page, link preview and notification emails. Serving review links from the agency's own web address, and sending notifications from its own email address, are listed as later because each needs domain set-up by the agency.
 
 For real users (the research could not answer these): what approvers want from a review; whether agencies will route their volume through a tool that takes minutes where competitors take seconds; whether they keep editing in Athanic after the first push.
 
