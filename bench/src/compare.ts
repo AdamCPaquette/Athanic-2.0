@@ -52,9 +52,19 @@ const WORDING: Record<Subject, { title: string; kicker: string; heading: string;
 
 const campaignOf = (briefFile: string) =>
   readFileSync(briefFile, "utf8")
-    .match(/## Campaign\s+([^\n]+)/)?.[1]
+    // Briefs name the campaign either under a heading or on a bold line; "## Campaign assets" is neither.
+    .match(/^(?:\*\*Campaign:\*\*[ \t]*|## Campaign[ \t]*\n+)([^\n]+)/m)?.[1]
     ?.trim()
     .replace(/\.$/, "") ?? "";
+
+/** What a row of candidates is ranked on. The first axis is the headline one. */
+const AXES = [
+  { key: "overall", name: "Overall", hint: "Which you would rather send, all things considered." },
+  { key: "brand", name: "On brand", hint: "Looks and sounds like this brand's own email." },
+  { key: "layout", name: "Layout", hint: "Structure, hierarchy, spacing and finish." },
+  { key: "imagery", name: "Imagery", hint: "Quality and fit of the photos and graphics." },
+  { key: "copy", name: "Copy", hint: "Headlines, body text and buttons." },
+];
 
 /** A stable shuffle, so candidates do not move between rebuilds. */
 function shuffled<T>(items: T[], seed: string): T[] {
@@ -126,9 +136,11 @@ export async function buildComparison(
     arms: Object.fromEntries(arms.map((a) => [a.key, a.name])),
     kicker: words.kicker,
     heading: words.heading,
+    axes: AXES,
     intro: [
       `Each row is one campaign. The first email is the one the brand really sent. The other ${arms.length} were designed by Athanic from the same brief, ${words.what}. Their order changes in every row.`,
-      "For each candidate, say whether it is at parity with the real email or below it. If one is clearly the best of its row, mark it; leave that unmarked when none stands out.",
+      "Two things for each row. Say whether each candidate is at parity with the real email or below it. Then put the candidates in order, best first: tap Rank on each one in turn, and adjust the order in the strip above the row.",
+      "The bar at the top chooses what you are ranking on. Start with Overall. The other axes can start from your overall order, so you only move what differs.",
     ],
     cases,
   };

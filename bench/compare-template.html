@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a proofing table. Each case is a row of proofs on a neutral mat: the real email as the reference, then the candidates in shuffled order, each with its own verdict. */
+/* Layout: a proofing table. Each case is a row of proofs on a neutral mat: the real email as the reference, then the candidates, each with a parity verdict and a place in the row's rank order. One bar at the top chooses which axis is being ranked. */
 :root {
   --mat: #e3e5e8;
   --surface: #f6f7f8;
@@ -23,7 +23,8 @@
 :root[data-theme="dark"] { --mat: #1b1e22; --surface: #24282d; --ink: #eceef0; --muted: #a0a8b2; --line: #3b4148; --accent: #7fa2ff; --accent-ink: #0d1220; --mark: #5fd3a0; --warn: #ff8f7a; --warn-ink: #2a0d08; color-scheme: dark; }
 
 body { background: var(--mat); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
-.wrap { max-width: 1680px; margin: 0 auto; padding-block: 32px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 40px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--mat); }
+.wrap { max-width: 1680px; margin: 0 auto; padding-block: 32px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 32px; }
 h1 { font-size: 28px; font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
 h2 { font-size: 19px; font-weight: 600; margin: 0; text-wrap: balance; }
 p { margin: 0; max-width: 72ch; }
@@ -31,31 +32,63 @@ p { margin: 0; max-width: 72ch; }
 .intro { display: flex; flex-direction: column; gap: 12px; }
 #intro { display: contents; }
 .notice { font-size: 14px; color: var(--muted); }
-.status { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); }
-.status strong { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
-.status .grow { flex: 1 1 200px; min-width: 0; }
 button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; min-height: 44px; }
 button:hover { border-color: var(--ink); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 button[data-parity="below"][aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: var(--warn-ink); }
+button:disabled { opacity: 0.4; cursor: default; }
+
+/* The bar: which axis is being ranked, and how far along the review is. */
+.status { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); }
+.status .grow { flex: 1 1 220px; min-width: 0; }
+.status strong { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); }
+.axes { display: flex; flex-wrap: wrap; gap: 6px; }
+.axes button { min-height: 40px; padding: 6px 12px; }
+.bar .hint { flex: 1 1 220px; min-width: 0; font-size: 14px; color: var(--muted); }
+@media (max-width: 700px) { .bar .label, .bar .hint { display: none; } }
+
 .case { display: flex; flex-direction: column; gap: 12px; }
 .case-head { display: flex; flex-direction: column; gap: 2px; }
-.scroller { overflow-x: auto; padding-bottom: 8px; }
+
+/* The tray: this row's order on every axis, best first. */
+.tray { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); }
+.tray-line { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.tray-line:last-child { border-bottom: 0; }
+.tray-line > button.axis { min-height: 36px; padding: 4px 8px; font-size: 14px; text-align: left; border-color: transparent; background: transparent; }
+.tray-line.on > button.axis { font-weight: 600; color: var(--accent); }
+.order { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.chip { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 14px; border: 1px solid var(--line); background: var(--mat); min-height: 32px; }
+.chip .letter { padding: 0 9px; font-weight: 500; }
+.chip .place { padding: 0 0 0 7px; font-size: 11px; color: var(--muted); }
+.chip button { min-height: 32px; min-width: 32px; padding: 0 6px; border: 0; border-left: 1px solid var(--line); background: transparent; font-family: var(--mono); }
+.chip button:first-of-type { border-left: 1px solid var(--line); }
+.chip.unranked { border-style: dashed; color: var(--muted); background: transparent; }
+.tray-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.tray-tools button { min-height: 32px; padding: 2px 10px; font-size: 13px; }
+.empty { font-size: 13px; color: var(--muted); }
+
+/* The row is its own window: the emails scroll together inside it, and each candidate's buttons stay pinned to its top edge. */
+.scroller { overflow: auto; max-height: min(82vh, 1100px); padding-bottom: 8px; }
+.pin { position: sticky; top: 0; z-index: 2; display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; background: var(--mat); }
 .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 1fr); gap: 16px; align-items: start; }
 .proof { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .proof img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); }
 .proof-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; min-height: 20px; }
 .who { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--mark); }
-.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--surface); border: 1px solid var(--line); }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--surface); border: 1px solid var(--line); }
 .controls.reference { justify-content: center; align-items: center; min-height: 62px; }
+.controls button[data-rank] { font-family: var(--mono); min-width: 92px; }
+.controls button[data-rank][aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: var(--surface); }
 .note { display: flex; }
 .note input { flex: 1 1 auto; min-width: 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 10px 12px; min-height: 44px; }
 .summary { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; max-width: 760px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; max-width: 1100px; background: var(--surface); }
 th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 th { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 td.num { font-family: var(--mono); }
+td.best { font-weight: 600; color: var(--mark); }
 </style>
 
 <div class="wrap">
@@ -67,9 +100,15 @@ td.num { font-family: var(--mono); }
   </header>
 
   <div class="status" role="status">
-    <span class="grow">Judged <strong id="count">0</strong> of <strong id="total">0</strong> emails</span>
+    <span class="grow">Rankings done <strong id="ranked">0</strong> of <strong id="rank-total">0</strong> · parity calls <strong id="count">0</strong> of <strong id="total">0</strong></span>
     <span class="notice" id="save-state"></span>
     <button id="reveal" type="button" aria-pressed="false"></button>
+  </div>
+
+  <div class="bar" id="bar">
+    <span class="label">Ranking on</span>
+    <div class="axes" id="axes" role="group" aria-label="Axis being ranked"></div>
+    <span class="hint" id="hint"></span>
   </div>
 
   <section id="summary" class="summary" hidden></section>
@@ -80,8 +119,10 @@ td.num { font-family: var(--mono); }
 const DATA = /*DATA*/null;
 const cases = DATA ? DATA.cases : [];
 const ARMS = DATA ? DATA.arms : {};
-const blank = (c) => ({ parity: c.candidates.map(() => null), best: null, note: "" });
+const AXES = DATA ? DATA.axes : [];
+const LETTERS = "ABCDEFGH";
 const answers = {};
+let axis = AXES.length ? AXES[0].key : "";
 let revealed = false;
 let db = null;
 
@@ -91,11 +132,16 @@ const el = (tag, attrs = {}, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
+const blank = () => ({ parity: {}, ranks: {}, note: "" });
+const answerOf = (c) => answers[c.id] || blank();
+const letterOf = (c, arm) => LETTERS[c.candidates.findIndex((cand) => cand.arm === arm)];
+const orderOf = (c, key) => (answerOf(c).ranks[key] || []).filter((arm) => c.candidates.some((cand) => cand.arm === arm));
 
 function renderCase(c) {
   const section = el("section", { class: "case", id: "case-" + c.id });
   const head = el("div", { class: "case-head" });
   head.append(el("span", { class: "label" }, c.brand), el("h2", {}, c.campaign || c.id));
+  const tray = el("div", { class: "tray", "data-tray": c.id });
   const scroller = el("div", { class: "scroller" });
   const row = el("div", { class: "row" });
 
@@ -104,24 +150,31 @@ function renderCase(c) {
   realHead.append(el("span", { class: "label" }, "Reference"), el("span", { class: "who" }, "Real email"));
   const realControls = el("div", { class: "controls reference" });
   realControls.append(el("span", { class: "notice" }, "The email the brand sent"));
-  real.append(realHead, realControls, el("img", { src: c.real, alt: "The real email from " + c.brand, loading: "lazy" }));
+  const realPin = el("div", { class: "pin" });
+  realPin.append(realHead, realControls);
+  real.append(realPin, el("img", { src: c.real, alt: "The real email from " + c.brand, loading: "lazy" }));
   row.append(real);
 
   c.candidates.forEach((cand, i) => {
-    const letter = "ABCDEFGH"[i];
+    const letter = LETTERS[i];
     const proof = el("div", { class: "proof" });
     const top = el("div", { class: "proof-head" });
-    top.append(el("span", { class: "label" }, "Candidate " + letter), el("span", { class: "who", "data-who": String(i) }));
+    top.append(el("span", { class: "label" }, "Candidate " + letter), el("span", { class: "who", "data-who": cand.arm }));
     const controls = el("div", { class: "controls" });
+    const rank = el("button", { type: "button", "data-rank": cand.arm, "aria-pressed": "false" });
+    rank.addEventListener("click", () => save(c, (a) => {
+      const order = orderOf(c, axis);
+      a.ranks[axis] = order.includes(cand.arm) ? order.filter((x) => x !== cand.arm) : [...order, cand.arm];
+    }));
+    controls.append(rank);
     for (const [value, text] of [["parity", "At parity"], ["below", "Below"]]) {
-      const b = el("button", { type: "button", "data-slot": String(i), "data-parity": value, "aria-pressed": "false" }, text);
-      b.addEventListener("click", () => save(c, (a) => { a.parity[i] = a.parity[i] === value ? null : value; }));
+      const b = el("button", { type: "button", "data-arm": cand.arm, "data-parity": value, "aria-pressed": "false" }, text);
+      b.addEventListener("click", () => save(c, (a) => { if (a.parity[cand.arm] === value) delete a.parity[cand.arm]; else a.parity[cand.arm] = value; }));
       controls.append(b);
     }
-    const best = el("button", { type: "button", "data-best": String(i), "aria-pressed": "false" }, "Best of the row");
-    best.addEventListener("click", () => save(c, (a) => { a.best = a.best === i ? null : i; }));
-    controls.append(best);
-    proof.append(top, controls, el("img", { src: cand.image, alt: "Candidate " + letter + " for " + c.brand, loading: "lazy" }));
+    const pin = el("div", { class: "pin" });
+    pin.append(top, controls);
+    proof.append(pin, el("img", { src: cand.image, alt: "Candidate " + letter + " for " + c.brand, loading: "lazy" }));
     row.append(proof);
   });
 
@@ -130,29 +183,103 @@ function renderCase(c) {
   const input = el("input", { type: "text", id: "note-" + c.id, placeholder: "Optional note for this campaign", "aria-label": "Note for " + c.brand });
   input.addEventListener("change", () => save(c, (a) => { a.note = input.value; }));
   note.append(input);
-  section.append(head, scroller, note);
+  section.append(head, tray, scroller, note);
   return section;
 }
 
+// One line per axis: the row's order, best first. The line for the axis being ranked can be adjusted.
+function paintTray(c) {
+  const tray = document.querySelector('[data-tray="' + c.id + '"]');
+  tray.replaceChildren();
+  for (const ax of AXES) {
+    const line = el("div", { class: "tray-line" + (ax.key === axis ? " on" : "") });
+    const name = el("button", { type: "button", class: "axis", "aria-pressed": String(ax.key === axis) }, ax.name);
+    name.addEventListener("click", () => { axis = ax.key; paint(); });
+    const order = orderOf(c, ax.key);
+    const chips = el("div", { class: "order" });
+    order.forEach((arm, i) => {
+      const chip = el("span", { class: "chip" });
+      chip.append(el("span", { class: "place" }, String(i + 1)), el("span", { class: "letter" }, letterOf(c, arm)));
+      if (ax.key === axis) {
+        const up = el("button", { type: "button", "aria-label": "Move " + letterOf(c, arm) + " up one place" }, "◀");
+        const down = el("button", { type: "button", "aria-label": "Move " + letterOf(c, arm) + " down one place" }, "▶");
+        up.disabled = i === 0;
+        down.disabled = i === order.length - 1;
+        const swap = (j) => save(c, (a) => { const next = [...order]; [next[i], next[j]] = [next[j], next[i]]; a.ranks[axis] = next; });
+        up.addEventListener("click", () => swap(i - 1));
+        down.addEventListener("click", () => swap(i + 1));
+        chip.append(up, down);
+      }
+      chips.append(chip);
+    });
+    const left = c.candidates.filter((cand) => !order.includes(cand.arm));
+    if (!order.length) chips.append(el("span", { class: "empty" }, ax.key === axis ? "Tap Rank on each candidate, best first." : "Not ranked"));
+    else for (const cand of left) {
+      const chip = el("span", { class: "chip unranked" });
+      chip.append(el("span", { class: "letter" }, letterOf(c, cand.arm)));
+      chips.append(chip);
+    }
+    if (ax.key === axis) {
+      const tools = el("span", { class: "tray-tools" });
+      const first = AXES[0].key;
+      if (ax.key !== first && orderOf(c, first).length) {
+        const copy = el("button", { type: "button" }, "Start from " + AXES[0].name.toLowerCase());
+        copy.addEventListener("click", () => save(c, (a) => { a.ranks[axis] = [...orderOf(c, first)]; }));
+        tools.append(copy);
+      }
+      if (order.length) {
+        const clear = el("button", { type: "button" }, "Clear");
+        clear.addEventListener("click", () => save(c, (a) => { a.ranks[axis] = []; }));
+        tools.append(clear);
+      }
+      chips.append(tools);
+    }
+    line.append(name, chips);
+    tray.append(line);
+  }
+}
+
 function paint() {
-  let done = 0;
+  let parityDone = 0;
+  let rankedRows = 0;
   const tally = {};
-  for (const arm of Object.keys(ARMS)) tally[arm] = { parity: 0, below: 0, best: 0 };
+  for (const arm of Object.keys(ARMS)) tally[arm] = { parity: 0, below: 0, firsts: 0, sum: {}, n: {} };
   for (const c of cases) {
     const section = document.getElementById("case-" + c.id);
-    const a = answers[c.id] || blank(c);
-    c.candidates.forEach((cand, i) => {
-      if (a.parity[i]) { done += 1; tally[cand.arm][a.parity[i]] += 1; }
-      if (a.best === i) tally[cand.arm].best += 1;
-    });
-    for (const b of section.querySelectorAll("[data-parity]")) b.setAttribute("aria-pressed", String(a.parity[Number(b.dataset.slot)] === b.dataset.parity));
-    for (const b of section.querySelectorAll("[data-best]")) b.setAttribute("aria-pressed", String(a.best === Number(b.dataset.best)));
-    for (const who of section.querySelectorAll("[data-who]")) who.textContent = revealed ? ARMS[c.candidates[Number(who.dataset.who)].arm] : "";
+    const a = answerOf(c);
+    for (const cand of c.candidates) {
+      const p = a.parity[cand.arm];
+      if (p) { parityDone += 1; tally[cand.arm][p] += 1; }
+    }
+    for (const ax of AXES) {
+      const order = orderOf(c, ax.key);
+      if (order.length === c.candidates.length) rankedRows += 1;
+      order.forEach((arm, i) => {
+        tally[arm].sum[ax.key] = (tally[arm].sum[ax.key] || 0) + i + 1;
+        tally[arm].n[ax.key] = (tally[arm].n[ax.key] || 0) + 1;
+        if (i === 0 && ax.key === AXES[0].key) tally[arm].firsts += 1;
+      });
+    }
+    const current = orderOf(c, axis);
+    for (const b of section.querySelectorAll("[data-parity]")) b.setAttribute("aria-pressed", String(a.parity[b.dataset.arm] === b.dataset.parity));
+    for (const b of section.querySelectorAll("[data-rank]")) {
+      const place = current.indexOf(b.dataset.rank);
+      b.setAttribute("aria-pressed", String(place >= 0));
+      b.textContent = place >= 0 ? "Rank " + (place + 1) : "Rank";
+      b.setAttribute("aria-label", "Candidate " + letterOf(c, b.dataset.rank) + (place >= 0 ? ", ranked " + (place + 1) + ". Tap to take it out of the order." : ", not ranked. Tap to rank it next."));
+    }
+    for (const who of section.querySelectorAll("[data-who]")) who.textContent = revealed ? ARMS[who.dataset.who] : "";
     const input = section.querySelector(".note input");
     if (a.note && document.activeElement !== input) input.value = a.note;
+    paintTray(c);
   }
-  document.getElementById("count").textContent = String(done);
+  for (const b of document.querySelectorAll("#axes button")) b.setAttribute("aria-pressed", String(b.dataset.axis === axis));
+  const active = AXES.find((ax) => ax.key === axis);
+  document.getElementById("hint").textContent = active ? active.name + ": " + active.hint : "";
+  document.getElementById("count").textContent = String(parityDone);
   document.getElementById("total").textContent = String(cases.reduce((n, c) => n + c.candidates.length, 0));
+  document.getElementById("ranked").textContent = String(rankedRows);
+  document.getElementById("rank-total").textContent = String(cases.length * AXES.length);
   const reveal = document.getElementById("reveal");
   reveal.setAttribute("aria-pressed", String(revealed));
   reveal.textContent = (revealed ? "Hide the " : "Show the ") + DATA.subject + "s";
@@ -161,30 +288,39 @@ function paint() {
   if (revealed) {
     const table = el("table");
     const headRow = el("tr");
-    for (const h of [DATA.subject, "At parity", "Below", "Best of the row"]) headRow.append(el("th", {}, h));
+    for (const h of [DATA.subject, "At parity", "Below", ...AXES.map((ax) => ax.name + " (mean rank)"), "Ranked first"]) headRow.append(el("th", {}, h));
     table.append(headRow);
+    const mean = (arm, key) => (tally[arm].n[key] ? tally[arm].sum[key] / tally[arm].n[key] : null);
+    const bestOn = {};
+    for (const ax of AXES) {
+      const values = Object.keys(ARMS).map((arm) => mean(arm, ax.key)).filter((v) => v !== null);
+      bestOn[ax.key] = values.length ? Math.min(...values) : null;
+    }
     for (const [arm, name] of Object.entries(ARMS)) {
       const tr = el("tr");
-      tr.append(el("td", {}, name), el("td", { class: "num" }, String(tally[arm].parity)), el("td", { class: "num" }, String(tally[arm].below)), el("td", { class: "num" }, String(tally[arm].best)));
+      tr.append(el("td", {}, name), el("td", { class: "num" }, String(tally[arm].parity)), el("td", { class: "num" }, String(tally[arm].below)));
+      for (const ax of AXES) {
+        const v = mean(arm, ax.key);
+        tr.append(el("td", { class: "num" + (v !== null && v === bestOn[ax.key] ? " best" : "") }, v === null ? "–" : v.toFixed(2)));
+      }
+      tr.append(el("td", { class: "num" }, String(tally[arm].firsts)));
       table.append(tr);
     }
-    summary.replaceChildren(table);
+    summary.replaceChildren(table, el("p", { class: "notice" }, "Mean rank: 1 is best. Ranks are averaged over the rows you ranked on that axis."));
   }
 }
 
 async function save(c, change) {
-  const a = answers[c.id] ? JSON.parse(JSON.stringify(answers[c.id])) : blank(c);
+  const a = JSON.parse(JSON.stringify(answerOf(c)));
   change(a);
   answers[c.id] = a;
   paint();
   const state = document.getElementById("save-state");
   try { localStorage.setItem("athanic-" + DATA.collection + "-" + DATA.name, JSON.stringify(answers)); } catch {}
   if (!db) { state.textContent = "Saved in this browser only"; return; }
-  // Stored by arm, so the record reads the same whatever order the page showed.
-  const byArm = {};
-  c.candidates.forEach((cand, i) => { byArm[cand.arm] = a.parity[i]; });
+  // Everything is stored by arm, never by position, so the record reads the same whatever order the page showed.
   try {
-    await db.doc(DATA.collection + "/" + c.id).set({ name: DATA.name, case: c.id, parity: a.parity, best: a.best, byArm, bestArm: a.best === null ? "" : c.candidates[a.best].arm, note: a.note || "", at: new Date().toISOString() });
+    await db.doc(DATA.collection + "/" + c.id).set({ name: DATA.name, case: c.id, byArm: a.parity, ranks: a.ranks, note: a.note || "", at: new Date().toISOString() });
     state.textContent = "Saved";
   } catch (error) {
     state.textContent = "Could not save to the page: " + (error && error.code ? error.code : "error") + ". Kept in this browser.";
@@ -195,9 +331,18 @@ function start() {
   document.getElementById("kicker").textContent = DATA.kicker;
   document.getElementById("heading").textContent = DATA.heading;
   for (const text of DATA.intro) document.getElementById("intro").append(el("p", {}, text));
+  const axes = document.getElementById("axes");
+  for (const ax of AXES) {
+    const b = el("button", { type: "button", "data-axis": ax.key, "aria-pressed": "false" }, ax.name);
+    b.addEventListener("click", () => { axis = ax.key; paint(); });
+    axes.append(b);
+  }
   const host = document.getElementById("cases");
   for (const c of cases) host.append(renderCase(c));
-  try { Object.assign(answers, JSON.parse(localStorage.getItem("athanic-" + DATA.collection + "-" + DATA.name) || "{}")); } catch {}
+  try {
+    const kept = JSON.parse(localStorage.getItem("athanic-" + DATA.collection + "-" + DATA.name) || "{}");
+    for (const [id, a] of Object.entries(kept)) if (a && a.parity && !Array.isArray(a.parity) && a.ranks) answers[id] = a;
+  } catch {}
   document.getElementById("reveal").addEventListener("click", () => { revealed = !revealed; paint(); });
   paint();
   if (!window.claude || !window.claude.use) return;
@@ -209,12 +354,9 @@ function start() {
       const snap = await db.collection(DATA.collection).get();
       for (const doc of snap.docs) {
         const d = doc.data();
-        const c = cases.find((x) => x.id === doc.id);
         const by = d && (d.byArm || d.byMode);
-        if (!c || !by || d.name !== DATA.name) continue;
-        // Read back by arm, not by position, so a rebuilt page with a new order stays right.
-        const best = c.candidates.findIndex((cand) => cand.arm === (d.bestArm || d.bestMode));
-        answers[doc.id] = { parity: c.candidates.map((cand) => by[cand.arm] || null), best: best < 0 ? null : best, note: typeof d.note === "string" ? d.note : "" };
+        if (!by || d.name !== DATA.name || !cases.some((x) => x.id === doc.id)) continue;
+        answers[doc.id] = { parity: by, ranks: d.ranks && typeof d.ranks === "object" ? d.ranks : {}, note: typeof d.note === "string" ? d.note : "" };
       }
       paint();
     } catch {}
