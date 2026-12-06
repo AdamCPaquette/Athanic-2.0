@@ -175,6 +175,22 @@ describe("structured replies through OpenRouter", () => {
   });
 });
 
+describe("commands run for an outside model", () => {
+  it("get the task's extra environment, which the command line cannot override", async () => {
+    const sent = fakeOpenRouter([
+      call("Bash", { command: "printenv ATHANIC_IMAGERY" }),
+      call("Bash", { command: "ATHANIC_IMAGERY=generate printenv ATHANIC_IMAGERY" }),
+      say("done"),
+    ]);
+    const result = await runWithOpenRouter(
+      task({ schema: undefined, commands: ["printenv"], env: { ATHANIC_IMAGERY: "assets-only" } }),
+    );
+    expect(sent[1]?.messages.at(-1)?.content).toBe("assets-only");
+    expect(String(sent[2]?.messages.at(-1)?.content)).toContain("is not available");
+    expect(result.denied).toEqual(["ATHANIC_IMAGERY=generate printenv ATHANIC_IMAGERY"]);
+  });
+});
+
 describe("schemaErrors", () => {
   it("passes a conforming answer", () => {
     expect(schemaErrors(GOOD, SCHEMA)).toEqual([]);
