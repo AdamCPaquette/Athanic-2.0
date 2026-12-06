@@ -1,6 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { type DesignMode, designEmail, ImagesUnavailable, type Medium } from "@athanic/engine";
+import {
+  type DesignMode,
+  designEmail,
+  type Imagery,
+  ImagesUnavailable,
+  type Medium,
+  seatModels,
+} from "@athanic/engine";
 import { type BenchCase, listCases } from "./cases.ts";
 import { brandDir, RUNS_DIR } from "./paths.ts";
 
@@ -13,6 +20,12 @@ export interface RunOptions {
   model?: string;
   /** Model for the designer alone; reviewers stay on `model`. */
   designerModel?: string;
+  /** Model for the art director alone. */
+  reviewerModel?: string;
+  /** Model for the retoucher alone. */
+  inspectorModel?: string;
+  /** `assets-only` forbids generated images. */
+  imagery?: Imagery;
   /** Stop a designer stage once it has cost this much. */
   designerBudgetUsd?: number;
   concurrency?: number;
@@ -40,7 +53,11 @@ export interface RunSummary {
   startedAt: string;
   medium: Medium;
   mode: DesignMode;
+  /** The designer's model. */
   model: string | null;
+  reviewerModel: string | null;
+  inspectorModel: string | null;
+  imagery: Imagery;
   commit: string;
   cases: CaseOutcome[];
 }
@@ -104,6 +121,9 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
       libraryDir: path.join(brandDir(c.brand), "library"),
       model: opts.model,
       designerModel: opts.designerModel,
+      reviewerModel: opts.reviewerModel,
+      inspectorModel: opts.inspectorModel,
+      imagery: opts.imagery,
       designerBudgetUsd: opts.designerBudgetUsd,
       effort: opts.effort,
     });
@@ -124,12 +144,16 @@ export async function runBench(opts: RunOptions): Promise<RunSummary> {
   const cases = listCases(opts.cases);
   if (!cases.length) throw new Error("No cases matched.");
   mkdirSync(runDir(opts.name), { recursive: true });
+  const seats = seatModels(opts);
   const summary: RunSummary = {
     name: opts.name,
     startedAt: new Date().toISOString(),
     medium: opts.medium ?? "html",
     mode: opts.mode ?? "bespoke",
-    model: opts.designerModel ?? opts.model ?? null,
+    model: seats.designer ?? null,
+    reviewerModel: seats.reviewer ?? null,
+    inspectorModel: seats.inspector ?? null,
+    imagery: opts.imagery ?? "generate",
     commit: gitCommit(),
     cases: [],
   };

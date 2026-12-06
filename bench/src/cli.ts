@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
 import { parseArgs } from "node:util";
-import type { DesignMode, Medium } from "@athanic/engine";
+import type { DesignMode, Imagery, Medium } from "@athanic/engine";
 import { indexAssets, restoreAssets } from "./assets.ts";
 import { buildComparison, modeArms, parseArm } from "./compare.ts";
 import { rateConsistency } from "./consistency.ts";
@@ -20,8 +20,12 @@ const USAGE = `bench <command>
   prep kit|brief [brand...]   Build brand kits, or briefs for the held-out emails.
   library [brand...]          Stock each brand's section library (for hybrid and library modes).
   run --name <run> [--cases a,b|smoke] [--mode bespoke|hybrid|library] [--medium html|mjml] [--review]
-      [--model id] [--designer-model id] [--designer-budget usd] [--concurrency n]
-                              Design every selected case into bench/runs/<run>.
+      [--model id] [--designer-model id] [--reviewer-model id] [--inspector-model id]
+      [--imagery generate|assets-only] [--designer-budget usd] [--concurrency n]
+                              Design every selected case into bench/runs/<run>. A model id
+                              with a "/" runs through OpenRouter. --reviewer-model is the art
+                              director's seat, --inspector-model the retoucher's. assets-only
+                              forbids generated images: the brand's own photos, cropped at most.
   judge <run> [--against real|<run>] [--cases a,b]
                               Blind pairwise comparison, both orderings, on the seat.
   sheet <run> [run...] [--cases a,b]
@@ -62,12 +66,18 @@ async function main(): Promise<void> {
         review: { type: "boolean", default: false },
         model: { type: "string" },
         "designer-model": { type: "string" },
+        "reviewer-model": { type: "string" },
+        "inspector-model": { type: "string" },
+        imagery: { type: "string" },
         "designer-budget": { type: "string" },
         effort: { type: "string" },
         concurrency: { type: "string" },
       },
     });
     if (!values.name) throw new Error("run needs --name");
+    if (values.imagery && values.imagery !== "generate" && values.imagery !== "assets-only") {
+      throw new Error("--imagery is generate or assets-only");
+    }
     await runBench({
       name: values.name,
       cases: values.cases?.split(","),
@@ -76,6 +86,9 @@ async function main(): Promise<void> {
       review: values.review,
       model: values.model,
       designerModel: values["designer-model"],
+      reviewerModel: values["reviewer-model"],
+      inspectorModel: values["inspector-model"],
+      imagery: values.imagery as Imagery | undefined,
       designerBudgetUsd: values["designer-budget"] ? Number(values["designer-budget"]) : undefined,
       effort: values.effort as "medium" | "high" | "xhigh" | undefined,
       concurrency: values.concurrency ? Number(values.concurrency) : undefined,
