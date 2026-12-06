@@ -1,0 +1,1769 @@
+{
+  "source": "https://www.caniemail.com/api/data.json",
+  "attribution": "Support data from caniemail.com, copyright (c) 2019 Rémi Parmentier, MIT licence (see CANIEMAIL-LICENSE).",
+  "updated": "2026-09-16 13:05:00 +0000",
+  "features": {
+    "css-align-items": {
+      "title": "align-items",
+      "url": "https://www.caniemail.com/features/css-align-items/",
+      "tested": "2023-12-19",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2020-12",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2020-12",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2020-12",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2020-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-aspect-ratio": {
+      "title": "aspect-ratio",
+      "url": "https://www.caniemail.com/features/css-aspect-ratio/",
+      "tested": "2023-12-19",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2021-10",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2021-10",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2021-10",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "15.0",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "15",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2023-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-background-image": {
+      "title": "background-image",
+      "url": "https://www.caniemail.com/features/css-background-image/",
+      "tested": "2023-07-24",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2023-08",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": [
+            "Background images can be used in VML. See [backgrounds.cm](https://backgrounds.cm/) and [VML documentation](https://docs.microsoft.com/en-us/windows/win32/vml/web-workshop---how-to-use-vml-on-web-pages-----fill--element)."
+          ]
+        }
+      }
+    },
+    "css-display-flex": {
+      "title": "display:flex",
+      "url": "https://www.caniemail.com/features/css-display-flex/",
+      "tested": "2021-11-02",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2026-03",
+          "notes": ["Not supported with non Google accounts."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2026-03",
+          "notes": ["Not supported with non Google accounts."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-display-grid": {
+      "title": "display:grid",
+      "url": "https://www.caniemail.com/features/css-display-grid/",
+      "tested": "2019-02-28",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2026-03",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2026-03",
+          "notes": ["Not supported with non Google accounts."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2026-03",
+          "notes": ["Not supported with non Google accounts."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-display-none": {
+      "title": "display:none",
+      "url": "https://www.caniemail.com/features/css-display-none/",
+      "tested": "2019-02-28",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "a",
+          "version": "2019",
+          "notes": [
+            "Partial. Does not inherit onto nested `<table>` elements.",
+            "Partial. Does not work when applied directly to an `<img>` element."
+          ]
+        }
+      }
+    },
+    "css-flex-direction": {
+      "title": "flex-direction:column",
+      "url": "https://www.caniemail.com/features/css-flex-direction/",
+      "tested": "2023-01-17",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2023-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-flex-wrap": {
+      "title": "flex-wrap: wrap",
+      "url": "https://www.caniemail.com/features/css-flex-wrap/",
+      "tested": "2023-01-16",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2023-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-float": {
+      "title": "float",
+      "url": "https://www.caniemail.com/features/css-float/",
+      "tested": "2024-05-08",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2024-05",
+          "notes": [
+            "Partial. Logical property values `inline-start` and `inline-end` are not supported."
+          ]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2024-05",
+          "notes": [
+            "Partial. Logical property values `inline-start` and `inline-end` are not supported."
+          ]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "15",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": [
+            "Not supported. `table` and `img` elements can use an `align` attribute to get a similar effect."
+          ]
+        }
+      }
+    },
+    "css-function-clamp": {
+      "title": "clamp()",
+      "url": "https://www.caniemail.com/features/css-function-clamp/",
+      "tested": "2021-05-07",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2021-05",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2021-05",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2021-05",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "14.0",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14.5",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2023-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-function-max": {
+      "title": "max()",
+      "url": "https://www.caniemail.com/features/css-function-max/",
+      "tested": "2021-05-07",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2021-05",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2021-05",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2021-05",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "14.0",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14.5",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2023-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-function-min": {
+      "title": "min()",
+      "url": "https://www.caniemail.com/features/css-function-min/",
+      "tested": "2021-05-07",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2021-05",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2021-05",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2021-05",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "14.0",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14.5",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2023-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-grid-template": {
+      "title": "grid-template-* properties",
+      "url": "https://www.caniemail.com/features/css-grid-template/",
+      "tested": "2023-01-09",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13.1",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "16.2",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2023-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-justify-content": {
+      "title": "justify-content",
+      "url": "https://www.caniemail.com/features/css-justify-content/",
+      "tested": "2021-03-09",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2020-12",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2020-12",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2020-12",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2023-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-linear-gradient": {
+      "title": "linear-gradient()",
+      "url": "https://www.caniemail.com/features/css-linear-gradient/",
+      "tested": "2021-12-29",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2021-12",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2021-12",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2025-04",
+          "notes": [
+            "Buggy. Does not work inline in the `background-image` property. (See [email-bugs#135](https://github.com/hteumeuleu/email-bugs/issues/135))"
+          ]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "15",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "15",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2023-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": [
+            "Gradients can be created in VML using `type=\"gradient\"` on a `<v:fill>`. See [VML documentation](https://docs.microsoft.com/en-us/windows/win32/vml/web-workshop---how-to-use-vml-on-web-pages-----fill--element#gradient-fill)."
+          ]
+        }
+      }
+    },
+    "css-margin": {
+      "title": "margin",
+      "url": "https://www.caniemail.com/features/css-margin/",
+      "tested": "2019-10-01",
+      "support": {
+        "gmail-web": {
+          "value": "a",
+          "version": "2019-10",
+          "notes": ["Partial. Negative values are not supported."]
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2019-10",
+          "notes": ["Partial. Negative values are not supported."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2019-10",
+          "notes": ["Partial. Negative values are not supported."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "a",
+          "version": "2023-12",
+          "notes": ["Partial. Negative values are not supported."]
+        },
+        "outlook-classic": {
+          "value": "a",
+          "version": "2019",
+          "notes": [
+            "Partial. Negative values are not supported.",
+            "Partial. Not supported on `<span>` and `<body>` elements.",
+            "Buggy. `background-color` is included inside the `margin`.",
+            "Partial. `auto` value is not supported."
+          ]
+        }
+      }
+    },
+    "css-max-height": {
+      "title": "max-height property",
+      "url": "https://www.caniemail.com/features/css-max-height/",
+      "tested": "2021-11-29",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2021-11",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2021-11",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2021-11",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "15",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "15",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-max-width": {
+      "title": "max-width",
+      "url": "https://www.caniemail.com/features/css-max-width/",
+      "tested": "2019-08-02",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2019-08",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2019-08",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2019-08",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "10.3",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.2",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "a",
+          "version": "2019",
+          "notes": ["Partial. Only works on `<table>` elements."]
+        }
+      }
+    },
+    "css-modern-color": {
+      "title": "lch(), oklch(), lab(), oklab()",
+      "url": "https://www.caniemail.com/features/css-modern-color/",
+      "tested": "2023-01-18",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": [
+            "Using this syntax for an inline style will remove all inline styles applied to that element."
+          ]
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": [
+            "Using this syntax for an inline style will remove all inline styles applied to that element."
+          ]
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2023-01",
+          "notes": [
+            "Using this syntax for an inline style will remove all inline styles applied to that element."
+          ]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13.1",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "16.2",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-object-fit": {
+      "title": "object-fit",
+      "url": "https://www.caniemail.com/features/css-object-fit/",
+      "tested": "2021-07-15",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2021-07",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2021-07",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2021-07",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "14",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14.6",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-opacity": {
+      "title": "opacity",
+      "url": "https://www.caniemail.com/features/css-opacity/",
+      "tested": "2019-02-28",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2019-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-padding": {
+      "title": "padding",
+      "url": "https://www.caniemail.com/features/css-padding/",
+      "tested": "2019-07-25",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2019-05",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2019-05",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2019-05",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "10.3",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.2",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "a",
+          "version": "2019",
+          "notes": [
+            "Partial. Only supported on table cells.",
+            "Buggy. Vertical padding will be the same for all cells of a same row, adopting the biggest value."
+          ]
+        }
+      }
+    },
+    "css-position": {
+      "title": "position",
+      "url": "https://www.caniemail.com/features/css-position/",
+      "tested": "2021-05-16",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2021-05",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2021-05",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2021-05",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "a",
+          "version": "14",
+          "notes": ["Partial. Supports `relative`, `absolute` but not `sticky` and `fixed`."]
+        },
+        "apple-mail-ios": {
+          "value": "a",
+          "version": "14.5",
+          "notes": ["Partial. Supports `relative`, `absolute` but not `sticky` and `fixed`."]
+        },
+        "outlook-new": {
+          "value": "a",
+          "version": "2023-12",
+          "notes": ["Partial. Supports `sticky` but not `relative`, `absolute` and `fixed`."]
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-rgb": {
+      "title": "rgb()",
+      "url": "https://www.caniemail.com/features/css-rgb/",
+      "tested": "2021-05-14",
+      "support": {
+        "gmail-web": {
+          "value": "a",
+          "version": "2021-08",
+          "notes": [
+            "Whitespace syntax is not supported (`rgb(0 128 0 / 1)`).",
+            "whitespace syntax (`rgb(0 128 0)`): when used in the `style` attribute of an element, the whole attribute is stripped. When used inside `<style>`, the whole `<style>` block is stripped."
+          ]
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2021-08",
+          "notes": [
+            "Whitespace syntax is not supported (`rgb(0 128 0 / 1)`).",
+            "whitespace syntax (`rgb(0 128 0)`): when used in the `style` attribute of an element, the whole attribute is stripped. When used inside `<style>`, the whole `<style>` block is stripped."
+          ]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2021-08",
+          "notes": [
+            "Whitespace syntax is not supported (`rgb(0 128 0 / 1)`).",
+            "whitespace syntax (`rgb(0 128 0)`): when used in the `style` attribute of an element, the whole attribute is stripped. When used inside `<style>`, the whole `<style>` block is stripped."
+          ]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "a",
+          "version": "2019",
+          "notes": [
+            "Whitespace syntax is not supported (`rgb(0 128 0 / 1)`).",
+            "Alpha value is not supported (`rgb(0, 128, 0, 0.5)`)."
+          ]
+        }
+      }
+    },
+    "css-rgba": {
+      "title": "rgba()",
+      "url": "https://www.caniemail.com/features/css-rgba/",
+      "tested": "2021-05-14",
+      "support": {
+        "gmail-web": {
+          "value": "a",
+          "version": "2021-08",
+          "notes": [
+            "Whitespace syntax is not supported (`rgb(0 128 0 / 1)`).",
+            "whitespace syntax (`rgba(0 128 0 / 1)`): when used in the `style` attribute of an element, the whole attribute is stripped. When used inside `<style>`, the whole `<style>` block is stripped."
+          ]
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2021-08",
+          "notes": [
+            "Whitespace syntax is not supported (`rgb(0 128 0 / 1)`).",
+            "whitespace syntax (`rgba(0 128 0 / 1)`): when used in the `style` attribute of an element, the whole attribute is stripped. When used inside `<style>`, the whole `<style>` block is stripped."
+          ]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2021-08",
+          "notes": [
+            "Whitespace syntax is not supported (`rgb(0 128 0 / 1)`).",
+            "whitespace syntax (`rgba(0 128 0 / 1)`): when used in the `style` attribute of an element, the whole attribute is stripped. When used inside `<style>`, the whole `<style>` block is stripped."
+          ]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-transform": {
+      "title": "transform",
+      "url": "https://www.caniemail.com/features/css-transform/",
+      "tested": "2019-02-28",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-unit-calc": {
+      "title": "CSS calc() function",
+      "url": "https://www.caniemail.com/features/css-unit-calc/",
+      "tested": "2020-02-25",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2020-02",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2020-02",
+          "notes": ["Partial. Not supported with non Google accounts."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-unit-rem": {
+      "title": "rem unit",
+      "url": "https://www.caniemail.com/features/css-unit-rem/",
+      "tested": "2020-02-25",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-unit-vh": {
+      "title": "vh unit",
+      "url": "https://www.caniemail.com/features/css-unit-vh/",
+      "tested": "2023-10-01",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "a",
+          "version": "17",
+          "notes": ["Buggy. Value resolves to zero"]
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-unit-vw": {
+      "title": "vw unit",
+      "url": "https://www.caniemail.com/features/css-unit-vw/",
+      "tested": "2020-02-25",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": [
+            "The HTML of the email message is embedded directly on the webmail (not in an <iframe>) and may not fill the full viewport's width. In this case, the vw values are relevant to the viewport (browser window) not the email message."
+          ]
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2020-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": [
+            "The HTML of the email message is embedded directly on the webmail (not in an <iframe>) and may not fill the full viewport's width. In this case, the vw values are relevant to the viewport (browser window) not the email message."
+          ]
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-variables": {
+      "title": "CSS Variables (Custom Properties)",
+      "url": "https://www.caniemail.com/features/css-variables/",
+      "tested": "2020-02-25",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2019-08",
+          "notes": ["Partial. The `var()` function is supported, but not the variable declaration."]
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2019-08",
+          "notes": [
+            "Partial. The `var()` function is supported, but not the variable declaration.",
+            "Partial. Not supported with non Google accounts."
+          ]
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2019-08",
+          "notes": [
+            "Partial. The `var()` function is supported, but not the variable declaration.",
+            "Partial. Not supported with non Google accounts."
+          ]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "10.3",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.2",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-visibility": {
+      "title": "visibility",
+      "url": "https://www.caniemail.com/features/css-visibility/",
+      "tested": "2019-02-28",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": [
+            "Buggy. `visibility:collapse` applied to a `<tr>` only hides content and does not \"remove\" it from layout."
+          ]
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.1",
+          "notes": [
+            "Buggy. `visibility:collapse` applied to a `<tr>` only hides content and does not \"remove\" it from layout."
+          ]
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "css-width": {
+      "title": "width property",
+      "url": "https://www.caniemail.com/features/css-width/",
+      "tested": "2019-09-27",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2019-09",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2019-09",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2019-09",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "a",
+          "version": "2019",
+          "notes": [
+            "Partial. Not supported on `<body>`, `<span>`, `<div>`, `<p>` or `<img>` elements."
+          ]
+        }
+      }
+    },
+    "html-link": {
+      "title": "<link> element",
+      "url": "https://www.caniemail.com/features/html-link/",
+      "tested": "2023-12-21",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2019-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "16.0",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "17.2",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2023-12",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "y",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "html-meta-color-scheme": {
+      "title": "color-scheme meta tag",
+      "url": "https://www.caniemail.com/features/html-meta-color-scheme/",
+      "tested": "2026-09-16",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2026-09",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2026-09",
+          "notes": [
+            "Partial support. Only the value `light only` is supported (see [Google IssueTracker](https://issuetracker.google.com/issues/201441498#comment21)."
+          ]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2026-09",
+          "notes": [
+            "Partial support. Only the value `light only` is supported (see [Google IssueTracker](https://issuetracker.google.com/issues/201441498#comment21)."
+          ]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "16",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "n",
+          "version": "12.4",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "html-svg": {
+      "title": "Embedded <svg> image",
+      "url": "https://www.caniemail.com/features/html-svg/",
+      "tested": "2020-02-06",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2020-02",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2020-02",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2020-02",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "a",
+          "version": "13",
+          "notes": [
+            "Buggy. Requires a background on the `<body>`. Can be any type of background, image or a color, can be set as attribute, inline style or in `<style>` block"
+          ]
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "13",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "html-video": {
+      "title": "<video> element",
+      "url": "https://www.caniemail.com/features/html-video/",
+      "tested": "2019-09-16",
+      "support": {
+        "gmail-web": {
+          "value": "n",
+          "version": "2019-09",
+          "notes": ["`<video>`, `<source>` and `<track>` tags are replaced by `<u></u>` tags."]
+        },
+        "gmail-ios": {
+          "value": "n",
+          "version": "2019-09",
+          "notes": ["`<video>`, `<source>` and `<track>` tags are replaced by `<u></u>` tags."]
+        },
+        "gmail-android": {
+          "value": "n",
+          "version": "2019-09",
+          "notes": ["`<video>`, `<source>` and `<track>` tags are replaced by `<u></u>` tags."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "a",
+          "version": "13.3",
+          "notes": [
+            "Partial support. Requires the `controls` attribute to play.",
+            "Partial support. `autoplay` is not supported."
+          ]
+        },
+        "outlook-new": {
+          "value": "n",
+          "version": "2024-01",
+          "notes": [
+            "The `<video>` element is supported, but the video can not play due to a strict Content Security Policy."
+          ]
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "html-width": {
+      "title": "width attribute",
+      "url": "https://www.caniemail.com/features/html-width/",
+      "tested": "2019-09-27",
+      "support": {
+        "gmail-web": {
+          "value": "y",
+          "version": "2019-09",
+          "notes": []
+        },
+        "gmail-ios": {
+          "value": "y",
+          "version": "2019-09",
+          "notes": []
+        },
+        "gmail-android": {
+          "value": "y",
+          "version": "2019-09",
+          "notes": []
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "12.4",
+          "notes": [
+            "The `width` attribute is ignored on CID embedded images. See [#171](https://github.com/hteumeuleu/caniemail/issues/171)."
+          ]
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "12.4",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": []
+        },
+        "outlook-classic": {
+          "value": "a",
+          "version": "2019",
+          "notes": [
+            "Buggy. Percentage width on `<img>` elements are based on the physical file's width, not on the parent element's width.",
+            "Buggy. Sizes set in attributes don't scale in 120 dpi mode."
+          ]
+        }
+      }
+    },
+    "image-avif": {
+      "title": "AVIF image format",
+      "url": "https://www.caniemail.com/features/image-avif/",
+      "tested": "2023-01-14",
+      "support": {
+        "gmail-web": {
+          "value": "a",
+          "version": "2023-01",
+          "notes": ["Converts still AVIF into a jpg and animated AVIF into a gif."]
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2023-01",
+          "notes": ["Converts still AVIF into a jpg and animated AVIF into a gif."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2023-01",
+          "notes": ["Converts still AVIF into a jpg and animated AVIF into a gif."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "13.3",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "16.4",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": ["Support depends on browser and operating system support."]
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    },
+    "image-webp": {
+      "title": "webP image format",
+      "url": "https://www.caniemail.com/features/image-webp/",
+      "tested": "2021-02-06",
+      "support": {
+        "gmail-web": {
+          "value": "a",
+          "version": "2020-02",
+          "notes": ["Partial: Converts file to jpg.", "Partial. Does not support animation."]
+        },
+        "gmail-ios": {
+          "value": "a",
+          "version": "2021-02",
+          "notes": ["Partial: Converts file to jpg.", "Partial. Does not support animation."]
+        },
+        "gmail-android": {
+          "value": "a",
+          "version": "2020-02",
+          "notes": ["Partial: Converts file to jpg.", "Partial. Does not support animation."]
+        },
+        "apple-mail-macos": {
+          "value": "y",
+          "version": "14",
+          "notes": []
+        },
+        "apple-mail-ios": {
+          "value": "y",
+          "version": "14",
+          "notes": []
+        },
+        "outlook-new": {
+          "value": "y",
+          "version": "2024-01",
+          "notes": ["Partial. Webmail rendering depends on browser support."]
+        },
+        "outlook-classic": {
+          "value": "n",
+          "version": "2019",
+          "notes": []
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import * as cheerio from "cheerio";
 import type { CompileResult } from "../compile/index.ts";
 import type { ViewportRender } from "../render/screenshot.ts";
+import { checkClients } from "./clients/index.ts";
+import { contrast, contrastSeverity, parseColour, requiredContrast } from "./colour.ts";
 
 export interface Finding {
   rule: string;
@@ -19,34 +21,17 @@ export const GMAIL_CLIP_BYTES = 102_000;
 
 const PLACEHOLDER =
   /lorem ipsum|\bTODO\b|\bTBD\b|placeholder|\[[A-Z][A-Za-z ]{2,30}\]|\{\{.*?\}\}|your (logo|headline|text) here|^image$/i;
-/** Layout CSS that Gmail or new Outlook drop. Structure must not depend on it. */
-const FRAGILE_CSS: [RegExp, string][] = [
-  [/position\s*:\s*(absolute|fixed|sticky)/i, "position"],
-  [/display\s*:\s*(inline-)?(flex|grid)/i, "flex or grid layout"],
-  [/\bfloat\s*:\s*(left|right)/i, "float"],
-  [/margin[^:;]*:\s*[^;]*-\d/i, "negative margin"],
-];
 
-function parseRgb(c: string): [number, number, number] | null {
-  const m = c.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
-  if (!m) return null;
-  return [Number(m[1]), Number(m[2]), Number(m[3])];
-}
-
-function luminance([r, g, b]: [number, number, number]): number {
-  const channel = (v: number) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-}
+/**
+ * Above this the email is close enough to the clipping limit to matter: the sending platform
+ * rewrites every link for click tracking, which adds bytes after we have measured.
+ */
+export const SIZE_WARN_BYTES = 85_000;
 
 export function contrastRatio(a: string, b: string): number | null {
-  const ca = parseRgb(a);
-  const cb = parseRgb(b);
-  if (!ca || !cb) return null;
-  const [hi, lo] = [luminance(ca), luminance(cb)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
+  const ca = parseColour(a);
+  const cb = parseColour(b);
+  return ca && cb ? contrast(ca, cb) : null;
 }
 
 /**
@@ -66,6 +51,12 @@ export function checkEmail(compiled: CompileResult, renders: ViewportRender[]): 
       severity: "fail",
       message: `HTML is ${Math.round(compiled.bytes / 1000)}KB; Gmail clips above 102KB. Remove repetition or simplify markup.`,
     });
+  } else if (compiled.bytes > SIZE_WARN_BYTES) {
+    add({
+      rule: "size",
+      severity: "warn",
+      message: `HTML is ${Math.round(compiled.bytes / 1000)}KB; Gmail clips above 102KB and link tracking adds to it at send. Trim repeated markup to stay clear.`,
+    });
   }
 
   const bodyText = $("body").text();
@@ -76,22 +67,7 @@ export function checkEmail(compiled: CompileResult, renders: ViewportRender[]): 
     add({ rule: "content", severity: "fail", message: "Email body is empty." });
   }
 
-  const inlineStyles = $("[style]")
-    .map((_, el) => $(el).attr("style") ?? "")
-    .get()
-    .join(";");
-  const styleBlocks = $("style")
-    .text()
-    .replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
-  for (const [pattern, name] of FRAGILE_CSS) {
-    if (pattern.test(inlineStyles) || pattern.test(styleBlocks)) {
-      add({
-        rule: "client-support",
-        severity: "fail",
-        message: `Layout uses ${name}, which Gmail or Outlook drop. Build the same arrangement with tables, or bake it into an image.`,
-      });
-    }
-  }
+  for (const finding of checkClients(compiled.html)) add(finding);
 
   for (const render of renders) {
     const v = render.viewport.name;
@@ -148,13 +124,12 @@ export function checkEmail(compiled: CompileResult, renders: ViewportRender[]): 
       }
       if (sample.background && !sample.onImage) {
         const ratio = contrastRatio(sample.color, sample.background);
-        const large =
-          sample.fontSize >= 24 || (sample.fontSize >= 18.5 && sample.fontWeight >= 700);
-        const required = large ? 3 : 4.5;
-        if (ratio !== null && ratio < required) {
+        const required = requiredContrast(sample.fontSize, sample.fontWeight);
+        const severity = ratio === null ? undefined : contrastSeverity(ratio, required);
+        if (ratio !== null && severity) {
           add({
             rule: "contrast",
-            severity: ratio < required - 1.5 ? "fail" : "warn",
+            severity,
             viewport: v,
             message: `Contrast ${ratio.toFixed(1)}:1 (needs ${required}:1) for "${sample.text}" — ${sample.color} on ${sample.background}.`,
           });
