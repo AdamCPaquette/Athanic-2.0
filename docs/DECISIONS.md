@@ -165,3 +165,18 @@ Reading the pairs: the own-images emails look like the brand, because the photog
 
 This supports the staged reveal the founder chose: a draft built from the brand's real photographs is already close to parity, and generated imagery is worth its cost where it carries the campaign's idea, not where a product photo would do. Image zones should therefore be few and reserved for concept imagery. The judge's numbers are provisional as always; the founder has not reviewed this run.
 
+## 2026-12-07 — Products come from the store's public catalogue; facts are checked by code, and the check warns, it does not vouch
+
+**Route.** Shopify's Storefront API answers without a token on the brand's own public domain. Tried live on the twelve benchmark brands: nine work directly (44 to 7,930 products), one is not on Shopify (Patagonia), one refuses automated requests (Aesop), and one is headless and publishes almost nothing to that channel (Huel). Price, compare-at price, availability, variants, image addresses with dimensions, collections and tags all come back. Stock counts, metafields, unpublished products and other markets' prices do not, and would need the merchant to install an app. `/products.json` is not used. Shopify's agent endpoint needs a published agent profile and only searches, so it cannot give a full catalogue; it is not depended on. A snapshot is one dated file, capped at 10,000 products, best-sellers first.
+
+**Recommendation.** Plain code narrows the catalogue to 60 candidates by matching the brief's words, then one call to the smallest model picks and gives a reason for each. Median 6.4 seconds, all under 10, on a busy seat. From a one-line brief it recommends every product the brief names (18 of 18) and 9 of 24 it does not, so the user's choice is a real step and not a formality. Larger models did no better.
+
+**Fact check.** Code extracts every product name, price, discount, code, date, shipping threshold and link and matches each to the catalogue or the brief. A model only reads product names the catalogue does not know and never sees the catalogue, so it cannot vouch for anything. A claim the catalogue contradicts fails the email; a claim nothing confirms is a warning for a person.
+
+- On 108 emails already designed: 13 claims per email, 6 unverified in all. Read by hand: 4 were a real defect (a dead link in one brand's saved footer section) and 2 were the checker's mistake.
+- Those emails barely test it, because benchmark briefs spell out every fact. So false facts were planted: 6 in each of 35 emails, on a sample the check was never tuned on. It flagged 201 of 210. Of the 9 it passed, 7 turned out to be true in the catalogue and 2 were an invented variant of a real product.
+- An independent read of 35 emails found 99 facts; the check had extracted 87. Most of the rest were perks stated in prose ("a sticker in every order").
+
+**What it can be called.** "These things could not be confirmed, look at them", not "every fact is verified". Known holes: a false offer that equals a real price passes; an invented variant of a real product can pass; perks in prose and text baked into images are not read; other currencies are not checked. With a short brief most facts would verify only through the confirmed product list, and that path is not yet wired into the designer.
+
+**Next.** The designer should place product facts by reference to the confirmed list (name, price, link, photo resolved at compile) and never type them, with this check as the backstop for whatever is typed anyway.

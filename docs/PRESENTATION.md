@@ -94,7 +94,7 @@ How long the zoned draft takes is being measured now (section 8). The honest pro
 
 **The checks panel.** One list, each line passed, warned or failed, each failure linked to the place in the email:
 
-- Product facts: every product name, price, discount, code, date and link in the email matched against the store and the brief. Anything in the email that matches neither is flagged as unverified. Klaviyo warns its own users that its AI invents products and offers (research §4 finding 1); this panel is the answer to that.
+- Product facts: every product name, price, discount, code, date and link in the email matched against the store and the brief. Anything in the email that matches neither is flagged as unverified. The wording on screen must be "could not be confirmed, please check", never "all facts verified": measured on planted errors the check catches about 96%, not all. Klaviyo warns its own users that its AI invents products and offers (research §4 finding 1); this panel is the answer to that.
 - Mail clients: what will not work in Gmail, Apple Mail and Outlook, and what was repaired automatically.
 - Weight against Gmail's clipping limit, contrast, links that resolve, alt text, leftover placeholder text.
 - Unfilled image zones. An email with an unfilled zone cannot be pushed.
@@ -170,14 +170,14 @@ The screens above need these. Status is as of 2026-12-06.
 |---|---|---|
 | Brand intake and kit builder behind the API | 3.1 | Built; run once end to end on a real brand |
 | Kit correction (edit, version, re-approve) | 3.1 | Not built |
-| **Catalogue intake** from a Shopify store: products, variants, prices, availability, photos | 3.2, verified facts | Not built. Access route in section 9 |
-| **Product recommendation**: brief plus catalogue to a ranked list with reasons | 3.2 | Not built. One short model call; should return in seconds |
+| **Catalogue intake** from a Shopify store: products, variants, prices, availability, photos | 3.2, verified facts | Built in the engine; worked on nine of twelve benchmark brands with no access. Not yet behind the API |
+| **Product recommendation**: brief plus catalogue to a ranked list with reasons | 3.2 | Built in the engine; about six seconds. It finds every product a short brief names and about a third of those it does not, so the user's selection matters |
 | Design from a confirmed product list, facts fixed as data, not retyped by the model | 3.3, verified facts | Partly: the engine takes a brief and assets; products are not yet structured input |
 | **Zoned first draft** and **zone filling** (upload, generate, prompt), with stage progress reported | 3.3 | Being built and timed now |
 | Email as an editable document: addressable sections, text, links, images; an edit applied without redesigning | 3.4 | Not built. The engine writes HTML; the slot map for editing does not exist yet. **Largest piece of new engine work** |
 | Scoped chat edit: redesign one section, leave the rest | 3.4 | Not built |
 | Versions | 3.4 | Not built; needs campaign and email tables |
-| **Fact check**: extract every product claim from the final email and match it to catalogue and brief | 3.5 | Not built |
+| **Fact check**: extract every product claim from the final email and match it to catalogue and brief | 3.5 | Built in the engine; flagged 201 of 210 planted false facts. Does not read text baked into images or perks stated in prose |
 | Mail-client checks and repairs | 3.5 | Built; calibrated on 66 emails; not yet tested in real mail clients |
 | Guest links: signed, expiring, revocable, one version; pinned comments; approval state | 3.5 | Not built |
 | Agency branding stored per account with a per-client override, applied to guest pages, link previews and notification emails | 3.5 | Not built |
@@ -231,13 +231,13 @@ For real users (the research could not answer these): what approvers want from a
 
 | Question | Finding | Confidence |
 |---|---|---|
-| Can a store's products be read without the merchant installing anything? | Yes. Shopify's Storefront API accepts requests without a token for products, collections and search, with a query complexity limit of 1,000. A token is needed for product tags, metafields, menus and customers | Read in Shopify's documentation. Prices and images are part of products but the page does not list them by name; to be confirmed with one live call |
-| Is there a route built for agents? | Yes. Each store serves a catalogue endpoint for agents (`/api/ucp/mcp`) with search, lookup and product detail: title, description, URL, price range, media with URLs, variants with price and availability. It asks every caller to identify itself with an agent profile | Read in Shopify's documentation. Compare-at price is not in the documented fields, so "was/now" prices may need the Storefront API. Rate limits are not stated |
+| Can a store's products be read without the merchant installing anything? | Yes, on the brand's own public domain. Price, compare-at price, availability, variants, images, collections and tags come back. Stock counts, metafields, unpublished products and other markets' prices do not | **Confirmed live on 2026-12-06:** nine of twelve benchmark brands. One is not on Shopify, one blocks automated requests, one is headless and publishes almost nothing this way |
+| Is there a route built for agents? | Yes. Each store serves a catalogue endpoint for agents (`/api/ucp/mcp`) with search, lookup and product detail: title, description, URL, price range, media with URLs, variants with price and availability. It asks every caller to identify itself with an agent profile | Tried live: it refuses calls without a published agent profile, and it only searches, so it cannot give a whole catalogue. Not used |
 | Is the old `/products.json` address usable? | It still answers on many stores but Shopify does not document it, and some stores block it | Third-party reports only. Not a foundation |
 | Can Klaviyo supply the catalogue, since the agency connects it anyway? | Probably not. The Catalogs API documents only custom catalogues created through the API; it does not say it can read products synced by Klaviyo's own Shopify integration | Read in Klaviyo's documentation; the exclusion is implied, not stated |
 | Can Athanic push HTML with live text? | Yes. The Templates API creates custom HTML templates. It also has a hybrid type, HTML that the drag-and-drop editor can open, and a native drag-and-drop type built from a structured definition. An account may hold at most 1,000 templates through the API | Read in Klaviyo's documentation. What markup the hybrid type requires was not on the page read, so "Klaviyo-editable regions" is listed as later |
 | How does an agency connect many clients? | One connection per Klaviyo account. Each client account authorises Athanic separately | Read in Klaviyo's documentation. Whether an image-upload permission exists as a separate scope was not confirmed |
 
-**Proposed route for products:** start with the store's public catalogue (the agent endpoint, falling back to the tokenless Storefront API), because it needs only the store's address and works on day one for an agency with no Shopify access. Add an installed Shopify app later only if something essential is missing, such as compare-at prices, unpublished products or inventory counts.
+**Route for products (built):** the tokenless Storefront API on the brand's public domain, because it needs only the store's address and works on day one for an agency with no Shopify access. An installed Shopify app is needed later for stores that block or do not publish to this route, and for stock counts, unpublished products and prices in other currencies. The screens need a clear state for "we could not read this store" with a manual way to add products.
 
 Sources: [Shopify Storefront catalogue for agents](https://shopify.dev/docs/agents/catalog/storefront-catalog) · [Shopify Storefront API](https://shopify.dev/docs/api/storefront/latest) · [Klaviyo Catalogs API overview](https://developers.klaviyo.com/en/reference/catalogs_api_overview) · [Klaviyo Templates API overview](https://developers.klaviyo.com/en/reference/templates_api_overview) · [Klaviyo create template](https://developers.klaviyo.com/en/reference/create_template) · [Klaviyo user-scoped apps](https://developers.klaviyo.com/en/docs/user_scoped_apps)
