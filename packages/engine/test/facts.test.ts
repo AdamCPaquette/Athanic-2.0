@@ -199,6 +199,11 @@ describe("a discount", () => {
     expect(claim(report.claims, "percent-off", "25% off")).toMatchObject({ status: "catalogue" });
   });
 
+  it("is read for every figure in a sentence about discounts", () => {
+    const report = check("<p>Members save 25% sitewide and 35% on bundles of 100% wool.</p>");
+    expect(statuses(report.claims, "percent-off")).toEqual(["save 25%: brief", "35%: unverified"]);
+  });
+
   it("is not a percentage that describes the product", () => {
     const report = check("<p>100% recycled down. 20% of your warmth is lost at the head.</p>");
     expect(report.claims).toEqual([]);
@@ -444,6 +449,14 @@ describe("a product name", () => {
       names: ["Larkfield Fen Parka"],
     });
     expect(statuses(report.claims, "product")).toEqual(["Fen Parka: catalogue"]);
+  });
+
+  it("may be the name of a collection in the store", () => {
+    const report = check("<p>Shop The Winter Drop.</p>", { brief: "", names: ["The Winter Drop"] });
+    expect(claim(report.claims, "product", "The Winter Drop")).toMatchObject({
+      status: "catalogue",
+      evidence: "a collection in the store",
+    });
   });
 
   it("is ignored when the reader named something the email does not say", () => {

@@ -553,6 +553,16 @@ function patternClaims(text: string): Found[] {
   for (const m of text.matchAll(PERCENT_OFF)) {
     add({ kind: "percent-off", text: m[0], ...at(m), amount: Number(m[1] ?? m[2]) });
   }
+  // "Save 30% sitewide and 35% on bundles": the second figure is a discount too. Never 100%,
+  // which is what something is made of.
+  for (const m of text.matchAll(PERCENT)) {
+    const { start, end } = at(m);
+    const sentence = sentenceAround(text, start, end);
+    const discounts = found.some((f) => f.kind === "percent-off" && sentence.includes(f.text));
+    if (discounts && Number(m[1]) < 100) {
+      add({ kind: "percent-off", text: m[0], start, end, amount: Number(m[1]) });
+    }
+  }
   for (const pattern of CODES) {
     for (const m of text.matchAll(pattern)) {
       const code = m[1] ?? "";
@@ -870,6 +880,9 @@ export function checkFacts(req: FactRequest): FactReport {
   }
 
   // Names someone read in the email that the pass above did not recognise.
+  const ranges = new Set(
+    req.catalog.collections.map((c) => key(words(c.title).filter((w) => !GENDER.has(w)))),
+  );
   for (const name of new Set((req.names ?? []).map((n) => n.trim()).filter(Boolean))) {
     if (mentioned.has(fold(name))) continue;
     const folded = fold(name);
@@ -882,18 +895,21 @@ export function checkFacts(req: FactRequest): FactReport {
     // above has not already recorded.
     const addsDetail = [...mentioned].some((known) => ` ${folded} `.includes(` ${known} `));
     if (match?.how === "with details" && addsDetail) continue;
-    // A shortened name is the weakest catalogue match, so the brief is asked first.
+    // A shortened name is the weakest catalogue match, so the brief is asked first. A range
+    // ("The Winter Drop") is named like a product and is as real as one.
     const verdict: Verdict =
       match && match.how !== "shortened"
         ? { status: "catalogue", evidence: `${named(match.products)} in the catalogue` }
-        : briefNames(brief, name)
-          ? { status: "brief", evidence: "the brief names it" }
-          : match
-            ? { status: "catalogue", evidence: `short for ${named(match.products)}` }
-            : {
-                status: "unverified",
-                evidence: "no product of this name in the catalogue or the brief",
-              };
+        : ranges.has(key(words(name).filter((w) => !GENDER.has(w))))
+          ? { status: "catalogue", evidence: "a collection in the store" }
+          : briefNames(brief, name)
+            ? { status: "brief", evidence: "the brief names it" }
+            : match
+              ? { status: "catalogue", evidence: `short for ${named(match.products)}` }
+              : {
+                  status: "unverified",
+                  evidence: "no product of this name in the catalogue or the brief",
+                };
     claims.push({ kind: "product", text: name, ...verdict, where: where(block) });
   }
 
