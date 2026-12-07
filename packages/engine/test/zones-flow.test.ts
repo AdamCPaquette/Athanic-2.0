@@ -9,6 +9,7 @@ import { type DesignRequest, designEmail } from "../src/design/design.ts";
 import type { DesignProgress } from "../src/design/progress.ts";
 import type { ImageRequest, ImageResult } from "../src/images/openai.ts";
 import {
+  fillEmptyZones,
   fillZoneByGenerating,
   fillZoneFromFile,
   type ImageGenerator,
@@ -453,6 +454,25 @@ describe("a zoned draft that finishes by itself", () => {
     expect(result.report.pass).toBe(true);
     const stored = JSON.parse(readFileSync(path.join(result.workDir, "result.json"), "utf8"));
     expect(stored).toMatchObject({ stage: "final", reviewed: "revise" });
+  });
+
+  it("fills what a person left empty, with nobody listening", async () => {
+    const agents = fakeAgents();
+    const images = fakeGenerator();
+    const { workDir } = await designEmail(request({ runner: agents.runner }));
+    const upload = path.join(root, "their-photo.jpg");
+    await sharp({ create: { width: 1800, height: 1200, channels: 3, background: "#804020" } })
+      .jpeg()
+      .toFile(upload);
+    await fillZoneFromFile({ workDir, zone: "hero", file: upload });
+    const build = await fillEmptyZones(workDir, { generate: images.generate });
+    // Only the zone still empty is generated; the brand's own picture is left alone.
+    expect(images.requests.map((r) => path.basename(r.out))).toEqual(["zone-skin.src.png"]);
+    expect(readZones(workDir).map((z) => z.fill?.file)).toEqual([
+      "media/hero.jpg",
+      "images/zone-skin.jpg",
+    ]);
+    expect(readFileSync(build.compiledFile, "utf8")).not.toContain("zones/");
   });
 
   it("does not revise when the art director would send it", async () => {

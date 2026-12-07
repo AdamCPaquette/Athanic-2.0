@@ -311,7 +311,9 @@ export async function fillEmptyZones(
   const fills = await Promise.all(empty.map((zone) => generateFill(workDir, zone, opts)));
   empty.forEach((zone, i) => {
     const fill = fills[i];
-    if (fill) opts.onFilled?.(placeFill(workDir, zone.id, fill));
+    if (!fill) return;
+    const placed = placeFill(workDir, zone.id, fill);
+    opts.onFilled?.(placed);
   });
   return rebuild(workDir);
 }
