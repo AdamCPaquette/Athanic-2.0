@@ -85,7 +85,7 @@ export interface DesignRequest {
   effort?: "medium" | "high" | "xhigh";
   /**
    * Have an art director review the email, and the designer revise once in response. A zoned
-   * draft is reviewed once its zones are filled, never before: see `designEmail`.
+   * email is reviewed twice, as a draft and again once filled: see `designEmail`.
    */
   review?: boolean;
 }
@@ -231,6 +231,12 @@ const ASSETS_ONLY_REVIEW =
 const ZONES_REVIEW =
   " This email was drafted with image zones that have since been filled. The files in media/ are the brand's own, supplied for this email: do not ask for them to be replaced, only for a different crop or placement. The files named images/zone-* were generated and may be remade.";
 
+const ZONED_DRAFT_REVIEW =
+  " This is a zoned first draft. The flat labelled panels are image zones: the picture for each is still to come, and zones.json holds the brief each will be made from. Do not report a zone's placeholder as a defect. Review the layout, type, spacing, copy and the brand's own images that are placed, and read the zone briefs as the plan for the missing pictures: say where a brief would produce the wrong image for this brand, and where a zone is the wrong size or shape for what it has to show.";
+
+const REDRAFT =
+  "You designed the zoned draft in this directory: plan.md is your plan, the email file is your work, and zones.json lists the image zones you briefed. No picture has been made for it yet. Your art director has reviewed the draft and your briefs, and their notes are in draft-review.md. Look at your current render and the references again, then make the changes the notes call for, to the layout, the copy and the zones: declare a zone again to change its size or its brief, declare a new one where a picture is asked for, and drop one by taking it out of the email. Keep what already works; do not start over. Render, check every tile at both widths, fix every failing check, and finish by replying with what you changed.";
+
 const REVIEW_NOTE: Record<Imagery, string> = {
   generate: "",
   "assets-only": ASSETS_ONLY_REVIEW,
@@ -244,6 +250,8 @@ export interface ReviewRequest {
   model?: string;
   runner?: AgentRunner;
   imagery?: Imagery;
+  /** A zoned draft whose zones are still empty: the briefs are reviewed, not the pictures. */
+  zonesEmpty?: boolean;
 }
 
 /** Has the art director review the rendered draft. Their notes are left in review.md. */
@@ -253,7 +261,7 @@ export async function reviewDraft(
   const agent = await (req.runner ?? runnerFor(req.model))({
     label: req.label,
     systemPrompt: prompt("art-director.md"),
-    prompt: `Review the draft email in this directory.${REVIEW_NOTE[req.imagery ?? "generate"]}`,
+    prompt: `Review the draft email in this directory.${req.zonesEmpty ? ZONED_DRAFT_REVIEW : REVIEW_NOTE[req.imagery ?? "generate"]}`,
     cwd: req.workDir,
     model: req.model,
     fileTools: ["Read", "Glob", "Write"],
@@ -286,11 +294,14 @@ function revisePrompt(imagery: Imagery, zones: Zone[]): string {
  * it. Once the zones are filled, calling again with the same working directory finishes the
  * job, and `fillZones: "generate"` does both in one call.
  *
- * The art director reviews the filled email, not the zoned draft. A review before the zones
- * are filled would delay the first reveal by a review and a revision, and would have to be
- * repeated anyway: the pictures change what there is to judge, the brand's own media most of
- * all, and the designer has never seen the email with them in place. One review, where
- * today's is, keeps the finished email at today's standard.
+ * With `review`, the art director reviews a zoned email twice, and neither review stands
+ * between the designer and the first reveal. The first comes straight after the draft is
+ * out, before any picture exists: on the benchmark the art director asked for changes to
+ * every zoned draft, mostly to the briefs and to the size of zones, which cost nothing to
+ * act on then and would cost remade images and re-cropped uploads after the fills. The
+ * second is today's review, of the filled email: the pictures change what there is to
+ * judge, the brand's own media most of all, and the designer has never seen the email with
+ * them in place. Dropping it would leave generated imagery checked for defects only.
  */
 export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const mode = req.mode ?? "bespoke";
@@ -305,6 +316,8 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const sourceFile = path.join(req.workDir, sourceName);
   const reviewFile = path.join(req.workDir, "review.md");
   const verdictFile = path.join(req.workDir, "review.verdict");
+  const draftReviewFile = path.join(req.workDir, "draft-review.md");
+  const draftVerdictFile = path.join(req.workDir, "draft-review.verdict");
   const build = () => buildEmail(sourceFile, path.join(req.workDir, "render"));
   // A working directory that already has a brief is an interrupted job. Each finished stage
   // left its file behind, so the job picks up at the first stage that did not finish.
@@ -359,6 +372,8 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
         `design:${req.label}`,
         `review:${req.label}`,
         `design:${req.label}:revise`,
+        `review:${req.label}:draft`,
+        `design:${req.label}:redraft`,
         `inspect:design:${req.label}`,
         `inspect:design:${req.label}:revise`,
         `fill:${req.label}`,
@@ -442,17 +457,72 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   // The designer's work as it stands before review. Built at most once, and only when a
   // later stage needs it, so a job with no review and no zones builds once as it always has.
   let draft: BuildOutput | undefined;
-  const announceDraft = (built: BuildOutput) =>
+  const announceDraft = (built: BuildOutput, settled = false) =>
     report({
       stage: "draft",
       previewFile: built.previewFile,
       checksPass: built.report.pass,
       zones,
+      settled,
     });
   if (imagery === "zones") {
+    // "revise" until the designer has acted on the notes, then "revised", so that finishing
+    // the job in a later call never revises the draft a second time.
+    const draftVerdict = () =>
+      existsSync(draftVerdictFile) ? readFileSync(draftVerdictFile, "utf8").trim() : undefined;
     draft = await build();
     zones = pruneZones(req.workDir, draft.zonesPlaced);
-    if (!existsSync(verdictFile)) announceDraft(draft);
+    // Only a draft with every zone still empty is reviewed as a draft: once a picture is in,
+    // the briefs are being acted on and the review that counts is the one of the filled email.
+    const unsettled =
+      req.review &&
+      zones.length > 0 &&
+      zones.every((z) => !z.fill) &&
+      !["send", "revised"].includes(draftVerdict() ?? "");
+    // The first reveal. Nothing has been put in front of it.
+    if (!existsSync(verdictFile)) announceDraft(draft, !unsettled);
+    // With the draft out, the art director reads it and its briefs before anything is made
+    // for it. Notes on a brief or a zone's size cost nothing to act on now; after the fills
+    // they would mean images made twice and the brand's own pictures cropped again.
+    if (unsettled) {
+      if (!draftVerdict()) {
+        report({ stage: "review-started", of: "zoned-draft" });
+        const review = await reviewDraft({
+          workDir: req.workDir,
+          label: `review:${req.label}:draft`,
+          model: models.reviewer,
+          runner: req.runner,
+          imagery,
+          zonesEmpty: true,
+        });
+        // Kept apart from review.md, which the review of the filled email will write.
+        if (existsSync(reviewFile)) renameSync(reviewFile, draftReviewFile);
+        writeFileSync(draftVerdictFile, review.verdict);
+        agent = combine(agent, review.agent);
+        report({
+          stage: "review-finished",
+          of: "zoned-draft",
+          verdict: review.verdict,
+          reviewFile: draftReviewFile,
+          imageDefects: 0,
+        });
+      }
+      if (draftVerdict() === "revise" && existsSync(draftReviewFile)) {
+        report({ stage: "revision-started", of: "zoned-draft" });
+        const redraft = await designRunner({
+          ...designer("zones"),
+          label: `design:${req.label}:redraft`,
+          prompt: REDRAFT,
+        });
+        agent = combine(agent, redraft);
+        writeFileSync(draftVerdictFile, "revised");
+        draft = await build();
+        zones = pruneZones(req.workDir, draft.zonesPlaced);
+        report({ stage: "revised", of: "zoned-draft" });
+      }
+      // Said again whether or not it changed, so a listener need only wait for `settled`.
+      announceDraft(draft, true);
+    }
     if (zones.some((z) => !z.fill)) {
       // The zoned draft is the first reveal. It waits here for its zones to be filled.
       if (req.fillZones !== "generate") return finish("draft", draft);
@@ -479,7 +549,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
         draft = await build();
         announceDraft(draft);
       }
-      report({ stage: "review-started" });
+      report({ stage: "review-started", of: "email" });
       // The art director reviews the design while a retoucher inspects the images.
       const [review, inspection] = await Promise.all([
         reviewDraft({
@@ -507,6 +577,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
       if (inspection.agent) agent = combine(agent, inspection.agent);
       report({
         stage: "review-finished",
+        of: "email",
         verdict: reviewed,
         reviewFile,
         imageDefects: inspection.images.length,
@@ -521,7 +592,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
           : zones.some((z) => z.fill?.source === "generated")
             ? "generate"
             : "assets-only";
-      report({ stage: "revision-started" });
+      report({ stage: "revision-started", of: "email" });
       const revision = await designRunner({
         ...designer(revisedAs),
         label: `design:${req.label}:revise`,
@@ -529,7 +600,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
       });
       agent = combine(agent, revision);
       stopIfImagesDown("revise");
-      report({ stage: "revised" });
+      report({ stage: "revised", of: "email" });
     }
   }
   // The final build is ours, not the agent's, so results never depend on its last render.

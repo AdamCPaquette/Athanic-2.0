@@ -70,16 +70,29 @@ const done = (over: Partial<AgentResult> = {}): AgentResult => ({
   ...over,
 });
 
+type Verdict = "send" | "revise";
+
 /**
  * Stands in for the three agents. The designer does what the real one does in a zoned draft:
  * writes a plan, declares two zones with the engine's own command, and writes an email that
- * places them beside the brand's real images.
+ * places them beside the brand's real images. Asked to redraft, it makes one zone shorter.
+ * The art director gives `verdict` on an email and `onDraft` on a zoned draft.
  */
-function fakeAgents(verdict: "send" | "revise" = "revise") {
+function fakeAgents(verdict: Verdict = "revise", onDraft: Verdict = verdict) {
   const tasks: AgentTask[] = [];
   const runner: AgentRunner = async (task) => {
     tasks.push(task);
     if (task.label.endsWith(":revise") && task.label.startsWith("design:")) return done();
+    if (task.label.endsWith(":redraft")) {
+      await declareZone(task.cwd, {
+        id: "skin",
+        label: "Crème on skin",
+        width: 280,
+        height: 280,
+        brief: BRIEF("crème on the back of a hand, nothing else in frame"),
+      });
+      return done({ text: "Made the second picture square." });
+    }
     if (task.label.startsWith("design:")) {
       writeFileSync(path.join(task.cwd, "plan.md"), "# Plan\nA nudge about the jar.");
       if (task.env?.ATHANIC_IMAGERY !== "zones") {
@@ -112,6 +125,10 @@ function fakeAgents(verdict: "send" | "revise" = "revise") {
       });
       writeFileSync(path.join(task.cwd, "email.html"), EMAIL);
       return done({ text: "The idea: a nudge." });
+    }
+    if (task.label.endsWith(":draft")) {
+      writeFileSync(path.join(task.cwd, "review.md"), "1. The second picture should be square.");
+      return done({ text: onDraft });
     }
     if (task.label.startsWith("review:")) {
       writeFileSync(path.join(task.cwd, "review.md"), "1. Hero: bring the jar up 40px.");
@@ -183,15 +200,14 @@ afterEach(() => {
 const stages = (events: DesignProgress[]) => events.map((e) => e.stage);
 
 describe("a zoned first draft", () => {
-  it("stops at the draft, unreviewed, with its zones listed and marked", async () => {
+  it("stops at the draft with its zones listed and marked", async () => {
     const agents = fakeAgents();
     const events: DesignProgress[] = [];
     const result = await designEmail(
-      request({ runner: agents.runner, review: true, onProgress: (e) => events.push(e) }),
+      request({ runner: agents.runner, onProgress: (e) => events.push(e) }),
     );
 
     expect(result.stage).toBe("draft");
-    // Nothing stands between the designer and the first reveal: no review, no retoucher.
     expect(agents.labels()).toEqual(["design:t/case"]);
     expect(stages(events)).toEqual(["started", "plan", "draft"]);
     expect(agents.tasks[0]?.systemPrompt).toContain("This is a zoned first draft");
@@ -203,7 +219,8 @@ describe("a zoned first draft", () => {
     ]);
     expect(readZones(result.workDir).map((z) => z.id)).toEqual(["hero", "skin"]);
     const draft = events.find((e) => e.stage === "draft");
-    expect(draft).toMatchObject({ checksPass: true, zones: result.zones });
+    // With no review asked for, nothing more will happen to the draft: it may be filled.
+    expect(draft).toMatchObject({ checksPass: true, zones: result.zones, settled: true });
 
     const compiled = readFileSync(result.compiledFile, "utf8");
     expect(compiled).toMatch(/<img src="zones\/hero\.png"[^>]*data-zone="hero"/);
@@ -219,6 +236,105 @@ describe("a zoned first draft", () => {
       { id: "hero", label: "Hero: the jar, lid off", width: 600, height: 400, filled: null },
       { id: "skin", label: "Crème on skin", width: 280, height: 350, filled: null },
     ]);
+  });
+
+  it("is revealed first, then reviewed and redrafted before any picture is made", async () => {
+    const agents = fakeAgents();
+    const events: DesignProgress[] = [];
+    // What had run when each draft was announced: the reveal must not wait for the review.
+    const ranBefore: string[][] = [];
+    const result = await designEmail(
+      request({
+        runner: agents.runner,
+        review: true,
+        onProgress: (e) => {
+          events.push(e);
+          if (e.stage === "draft") ranBefore.push(agents.labels());
+        },
+      }),
+    );
+
+    expect(result.stage).toBe("draft");
+    expect(agents.labels()).toEqual([
+      "design:t/case",
+      "review:t/case:draft",
+      "design:t/case:redraft",
+    ]);
+    expect(events.map((e) => ("of" in e ? `${e.stage} ${e.of}` : e.stage))).toEqual([
+      "started",
+      "plan",
+      "draft",
+      "review-started zoned-draft",
+      "review-finished zoned-draft",
+      "revision-started zoned-draft",
+      "revised zoned-draft",
+      "draft",
+    ]);
+    expect(ranBefore[0]).toEqual(["design:t/case"]);
+    const drafts = events.filter((e) => e.stage === "draft");
+    expect(drafts.map((d) => d.settled)).toEqual([false, true]);
+    // The first reveal shows the zone as first briefed, the settled draft as redrawn.
+    expect(drafts.map((d) => d.zones.find((z) => z.id === "skin")?.height)).toEqual([350, 280]);
+    expect(result.zones.map((z) => [z.id, z.height])).toEqual([
+      ["hero", 400],
+      ["skin", 280],
+    ]);
+
+    const review = agents.tasks[1];
+    expect(review?.prompt).toContain("This is a zoned first draft");
+    expect(review?.prompt).toContain("Do not report a zone's placeholder as a defect");
+    const redraft = agents.tasks[2];
+    expect(redraft?.prompt).toContain("their notes are in draft-review.md");
+    expect(redraft?.env).toEqual({ ATHANIC_IMAGERY: "zones" });
+    expect(redraft?.systemPrompt).toContain("This is a zoned first draft");
+    // The notes are kept under their own name: review.md belongs to the review of the email.
+    expect(readFileSync(path.join(result.workDir, "draft-review.md"), "utf8")).toContain("square");
+    expect(existsSync(path.join(result.workDir, "review.md"))).toBe(false);
+    expect(existsSync(path.join(result.workDir, "review.verdict"))).toBe(false);
+
+    // Asked again with nothing filled, the job has nothing new to do and reviews nothing twice.
+    const again: DesignProgress[] = [];
+    await designEmail(
+      request({ runner: agents.runner, review: true, onProgress: (e) => again.push(e) }),
+    );
+    expect(agents.labels()).toHaveLength(3);
+    expect(again.map((e) => [e.stage, e.stage === "draft" && e.settled])).toEqual([
+      ["started", false],
+      ["draft", true],
+    ]);
+  });
+
+  it("is left as drawn when the art director has no notes on it", async () => {
+    const agents = fakeAgents("revise", "send");
+    const events: DesignProgress[] = [];
+    const result = await designEmail(
+      request({ runner: agents.runner, review: true, onProgress: (e) => events.push(e) }),
+    );
+    expect(agents.labels()).toEqual(["design:t/case", "review:t/case:draft"]);
+    expect(stages(events)).toEqual([
+      "started",
+      "plan",
+      "draft",
+      "review-started",
+      "review-finished",
+      "draft",
+    ]);
+    expect(events.at(-1)).toMatchObject({ stage: "draft", settled: true });
+    expect(result.zones.find((z) => z.id === "skin")?.height).toBe(350);
+  });
+
+  it("is not reviewed as a draft once a picture is in it", async () => {
+    const agents = fakeAgents();
+    const req = request({ runner: agents.runner });
+    const { workDir } = await designEmail(req);
+    const upload = path.join(root, "their-photo.jpg");
+    await sharp({ create: { width: 1800, height: 1200, channels: 3, background: "#804020" } })
+      .jpeg()
+      .toFile(upload);
+    await fillZoneFromFile({ workDir, zone: "hero", file: upload });
+    const result = await designEmail({ ...req, review: true });
+    expect(result.stage).toBe("draft");
+    expect(agents.labels()).toEqual(["design:t/case"]);
   });
 
   it("is reviewed and finished once a person has filled every zone", async () => {
@@ -267,11 +383,11 @@ describe("a zoned first draft", () => {
       amendment: "warmer light",
     });
     expect(images.requests).toHaveLength(1);
-    expect(images.requests[0]).toMatchObject({ size: "1232x1536", refs: [] });
-    expect(images.requests[0]?.prompt).toContain("crème being smoothed into a forearm");
+    expect(images.requests[0]).toMatchObject({ size: "1536x1536", refs: [] });
+    expect(images.requests[0]?.prompt).toContain("crème on the back of a hand");
     expect(images.requests[0]?.prompt).toMatch(/differs from the above: warmer light$/);
     const generated = await sharp(path.join(workDir, "images/zone-skin.jpg")).metadata();
-    expect([generated.width, generated.height]).toEqual([560, 700]);
+    expect([generated.width, generated.height]).toEqual([560, 560]);
     // The retoucher looked at the generated fill alone, never at the brand's own photograph.
     const inspection = agents.tasks.at(-1);
     expect(inspection?.label).toBe("inspect:fill:t/case");
@@ -279,19 +395,20 @@ describe("a zoned first draft", () => {
     expect(stages(filled)).toEqual(["zone-filled", "zone-filled"]);
 
     // Called again, the job picks up after the draft: review, one revision, the final build.
+    // The draft was reviewed before its pictures and is not reviewed as a draft again.
     const events: DesignProgress[] = [];
     const final = await designEmail({ ...req, onProgress: (e) => events.push(e) });
     expect(final.stage).toBe("final");
-    expect(stages(events)).toEqual([
+    expect(events.map((e) => ("of" in e ? `${e.stage} ${e.of}` : e.stage))).toEqual([
       "started",
       "draft",
-      "review-started",
-      "review-finished",
-      "revision-started",
-      "revised",
+      "review-started email",
+      "review-finished email",
+      "revision-started email",
+      "revised email",
       "final",
     ]);
-    expect(agents.labels().slice(2)).toEqual([
+    expect(agents.labels().slice(4)).toEqual([
       "review:t/case",
       "inspect:design:t/case",
       "design:t/case:revise",
@@ -416,6 +533,11 @@ describe("a zoned draft that finishes by itself", () => {
       "started",
       "plan",
       "draft",
+      "review-started",
+      "review-finished",
+      "revision-started",
+      "revised",
+      "draft",
       "zone-filled",
       "zone-filled",
       "review-started",
@@ -424,9 +546,12 @@ describe("a zoned draft that finishes by itself", () => {
       "revised",
       "final",
     ]);
-    // The same agents in the same order as a job that generates its images as it goes.
+    // The briefs are reviewed and settled before anything is generated from them. After the
+    // fills come the same agents, in the same order, as a job that generates as it goes.
     expect(agents.labels()).toEqual([
       "design:t/case",
+      "review:t/case:draft",
+      "design:t/case:redraft",
       "review:t/case",
       "inspect:design:t/case",
       "design:t/case:revise",
@@ -435,7 +560,7 @@ describe("a zoned draft that finishes by itself", () => {
     // Each zone is generated once, from its own brief and references, at its own shape.
     expect(images.requests.map((r) => [path.basename(r.out), r.size, r.label])).toEqual([
       ["zone-hero.src.png", "1536x1024", "fill:t/case"],
-      ["zone-skin.src.png", "1232x1536", "fill:t/case"],
+      ["zone-skin.src.png", "1536x1536", "fill:t/case"],
     ]);
     const hero = await sharp(path.join(result.workDir, "images/zone-hero.jpg")).metadata();
     expect([hero.width, hero.height]).toEqual([1200, 800]);
@@ -488,6 +613,18 @@ describe("a zoned draft that finishes by itself", () => {
     );
     expect(result.stage).toBe("final");
     expect(agents.labels()).not.toContain("design:t/case:revise");
+    expect(agents.labels()).not.toContain("design:t/case:redraft");
+  });
+
+  it("goes straight from draft to fills when no review is asked for", async () => {
+    const agents = fakeAgents();
+    const images = fakeGenerator();
+    const result = await designEmail(
+      request({ runner: agents.runner, fillZones: "generate", imageGenerator: images.generate }),
+    );
+    expect(result.stage).toBe("final");
+    expect(agents.labels()).toEqual(["design:t/case"]);
+    expect(images.requests).toHaveLength(2);
   });
 });
 

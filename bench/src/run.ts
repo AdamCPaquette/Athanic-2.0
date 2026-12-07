@@ -59,6 +59,8 @@ export interface Reveal {
   firstRenderMinutes?: number;
   /** When the zoned draft was finished, built and checked. */
   draftMinutes?: number;
+  /** When the art director's notes on the draft had been dealt with, in a reviewed run. */
+  settledMinutes?: number;
   zones: number;
   /** The brand's own images the draft shows. */
   ownImages: number;
@@ -118,6 +120,7 @@ export function revealOf(workDir: string): Reveal {
     const event = events.find((e) => e.stage === stage);
     return event ? event.elapsedMs / 60_000 : undefined;
   };
+  const settled = events.find((e) => e.stage === "draft" && e.settled);
   const manifest = path.join(workDir, "zones.json");
   const zones = existsSync(manifest)
     ? (JSON.parse(readFileSync(manifest, "utf8")) as { zones: { placeholder: string }[] }).zones
@@ -128,6 +131,10 @@ export function revealOf(workDir: string): Reveal {
     planMinutes: minutes("plan"),
     firstRenderMinutes: minutes("render"),
     draftMinutes: minutes("draft"),
+    settledMinutes:
+      settled && settled !== events.find((e) => e.stage === "draft")
+        ? settled.elapsedMs / 60_000
+        : undefined,
     zones: zones.length,
     ownImages: shown.filter((f) => !zones.some((z) => z.placeholder === f)).length,
     resumed: events.some((e) => e.stage === "started" && e.resumed),
@@ -204,7 +211,7 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
       const at = (m: number | undefined) => (m === undefined ? "?" : m.toFixed(1));
       const r = outcome.reveal;
       console.log(
-        `${c.id}: zoned draft — plan at ${at(r.planMinutes)} min, first render at ${at(r.firstRenderMinutes)} min, draft at ${at(r.draftMinutes)} min; ${r.zones} zones, ${r.ownImages} of the brand's own images`,
+        `${c.id}: zoned draft — plan at ${at(r.planMinutes)} min, first render at ${at(r.firstRenderMinutes)} min, draft at ${at(r.draftMinutes)} min${r.settledMinutes === undefined ? "" : `, reviewed and redrafted at ${at(r.settledMinutes)} min`}; ${r.zones} zones, ${r.ownImages} of the brand's own images`,
       );
     }
     console.log(

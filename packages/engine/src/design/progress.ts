@@ -14,21 +14,29 @@ export type DesignEvent =
   | { stage: "render"; round: number; previewFile: string; overview: string }
   /**
    * The designer's own work is done and the email has been built and checked. With image
-   * zones this is the first reveal: layout and copy finished, zones waiting to be filled.
+   * zones this is the first reveal: layout and copy finished, zones waiting to be filled. A
+   * zoned draft that is reviewed is reported twice: as first drawn with `settled` false, then
+   * with `settled` true once the art director's notes on it have been dealt with. Show
+   * whichever came last, and fill zones only once it has settled: until then the designer may
+   * still resize them or rewrite their briefs.
    */
-  | { stage: "draft"; previewFile: string; checksPass: boolean; zones: Zone[] }
+  | { stage: "draft"; previewFile: string; checksPass: boolean; zones: Zone[]; settled: boolean }
   | { stage: "zone-filled"; zone: Zone }
-  | { stage: "review-started" }
+  /** `of` says what is under review: a zoned draft before its pictures, or the whole email. */
+  | { stage: "review-started"; of: Reviewed }
   | {
       stage: "review-finished";
+      of: Reviewed;
       verdict: "send" | "revise";
       reviewFile: string;
       /** Images the retoucher found wrong. */
       imageDefects: number;
     }
-  | { stage: "revision-started" }
-  | { stage: "revised" }
+  | { stage: "revision-started"; of: Reviewed }
+  | { stage: "revised"; of: Reviewed }
   | { stage: "final"; previewFile: string; checksPass: boolean; zones: Zone[] };
+
+export type Reviewed = "zoned-draft" | "email";
 
 export type DesignProgress = DesignEvent & {
   at: string;
