@@ -232,6 +232,23 @@ export async function judgeRun(
   let seatUsd = kept.length ? (earlier?.seatUsd ?? 0) : 0;
   const judgements: CaseJudgement[] = [...kept];
   const queue = cases.filter((c) => !kept.some((j) => j.id === c.id));
+  const summarise = (): JudgeSummary => {
+    const sorted = [...judgements].sort((x, y) => x.id.localeCompare(y.id));
+    const n = Math.max(1, sorted.length);
+    return {
+      run,
+      against,
+      at: new Date().toISOString(),
+      cases: sorted,
+      wins: sorted.filter((j) => j.outcome === "win").length,
+      ties: sorted.filter((j) => j.outcome === "tie").length,
+      losses: sorted.filter((j) => j.outcome === "loss").length,
+      parity: sorted.filter((j) => j.outcome !== "loss").length / n,
+      preference: sorted.reduce((t, j) => t + j.score, 0) / n,
+      passesAsReal: sorted.reduce((t, j) => t + j.candidatePassesAsReal, 0) / n,
+      seatUsd,
+    };
+  };
   const worker = async () => {
     for (let c = queue.shift(); c; c = queue.shift()) {
       const opponentFile =
@@ -269,25 +286,13 @@ export async function judgeRun(
         candidateDefects: [...first.verdict.a_defects, ...second.verdict.b_defects],
       };
       judgements.push(judgement);
+      // Saved after every case, so a judge that is cut off keeps the cases it finished.
+      writeFileSync(summaryFile, JSON.stringify(summarise(), null, 2));
       console.log(`${c.id} vs ${against}: ${judgement.outcome} (${judgement.verdicts.join(", ")})`);
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
-  judgements.sort((x, y) => x.id.localeCompare(y.id));
-  const n = Math.max(1, judgements.length);
-  const summary: JudgeSummary = {
-    run,
-    against,
-    at: new Date().toISOString(),
-    cases: judgements,
-    wins: judgements.filter((j) => j.outcome === "win").length,
-    ties: judgements.filter((j) => j.outcome === "tie").length,
-    losses: judgements.filter((j) => j.outcome === "loss").length,
-    parity: judgements.filter((j) => j.outcome !== "loss").length / n,
-    preference: judgements.reduce((s, j) => s + j.score, 0) / n,
-    passesAsReal: judgements.reduce((s, j) => s + j.candidatePassesAsReal, 0) / n,
-    seatUsd,
-  };
+  const summary = summarise();
   writeFileSync(summaryFile, JSON.stringify(summary, null, 2));
   const { cases: _cases, ...row } = summary;
   appendFileSync(

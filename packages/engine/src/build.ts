@@ -5,12 +5,18 @@ import { type CheckReport, checkEmail } from "./check/index.ts";
 import { compileEmail, previewPersonalisation } from "./compile/index.ts";
 import { assembleEmail, type EmailSpec } from "./library/assemble.ts";
 import { renderEmail, type ViewportRender } from "./render/screenshot.ts";
+import { readZones } from "./zones/manifest.ts";
+import { markZones, zoneFindings } from "./zones/markup.ts";
 
 export interface BuildOutput {
   compiledFile: string;
+  /** The compiled email as a subscriber with no data sees it: what was drawn and checked. */
+  previewFile: string;
   renders: ViewportRender[];
   report: CheckReport;
   bytes: number;
+  /** The ids of the image zones the email shows, filled or not. */
+  zonesPlaced: string[];
 }
 
 /** Where a working directory keeps its section library, if it has one. */
@@ -47,6 +53,15 @@ export async function buildEmail(source: string, outDir = "render"): Promise<Bui
     await writeFile(markup, assembled.html);
   }
   const compiled = await compileEmail(markup);
+  // An email drafted with image zones gets each one marked, so an app can find and target it.
+  const zones = readZones(dir);
+  let zonesPlaced: string[] = [];
+  if (zones.length) {
+    const marked = markZones(compiled.html, zones);
+    compiled.html = marked.html;
+    compiled.bytes = Buffer.byteLength(marked.html, "utf8");
+    zonesPlaced = marked.placed;
+  }
   // The compiled file sits beside the source so relative image paths keep working.
   const compiledFile = path.join(dir, `${name}.compiled.html`);
   await writeFile(compiledFile, compiled.html);
@@ -65,6 +80,17 @@ export async function buildEmail(source: string, outDir = "render"): Promise<Bui
   );
   report.pass = report.pass && assemblyProblems.length === 0;
   await mkdir(outDir, { recursive: true });
+  if (zones.length) {
+    const found = zoneFindings(zones, zonesPlaced, renders);
+    report.findings.push(...found);
+    report.pass = report.pass && found.every((f) => f.severity !== "fail");
+    // Where each zone is drawn at each width, for drawing over a screenshot of the email.
+    const boxes = renders.flatMap((r) =>
+      r.metrics.zones.map((z) => ({ viewport: r.viewport.name, ...z })),
+    );
+    await writeFile(path.join(outDir, "zones.json"), JSON.stringify(boxes, null, 2));
+  }
+  // Written last: its arrival tells a watcher that this render is complete.
   await writeFile(path.join(outDir, "checks.json"), JSON.stringify(report, null, 2));
-  return { compiledFile, renders, report, bytes: compiled.bytes };
+  return { compiledFile, previewFile, renders, report, bytes: compiled.bytes, zonesPlaced };
 }

@@ -150,3 +150,54 @@ Built for round two: a model per seat (`--designer-model`, `--reviewer-model`, `
 
 Known gaps, to close before any real user: the database connects as the owner without forced row-level security; foreign keys do not carry the organisation; the address guard does not pin the resolved address; agents run with shell tools and inherit API keys inside the worker, so they need a sandbox. **Not verified:** the Dockerfiles have never been built, the Railway configuration has never been applied, and storage has not been run against a real bucket.
 
+## 2026-12-07 — With only the brand's own images, emails pass as real more often and lose their campaign idea
+
+The twelve cohort 2 campaigns were designed again in hybrid mode with image generation switched off (`--imagery assets-only`), so every picture is one the brand already had.
+
+| Run | Judge: win / level / behind | At parity | Passes as the brand's own | Images billed per email | Minutes per email | Image flaws left |
+|---|---|---|---|---|---|---|
+| Generated imagery (`c2-hybrid`) | 2 / 5 / 5 | 58% | 54% | $0.53 | 14.3 | 6 |
+| Brand's own images only (`c2-assets`) | 0 / 8 / 4 | 67% | 79% | $0.00 | 11.9 | 0 |
+
+Seat value per email is the same ($5.35 and $5.12): the designer and reviewers do as much work either way.
+
+Reading the pairs: the own-images emails look like the brand, because the photography is the brand's, and nothing in them is untrue to the product. What they lose is the picture made for the campaign. Mejuri's sale email with generated imagery had a hero built around the idea of stacking; with own images it has a product shot and a headline. That is why both wins disappear while a loss (Liquid Death, where generated photography was too polished for the brand) becomes level.
+
+This supports the staged reveal the founder chose: a draft built from the brand's real photographs is already close to parity, and generated imagery is worth its cost where it carries the campaign's idea, not where a product photo would do. Image zones should therefore be few and reserved for concept imagery. The judge's numbers are provisional as always; the founder has not reviewed this run.
+
+## 2026-12-07 — Products come from the store's public catalogue; facts are checked by code, and the check warns, it does not vouch
+
+**Route.** Shopify's Storefront API answers without a token on the brand's own public domain. Tried live on the twelve benchmark brands: nine work directly (44 to 7,930 products), one is not on Shopify (Patagonia), one refuses automated requests (Aesop), and one is headless and publishes almost nothing to that channel (Huel). Price, compare-at price, availability, variants, image addresses with dimensions, collections and tags all come back. Stock counts, metafields, unpublished products and other markets' prices do not, and would need the merchant to install an app. `/products.json` is not used. Shopify's agent endpoint needs a published agent profile and only searches, so it cannot give a full catalogue; it is not depended on. A snapshot is one dated file, capped at 10,000 products, best-sellers first.
+
+**Recommendation.** Plain code narrows the catalogue to 60 candidates by matching the brief's words, then one call to the smallest model picks and gives a reason for each. Median 6.4 seconds, all under 10, on a busy seat. From a one-line brief it recommends every product the brief names (18 of 18) and 9 of 24 it does not, so the user's choice is a real step and not a formality. Larger models did no better.
+
+**Fact check.** Code extracts every product name, price, discount, code, date, shipping threshold and link and matches each to the catalogue or the brief. A model only reads product names the catalogue does not know and never sees the catalogue, so it cannot vouch for anything. A claim the catalogue contradicts fails the email; a claim nothing confirms is a warning for a person.
+
+- On 108 emails already designed: 13 claims per email, 6 unverified in all. Read by hand: 4 were a real defect (a dead link in one brand's saved footer section) and 2 were the checker's mistake.
+- Those emails barely test it, because benchmark briefs spell out every fact. So false facts were planted: 6 in each of 35 emails, on a sample the check was never tuned on. It flagged 201 of 210. Of the 9 it passed, 7 turned out to be true in the catalogue and 2 were an invented variant of a real product.
+- An independent read of 35 emails found 99 facts; the check had extracted 87. Most of the rest were perks stated in prose ("a sticker in every order").
+
+**What it can be called.** "These things could not be confirmed, look at them", not "every fact is verified". Known holes: a false offer that equals a real price passes; an invented variant of a real product can pass; perks in prose and text baked into images are not read; other currencies are not checked. With a short brief most facts would verify only through the confirmed product list, and that path is not yet wired into the designer.
+
+**Next.** The designer should place product facts by reference to the confirmed list (name, price, link, photo resolved at compile) and never type them, with this check as the backstop for whatever is typed anyway.
+
+## 2026-12-07 — Zoned first drafts: the reveal comes at about five minutes, not one, and review happens after it
+
+**What was built.** A third imagery setting, `zones`. The designer places the brand's own photos and logo as normal images and declares an image zone wherever it would have generated: exact size, a label, a brief to generate from later, where live text sits over it, and which brand assets to use as references. Zones live in `zones.json` and are marked in the HTML with `data-zone`, each with a labelled placeholder in a brand tone, so the email renders and passes the floor checks. A zone is filled from an uploaded file (cropped to the zone around a focal point, refused when too small) or by generating from its brief with an optional amendment; every fill rebuilds and re-checks the email. Filling every zone by generation finishes the job unattended. `designEmail` reports stages through a callback.
+
+**Timing, measured on six cases on a busy seat** (minutes from start):
+
+| Designer of the draft | Plan | Zoned draft | Seat value per draft |
+|---|---|---|---|
+| Opus 5.5 | 2.0–3.1 | 4.7–6.8 (median about 5.5) | $2.26 |
+| Sonnet 5.5 | 1.1–2.0 | 2.2–3.8 (median about 2.9) | $0.64 |
+
+Today's first draft with generated images arrives at 6–9 minutes and the finished email at 11–18. So zones bring the first reveal forward by about three minutes on Opus, and to about three minutes in all on Sonnet. Nearly half the time to a draft is studying the brand and planning, which is the same work for every email of a brand and could be done once.
+
+**Where review sits.** After the reveal, twice. The draft is shown the moment it exists. The art director then reviews the zoned draft and the designer redrafts once; the usual review, retoucher and revision still run on the filled email. The reason for the first review: the art director asked for changes on 6 of 6 zoned drafts, mostly to zone briefs and sizes, which cost nothing to change before a picture exists and mean remade images afterwards. The redraft settles 4–9 minutes after the reveal.
+
+**A rule that came out of it.** Logo and headlines stay live text over a zone. In one redraft the designer moved them into the zone's picture, so the draft lost its logo and no uploaded photo could have brought it back. Both prompts now forbid it.
+
+**How the drafts read.** With real product photos in place a zoned draft reads as a designed email: finished type, copy, buttons, product grid, a hero zone under a live headline. With no brand photos to place (Patagonia in the benchmark) it reads close to a wireframe. So the staged reveal depends on the product photos from the store. Where the campaign idea lives in the hero picture, the draft cannot show it yet. Sonnet's drafts are the same kind of thing with thinner ideas.
+
+**Not verified.** Generating into a zone has only run against a stand-in generator, including the size limits assumed for the image service. The review and revision of a filled email have not run with real agents. Nothing yet stops a zone being filled while the redraft is still changing it. Open: a zone flag for "the brand must supply this, never generate" (a named model, a credited photographer), which the art director asked for twice.

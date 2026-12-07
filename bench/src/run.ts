@@ -1,7 +1,8 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   type DesignMode,
+  type DesignProgress,
   designEmail,
   type Imagery,
   ImagesUnavailable,
@@ -24,7 +25,7 @@ export interface RunOptions {
   reviewerModel?: string;
   /** Model for the retoucher alone. */
   inspectorModel?: string;
-  /** `assets-only` forbids generated images. */
+  /** `assets-only` forbids generated images; `zones` stops at the zoned first draft. */
   imagery?: Imagery;
   /** Stop a designer stage once it has cost this much. */
   designerBudgetUsd?: number;
@@ -46,6 +47,25 @@ export interface CaseOutcome {
   /** Generated images in the final email that the retoucher still found wrong. */
   imageDefects?: number;
   minutes?: number;
+  /** What a zoned draft measured: how soon there was something to show, and what it holds. */
+  reveal?: Reveal;
+}
+
+/** The first reveal of a zoned draft. Minutes are wall-clock, from the start of the job. */
+export interface Reveal {
+  /** When the designer's plan was written. */
+  planMinutes?: number;
+  /** When the designer first rendered the email, before its own critique. */
+  firstRenderMinutes?: number;
+  /** When the zoned draft was finished, built and checked. */
+  draftMinutes?: number;
+  /** When the art director's notes on the draft had been dealt with, in a reviewed run. */
+  settledMinutes?: number;
+  zones: number;
+  /** The brand's own images the draft shows. */
+  ownImages: number;
+  /** The job was interrupted and resumed, so its minutes do not describe one clean run. */
+  resumed: boolean;
 }
 
 export interface RunSummary {
@@ -70,6 +90,55 @@ interface StoredResult {
   images: number;
   imageDefects?: { file: string }[];
   durationMs: number;
+  imagery?: Imagery;
+  zones?: { id: string }[];
+}
+
+const PROGRESS_FILE = "progress.jsonl";
+
+/** The local image files a compiled email shows, each once. */
+export function imagesShown(html: string): string[] {
+  const found = html.matchAll(
+    /(?:src|background)=["']([^"']+)["']|url\(\s*["']?([^"')]+?)["']?\s*\)/g,
+  );
+  const files = [...found]
+    .map((m) => (m[1] ?? m[2] ?? "").replace(/^\.\//, ""))
+    .filter((f) => /\.(png|jpe?g|webp|gif)$/i.test(f) && !/^(https?:|data:|\/\/)/.test(f));
+  return [...new Set(files)].sort();
+}
+
+/** Reads what a zoned draft's progress log and compiled email say about its first reveal. */
+export function revealOf(workDir: string): Reveal {
+  const logFile = path.join(workDir, PROGRESS_FILE);
+  const events = existsSync(logFile)
+    ? readFileSync(logFile, "utf8")
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => JSON.parse(line) as DesignProgress)
+    : [];
+  const minutes = (stage: DesignProgress["stage"]) => {
+    const event = events.find((e) => e.stage === stage);
+    return event ? event.elapsedMs / 60_000 : undefined;
+  };
+  const settled = events.find((e) => e.stage === "draft" && e.settled);
+  const manifest = path.join(workDir, "zones.json");
+  const zones = existsSync(manifest)
+    ? (JSON.parse(readFileSync(manifest, "utf8")) as { zones: { placeholder: string }[] }).zones
+    : [];
+  const compiled = path.join(workDir, "email.compiled.html");
+  const shown = existsSync(compiled) ? imagesShown(readFileSync(compiled, "utf8")) : [];
+  return {
+    planMinutes: minutes("plan"),
+    firstRenderMinutes: minutes("render"),
+    draftMinutes: minutes("draft"),
+    settledMinutes:
+      settled && settled !== events.find((e) => e.stage === "draft")
+        ? settled.elapsedMs / 60_000
+        : undefined,
+    zones: zones.length,
+    ownImages: shown.filter((f) => !zones.some((z) => z.placeholder === f)).length,
+    resumed: events.some((e) => e.stage === "started" && e.resumed),
+  };
 }
 
 export const runDir = (name: string) => path.join(RUNS_DIR, name);
@@ -87,8 +156,9 @@ function gitCommit(): string {
   }
 }
 
-function outcomeFrom(id: string, r: StoredResult): CaseOutcome {
+function outcomeFrom(id: string, r: StoredResult, workDir: string): CaseOutcome {
   return {
+    ...(r.imagery === "zones" ? { reveal: revealOf(workDir) } : {}),
     id,
     ok: true,
     checksPass: r.checksPass,
@@ -106,7 +176,7 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
   const resultFile = path.join(workDir, "result.json");
   // A finished case is kept, so an interrupted run resumes instead of paying twice.
   if (existsSync(resultFile)) {
-    return outcomeFrom(c.id, JSON.parse(readFileSync(resultFile, "utf8")) as StoredResult);
+    return outcomeFrom(c.id, JSON.parse(readFileSync(resultFile, "utf8")) as StoredResult, workDir);
   }
   try {
     await designEmail({
@@ -126,8 +196,24 @@ async function runCase(c: BenchCase, opts: RunOptions): Promise<CaseOutcome> {
       imagery: opts.imagery,
       designerBudgetUsd: opts.designerBudgetUsd,
       effort: opts.effort,
+      // Each stage is logged as it happens, which is how the first reveal is timed.
+      onProgress: (event) => {
+        mkdirSync(workDir, { recursive: true });
+        appendFileSync(path.join(workDir, PROGRESS_FILE), `${JSON.stringify(event)}\n`);
+      },
     });
-    const outcome = outcomeFrom(c.id, JSON.parse(readFileSync(resultFile, "utf8")) as StoredResult);
+    const outcome = outcomeFrom(
+      c.id,
+      JSON.parse(readFileSync(resultFile, "utf8")) as StoredResult,
+      workDir,
+    );
+    if (outcome.reveal) {
+      const at = (m: number | undefined) => (m === undefined ? "?" : m.toFixed(1));
+      const r = outcome.reveal;
+      console.log(
+        `${c.id}: zoned draft — plan at ${at(r.planMinutes)} min, first render at ${at(r.firstRenderMinutes)} min, draft at ${at(r.draftMinutes)} min${r.settledMinutes === undefined ? "" : `, reviewed and redrafted at ${at(r.settledMinutes)} min`}; ${r.zones} zones, ${r.ownImages} of the brand's own images`,
+      );
+    }
     console.log(
       `${c.id}: ${outcome.checksPass ? "checks pass" : `${outcome.failing} checks failing`} — $${outcome.seatUsd?.toFixed(2)} seat value, $${outcome.imageUsd?.toFixed(2)} images (${outcome.images}), ${outcome.imageDefects} image defects left, ${outcome.minutes?.toFixed(1)} min`,
     );

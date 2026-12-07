@@ -20,6 +20,8 @@ export interface ImageRequest {
   /** Final pixel width after downscaling. Twice the displayed width is enough. */
   width?: number;
   model?: string;
+  /** Names the job in the spend ledger, for a caller that is not an agent's command. */
+  label?: string;
 }
 
 export interface ImageResult {
@@ -42,8 +44,12 @@ export class ImageServiceDown extends Error {}
  */
 export const IMAGE_SERVICE_DOWN_FILE = "image-service-down.txt";
 
-/** Whether a job may have images generated for it, or must use the brand's own alone. */
-export type Imagery = "generate" | "assets-only";
+/**
+ * How a job gets its images. `generate` makes them, `assets-only` uses the brand's own alone,
+ * and `zones` places the brand's own and leaves a sized, briefed zone wherever an image would
+ * have been generated, to be filled after the draft has been seen.
+ */
+export type Imagery = "generate" | "assets-only" | "zones";
 
 /** Carries a job's imagery setting to the commands its designer runs. */
 export const IMAGERY_ENV = "ATHANIC_IMAGERY";
@@ -159,6 +165,11 @@ async function callOpenAi(
 /** Generates one image, or returns the cached result for an identical request. */
 export async function generateImage(req: ImageRequest): Promise<ImageResult> {
   // Checked before the cache: an image generated for another job is still a generated image.
+  if (process.env[IMAGERY_ENV] === "zones") {
+    throw new ImagesNotAllowed(
+      "No image is generated while this email is being drafted. This is a rule of the job, not a fault, so do not try again. Wherever you would generate an image, place an image zone with `athanic zone` and brief it; it is filled after the draft has been seen.",
+    );
+  }
   if (process.env[IMAGERY_ENV] === "assets-only") {
     throw new ImagesNotAllowed(
       "No image can be generated for this job: it may use only the brand's own images, the files in assets/ and brand/assets/. This is a rule of the job, not a fault, so do not try again. Use those images whole, or cut a different framing from one with `athanic crop`, and plan the email around them.",
@@ -182,7 +193,7 @@ export async function generateImage(req: ImageRequest): Promise<ImageResult> {
     await writeFile(cacheFile, Buffer.from(b64, "base64"));
     usd = estimateUsd(usage);
     // The runner names the job in ATHANIC_LABEL so concurrent designs can be costed apart.
-    const job = process.env.ATHANIC_LABEL ?? "manual";
+    const job = req.label ?? process.env.ATHANIC_LABEL ?? "manual";
     recordSpend({ kind: "image", model, usd, label: `${job}|${path.basename(req.out)}` });
   }
 

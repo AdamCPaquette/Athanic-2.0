@@ -28,6 +28,8 @@ export interface DomMetrics {
     naturalWidth: number;
   }[];
   links: { text: string; href: string | null; width: number; height: number }[];
+  /** Where each image zone is drawn, in CSS pixels from the top left of the page. */
+  zones: { id: string; tag: string; x: number; y: number; width: number; height: number }[];
   text: TextSample[];
   fontsLoaded: string[];
 }
@@ -142,6 +144,17 @@ export async function measureDom(page: Page): Promise<DomMetrics> {
             height: Math.round(r.height),
           };
         }),
+      zones: Array.from(document.querySelectorAll("[data-zone]")).map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          id: el.getAttribute("data-zone") ?? "",
+          tag: el.tagName.toLowerCase(),
+          x: Math.round(r.left + window.scrollX),
+          y: Math.round(r.top + window.scrollY),
+          width: Math.round(r.width),
+          height: Math.round(r.height),
+        };
+      }),
       text,
       fontsLoaded: Array.from(document.fonts)
         .filter((f) => f.status === "loaded")

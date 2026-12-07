@@ -13,6 +13,10 @@ Work done while the founder reviews the designer bake-off. Nothing here is deplo
 - **Reviewer finding:** Sonnet 5.5 is too erratic to replace Opus as retoucher; as art director it needs a full run to judge.
 - **Review page** now takes a rank order on five axes (overall, on brand, layout, imagery, copy) as well as the parity call.
 - **A prep step fails loudly** when its agent says the source material is wrong.
+- **Products:** catalogue intake from a Shopify store with no access needed (nine of twelve benchmark brands), a product recommendation in about six seconds, and a product-fact check that flagged 201 of 210 planted false facts. Not yet wired into the designer.
+- **Imagery finding:** with only the brand's own images, emails pass as the brand's own more often (79% against 54%) and cost nothing in images, but lose the picture made for the campaign.
+- **Zoned first drafts:** the designer leaves image zones where it would have generated; a zone is filled by upload or by generating from its brief; the job reports its stages as it goes. First reveal at about 5.5 minutes with Opus and about 3 with Sonnet, against 11–18 for a finished email. Generating into a zone is untested against the live image service.
+- **`main` exists** and CI runs on GitHub.
 
 ## V0 continued — mode settled, model bake-off round one run (2026-12-02)
 
