@@ -170,9 +170,10 @@ export function placeholderSvg(zone: ZoneSpec): string {
   // Too small to carry words legibly: the tone alone holds the space.
   if (w < 200 || h < 56) return svg(w, h, parts);
   if (zone.overlay) {
-    // Live text sits over this zone, so the label keeps to the bottom edge, out of its way.
+    // Live text sits over this zone, so the label keeps to the bottom edge, out of its way,
+    // and to the middle of it, where a background cropped to a narrow phone still shows it.
     parts.push(
-      `<text x="24" y="${h - 22}" font-size="${Math.min(size, 20)}" ${font} opacity="0.8">${label} · ${dims}</text>`,
+      `<text x="${w / 2}" y="${h - 22}" text-anchor="middle" font-size="${Math.min(size, 20)}" ${font} opacity="0.8">${label} · ${dims}</text>`,
     );
     return svg(w, h, parts);
   }
