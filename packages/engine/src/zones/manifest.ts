@@ -221,13 +221,18 @@ export async function declareZone(workDir: string, spec: ZoneSpec): Promise<Zone
       `Zone "${spec.id}" is already filled, so its size and brief are settled. Give a new zone a different id.`,
     );
   }
+  // Designers answer the option even when nothing overlays the image: "none: the headline
+  // sits outside the picture". That is no overlay, and must not be briefed or drawn as one.
+  const overlay = /^(none|no|n\/a)\b/i.test(spec.overlay?.trim() ?? "none")
+    ? undefined
+    : spec.overlay?.trim();
   const zone: Zone = {
     id: spec.id,
     label: spec.label.trim(),
     width: spec.width,
     height: spec.height,
     brief: spec.brief.trim(),
-    ...(spec.overlay?.trim() ? { overlay: spec.overlay.trim() } : {}),
+    ...(overlay ? { overlay } : {}),
     refs: spec.refs ?? [],
     ...(spec.transparent ? { transparent: true } : {}),
     tone: spec.tone ?? DEFAULT_TONE,

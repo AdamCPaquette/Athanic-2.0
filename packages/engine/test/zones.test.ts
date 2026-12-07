@@ -154,6 +154,16 @@ describe("declaring a zone", () => {
     expect(await pixel(path.join(d, "zones/hero.png"), 2, 2)).toEqual([0xf3, 0xd9, 0xd2]);
   });
 
+  it("takes an overlay that says there is none as no overlay", async () => {
+    const d = dir();
+    const made = await declareZone(d, spec({ overlay: "none: the headline sits outside it" }));
+    expect(made.overlay).toBeUndefined();
+    expect((await declareZone(d, spec({ id: "b", overlay: " " }))).overlay).toBeUndefined();
+    expect((await declareZone(d, spec({ id: "c", overlay: "Nothing below 400px" }))).overlay).toBe(
+      "Nothing below 400px",
+    );
+  });
+
   it("replaces a zone declared again, and keeps the others", async () => {
     const d = dir();
     await declareZone(d, spec());
