@@ -26,3 +26,4 @@
 {"run":"bake-deepseek","against":"real","at":"2026-12-02T10:15:07.104Z","wins":0,"ties":5,"losses":1,"parity":0.8333333333333334,"preference":0.375,"passesAsReal":0.75,"seatUsd":1.5967902,"n":6,"judge":3}
 {"run":"bake-kimi","against":"real","at":"2026-12-02T10:21:01.851Z","wins":0,"ties":3,"losses":3,"parity":0.5,"preference":0.22916666666666666,"passesAsReal":0.5833333333333334,"seatUsd":1.5831865999999997,"n":6,"judge":3}
 {"run":"bake-neon","against":"real","at":"2026-12-02T10:30:26.776Z","wins":0,"ties":4,"losses":2,"parity":0.6666666666666666,"preference":0.3958333333333333,"passesAsReal":0.5833333333333334,"seatUsd":1.6062506,"n":6,"judge":3}
+{"run":"c2-assets","against":"real","at":"2026-12-07T00:40:26.931Z","wins":0,"ties":8,"losses":4,"parity":0.6666666666666666,"preference":0.3125,"passesAsReal":0.7916666666666666,"seatUsd":3.0133654,"n":12,"judge":3}
