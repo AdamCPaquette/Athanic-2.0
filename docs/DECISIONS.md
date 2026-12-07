@@ -150,3 +150,18 @@ Built for round two: a model per seat (`--designer-model`, `--reviewer-model`, `
 
 Known gaps, to close before any real user: the database connects as the owner without forced row-level security; foreign keys do not carry the organisation; the address guard does not pin the resolved address; agents run with shell tools and inherit API keys inside the worker, so they need a sandbox. **Not verified:** the Dockerfiles have never been built, the Railway configuration has never been applied, and storage has not been run against a real bucket.
 
+## 2026-12-07 — With only the brand's own images, emails pass as real more often and lose their campaign idea
+
+The twelve cohort 2 campaigns were designed again in hybrid mode with image generation switched off (`--imagery assets-only`), so every picture is one the brand already had.
+
+| Run | Judge: win / level / behind | At parity | Passes as the brand's own | Images billed per email | Minutes per email | Image flaws left |
+|---|---|---|---|---|---|---|
+| Generated imagery (`c2-hybrid`) | 2 / 5 / 5 | 58% | 54% | $0.53 | 14.3 | 6 |
+| Brand's own images only (`c2-assets`) | 0 / 8 / 4 | 67% | 79% | $0.00 | 11.9 | 0 |
+
+Seat value per email is the same ($5.35 and $5.12): the designer and reviewers do as much work either way.
+
+Reading the pairs: the own-images emails look like the brand, because the photography is the brand's, and nothing in them is untrue to the product. What they lose is the picture made for the campaign. Mejuri's sale email with generated imagery had a hero built around the idea of stacking; with own images it has a product shot and a headline. That is why both wins disappear while a loss (Liquid Death, where generated photography was too polished for the brand) becomes level.
+
+This supports the staged reveal the founder chose: a draft built from the brand's real photographs is already close to parity, and generated imagery is worth its cost where it carries the campaign's idea, not where a product photo would do. Image zones should therefore be few and reserved for concept imagery. The judge's numbers are provisional as always; the founder has not reviewed this run.
+
