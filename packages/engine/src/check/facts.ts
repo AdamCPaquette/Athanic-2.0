@@ -1,0 +1,822 @@
+import * as cheerio from "cheerio";
+import { type Catalog, type CatalogProduct, formatMoney } from "../catalog/catalog.ts";
+import { familyName, fold, STOPWORDS, words } from "../catalog/text.ts";
+import type { Finding } from "./index.ts";
+
+/** A tag in the parsed email. Cheerio does not export the type by name. */
+type Element = Extract<ReturnType<cheerio.CheerioAPI>[number], { tagName: string }>;
+
+/**
+ * The product-fact check. Everything an email says that a customer could hold the brand to
+ * (which product, what price, how much off, what code, until when, where a link goes) is
+ * pulled out of the HTML and looked up in the two places a true fact can come from: the
+ * store's catalogue and the brief the user wrote. A claim found in neither is unverified.
+ *
+ * Extraction and lookup are both plain code. A model may suggest extra product names to look
+ * up (`names`), but no model ever decides that a claim is true: a model that invented an
+ * offer would vouch for it just as readily.
+ */
+
+export type ClaimKind =
+  | "product"
+  | "price"
+  | "was-price"
+  | "percent-off"
+  | "amount-off"
+  | "code"
+  | "date"
+  | "shipping"
+  | "threshold"
+  | "offer"
+  | "link";
+
+export interface FactClaim {
+  kind: ClaimKind;
+  /** The claim as the email words it. */
+  text: string;
+  status: "catalogue" | "brief" | "unverified";
+  /** What it matched, or why nothing did. */
+  evidence: string;
+  /** Set when a source that should know says otherwise: the catalogue lists another price. */
+  conflict?: string;
+  where: {
+    /** A CSS path to the element, for linking a finding to its place in the email. */
+    selector: string;
+    /** The words around the claim. */
+    context: string;
+    source: "text" | "image alt" | "link";
+  };
+}
+
+export interface FactReport {
+  claims: FactClaim[];
+  findings: Finding[];
+}
+
+export interface FactRequest {
+  /** The finished, compiled email. */
+  html: string;
+  catalog: Catalog;
+  /** The brief as the user wrote it. */
+  brief: string;
+  /**
+   * Product names someone (a model, usually) read in the email, exactly as written. The
+   * code finds names the catalogue or the brief knows; this is how a name neither of them
+   * knows gets noticed at all.
+   */
+  names?: string[];
+}
+
+// ---------------------------------------------------------------------------------------
+// The email as blocks of text, each tied to its element.
+
+const INLINE = new Set(
+  `a abbr b big br code del em font i img ins label mark nobr s small span strike strong sub
+   sup time u wbr`.split(/\s+/),
+);
+const STRUCK = new Set(["s", "del", "strike"]);
+/** Wrapped around struck-through text so a "was" price is still known once text is flat. */
+const STRUCK_OPEN = "\ue000";
+const STRUCK_CLOSE = "\ue001";
+
+const MARKS = /[\ue000\ue001]/g;
+
+interface Block {
+  text: string;
+  el: Element;
+  /** Position in reading order. */
+  order: number;
+  source: FactClaim["where"]["source"];
+}
+
+const isStruck = (el: Element) =>
+  STRUCK.has(el.tagName) || /line-through/i.test(el.attribs.style ?? "");
+
+/** The text an element shows directly: its own words and those of inline children. */
+function inlineText(el: Element): string {
+  let out = "";
+  for (const node of el.children) {
+    if (node.type === "text") out += node.data;
+    else if (node.type === "tag") {
+      if (node.tagName === "br") out += " ";
+      // A block inside this one is read on its own; the break keeps their words apart.
+      else if (!INLINE.has(node.tagName)) out += "\n";
+      else if (isStruck(node)) out += `${STRUCK_OPEN}${inlineText(node)}${STRUCK_CLOSE}`;
+      else out += inlineText(node);
+    }
+  }
+  return out;
+}
+
+/** Zero-width characters and soft hyphens: preheader padding, not words. */
+const INVISIBLE = /\u200b|\u200c|\u200d|\ufeff|\u034f|\u00ad/g;
+
+const tidy = (text: string) =>
+  text
+    .replace(INVISIBLE, "")
+    .replace(/[ \t\u00a0]+/g, " ")
+    .trim();
+
+function cssPath(el: Element): string {
+  const steps: string[] = [];
+  for (let node: Element | null = el; node && node.tagName !== "html"; ) {
+    const parent: Element | null = node.parent?.type === "tag" ? (node.parent as Element) : null;
+    if (node.tagName === "body" || !parent) {
+      steps.unshift(node.tagName);
+      break;
+    }
+    const twins = parent.children.filter(
+      (c) => c.type === "tag" && (c as Element).tagName === node?.tagName,
+    );
+    const nth = twins.length > 1 ? `:nth-of-type(${twins.indexOf(node) + 1})` : "";
+    steps.unshift(`${node.tagName}${nth}`);
+    node = parent;
+  }
+  return steps.join(" > ");
+}
+
+function readBlocks($: cheerio.CheerioAPI): Block[] {
+  const blocks: Block[] = [];
+  const add = (text: string, el: Element, source: Block["source"]) => {
+    const clean = tidy(text);
+    // Template tags are filled in by the sending platform, not written by the designer.
+    if (clean && !/^\{\{.*\}\}$/.test(clean)) {
+      blocks.push({ text: clean, el, order: blocks.length, source });
+    }
+  };
+  $("body *").each((_, el) => {
+    if (el.tagName === "style" || el.tagName === "script" || el.tagName === "title") return;
+    if (el.tagName === "img") add(el.attribs.alt ?? "", el, "image alt");
+    if (INLINE.has(el.tagName)) return;
+    for (const run of inlineText(el).split("\n")) add(run, el, "text");
+  });
+  return blocks;
+}
+
+/** Every piece of text the email carries, in reading order, image alt text included. */
+export function emailText(html: string): string[] {
+  return readBlocks(cheerio.load(html)).map((block) => block.text.replace(MARKS, ""));
+}
+
+// ---------------------------------------------------------------------------------------
+// Product names: what the catalogue calls things, and how an email's wording is matched.
+
+const GENDER = new Set(["men", "mens", "women", "womens", "kid", "kids", "unisex", "the"]);
+const key = (list: string[]) => list.join(" ");
+
+interface NameIndex {
+  /** A name an email could use (full title, family, family without "Men's") to its listings. */
+  byName: Map<string, CatalogProduct[]>;
+  /** The longest name, in words. */
+  longest: number;
+  /** Words that describe a listing without naming a different product: colours, sizes, types. */
+  descriptors: Set<string>;
+  /** Each listing's words, for names that leave words out. */
+  titles: { product: CatalogProduct; words: Set<string> }[];
+}
+
+function indexNames(catalog: Catalog): NameIndex {
+  const byName = new Map<string, CatalogProduct[]>();
+  const descriptors = new Set<string>([...STOPWORDS, ...GENDER]);
+  const titles: NameIndex["titles"] = [];
+  let longest = 1;
+  const put = (name: string[], product: CatalogProduct) => {
+    if (!name.length || name.every((w) => STOPWORDS.has(w) || GENDER.has(w))) return;
+    const list = byName.get(key(name));
+    if (!list) byName.set(key(name), [product]);
+    else if (!list.includes(product)) list.push(product);
+    longest = Math.max(longest, name.length);
+  };
+  for (const product of catalog.products) {
+    const full = words(product.title);
+    const family = words(familyName(product.title));
+    put(full, product);
+    put(family, product);
+    put(
+      family.filter((w) => !GENDER.has(w)),
+      product,
+    );
+    titles.push({ product, words: new Set(full) });
+    for (const word of full.slice(family.length)) descriptors.add(word);
+    for (const word of words(product.type ?? "")) descriptors.add(word);
+    for (const option of product.options) {
+      for (const word of words(option.values.join(" "))) descriptors.add(word);
+    }
+  }
+  return { byName, longest, descriptors, titles };
+}
+
+/** The listings a name refers to, or none. `how` says how sure the match is. */
+function matchName(
+  name: string,
+  index: NameIndex,
+): { products: CatalogProduct[]; how: "exact" | "with details" | "shortened" } | null {
+  const said = words(name);
+  const exact = index.byName.get(key(said));
+  if (exact) return { products: exact, how: "exact" };
+  // The catalogue's name with a colour, size or type around it: "Varsity in Parchment".
+  for (let length = Math.min(index.longest, said.length - 1); length >= 1; length--) {
+    for (let start = 0; start + length <= said.length; start++) {
+      const found = index.byName.get(key(said.slice(start, start + length)));
+      if (!found) continue;
+      const rest = [...said.slice(0, start), ...said.slice(start + length)];
+      if (rest.every((w) => index.descriptors.has(w))) {
+        return { products: found, how: "with details" };
+      }
+    }
+  }
+  // The catalogue's name with words left out: "Cruiser Slip On" for "Canvas Cruiser Slip On".
+  const content = said.filter((w) => !STOPWORDS.has(w) && !GENDER.has(w));
+  if (!content.length) return null;
+  const shortened = index.titles.filter((t) => content.every((w) => t.words.has(w)));
+  return shortened.length ? { products: shortened.map((t) => t.product), how: "shortened" } : null;
+}
+
+interface Mention {
+  /** The words as the email has them. */
+  text: string;
+  products: CatalogProduct[];
+  block: Block;
+}
+
+/** Every place a block uses a name the catalogue knows, longest name first, no overlaps. */
+function catalogueMentions(block: Block, index: NameIndex): Mention[] {
+  const raw = block.text.replace(MARKS, " ").split(/\s+/);
+  // Each folded word remembers which written word it came from, to quote the email exactly.
+  const folded: { word: string; at: number }[] = [];
+  raw.forEach((written, at) => {
+    for (const word of words(written)) folded.push({ word, at });
+  });
+  const mentions: Mention[] = [];
+  const used = new Set<number>();
+  for (let length = Math.min(index.longest, folded.length); length >= 1; length--) {
+    for (let start = 0; start + length <= folded.length; start++) {
+      const span = folded.slice(start, start + length);
+      if (span.some((_, i) => used.has(start + i))) continue;
+      const products = index.byName.get(key(span.map((s) => s.word)));
+      if (!products) continue;
+      // A one-word name is only a name when it is written as one: "Sizzle", not "sizzle".
+      const first = raw[span[0]?.at ?? 0] ?? "";
+      if (length === 1 && !/^[^a-z]*[A-Z0-9]/.test(first)) continue;
+      span.forEach((_, i) => {
+        used.add(start + i);
+      });
+      const text = raw.slice(span[0]?.at ?? 0, (span.at(-1)?.at ?? 0) + 1).join(" ");
+      mentions.push({ text: text.replace(/^[^\w“"']+|[^\w”"'’]+$/g, ""), products, block });
+    }
+  }
+  return mentions;
+}
+
+// ---------------------------------------------------------------------------------------
+// What the brief says.
+
+interface BriefFacts {
+  folded: string;
+  /** Every amount of money the brief mentions. */
+  amounts: Set<number>;
+  percents: Set<number>;
+  /** Month and day, as "5-12". */
+  dates: Set<string>;
+  /** Addresses as host and path, without "www.", a trailing slash or a query. */
+  links: Set<string>;
+  /** The words of each line, for names the brief words differently. */
+  lines: Set<string>[];
+}
+
+const MONEY = /(?<![\w.])([$£€])\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?(?!\d)/g;
+const amountOf = (match: RegExpMatchArray) =>
+  Number(`${(match[2] ?? "").replace(/,/g, "")}${match[3] ?? ""}`);
+
+const PERCENT = /(\d{1,3}(?:\.\d+)?)\s?%/g;
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTH_NAME =
+  "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+/** "May 12", "May 1–3", "Dec. 12th". */
+const MONTH_DAY = new RegExp(
+  `\\b${MONTH_NAME}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:\\s?[-–—]\\s?(\\d{1,2})(?:st|nd|rd|th)?)?\\b`,
+  "gi",
+);
+/** "12 May", "3rd of December". */
+const DAY_MONTH = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH_NAME}\\b`, "gi");
+/** "5/12" or "5/12/26"; never "24/7" or a fraction, which fail the month and day test. */
+const NUMERIC_DATE = /(?<![\d/])(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?(?![\d/])/g;
+
+interface DateMention {
+  text: string;
+  days: string[];
+}
+
+function datesIn(text: string): DateMention[] {
+  const found: DateMention[] = [];
+  const month = (name: string) => MONTHS.indexOf(name.slice(0, 3).toLowerCase()) + 1;
+  for (const m of text.matchAll(MONTH_DAY)) {
+    const days = [m[2], m[3]].filter((d): d is string => !!d && Number(d) >= 1 && Number(d) <= 31);
+    if (days.length) {
+      found.push({ text: m[0], days: days.map((d) => `${month(m[1] ?? "")}-${Number(d)}`) });
+    }
+  }
+  for (const m of text.matchAll(DAY_MONTH)) {
+    if (Number(m[1]) >= 1 && Number(m[1]) <= 31) {
+      found.push({ text: m[0], days: [`${month(m[2] ?? "")}-${Number(m[1])}`] });
+    }
+  }
+  for (const m of text.matchAll(NUMERIC_DATE)) {
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    if (a >= 1 && a <= 12 && b >= 1 && b <= 31 && !(a === 24 && b === 7)) {
+      found.push({ text: m[0], days: [`${a}-${b}`] });
+    }
+  }
+  return found;
+}
+
+function linkKey(href: string): string | null {
+  try {
+    const url = new URL(href);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return `${url.host.replace(/^www\./, "")}${url.pathname.replace(/\/+$/, "")}`.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function readBrief(brief: string): BriefFacts {
+  const links = new Set<string>();
+  for (const [href] of brief.matchAll(/https?:\/\/[^\s)>\]|"'`]+/g)) {
+    const link = linkKey(href.replace(/[.,;:]+$/, ""));
+    if (link) links.add(link);
+  }
+  return {
+    folded: ` ${fold(brief)} `,
+    amounts: new Set([...brief.matchAll(MONEY)].map(amountOf)),
+    percents: new Set([...brief.matchAll(PERCENT)].map((m) => Number(m[1]))),
+    dates: new Set(datesIn(brief).flatMap((d) => d.days)),
+    links,
+    lines: brief.split("\n").map((line) => new Set(words(line))),
+  };
+}
+
+/** True when the brief has these words, in this order, as whole words. */
+const briefSays = (brief: BriefFacts, phrase: string) => {
+  const folded = fold(phrase);
+  return folded.length > 0 && brief.folded.includes(` ${folded} `);
+};
+
+/**
+ * True when the brief names this product. The brief may word it differently ("Varsity Strap,
+ * colourway Burlwood" for "Varsity Strap in Burlwood"), so every word of the name on one
+ * line of the brief is enough.
+ */
+function briefNames(brief: BriefFacts, name: string): boolean {
+  if (briefSays(brief, name)) return true;
+  const content = words(name).filter((w) => !STOPWORDS.has(w));
+  return content.length >= 2 && brief.lines.some((line) => content.every((w) => line.has(w)));
+}
+
+// ---------------------------------------------------------------------------------------
+// The claims an email makes, found by pattern.
+
+/** A discount percentage, not "100% cotton": the number must be said to come off something. */
+const PERCENT_OFF =
+  /(?:(?:save|take|get|enjoy|extra|additional|up to)\s+(?:up to\s+|an?\s+(?:extra\s+)?)?(\d{1,3}(?:\.\d+)?)\s?%(?:\s+off)?|(\d{1,3}(?:\.\d+)?)\s?%\s+(?:off|discount|savings?))/gi;
+
+/** A code is written in capitals: "code SUMMER20", "use WELCOME at checkout". */
+const CODES = [
+  /\b(?:code|coupon|promo)\b(?:\s+(?:is|of))?\s*[:\-–—]?\s*["“'‘]?([A-Z0-9][A-Z0-9_-]{2,24})\b/g,
+  /\b(?:use|enter|apply|with)\s+["“'‘]?([A-Z0-9][A-Z0-9_-]{3,24})["”'’]?\s+(?:at|in|during)\s+(?:the\s+)?(?:checkout|cart)/g,
+];
+/** Capitalised words that follow "code" without being one. */
+const NOT_CODES = new Set(["AT", "IN", "FOR", "AND", "THE", "TO", "IS", "ON", "APPLIED", "NEEDED"]);
+
+const SHIPPING =
+  /\bfree\s+(?:(?:standard|express|ground|expedited|2-day|two-day|u\.?s\.?|domestic|international)\s+)*(?:shipping|delivery|returns)\b|\bships?\s+free\b/gi;
+
+const OFFERS: [RegExp, string][] = [
+  [/\bbuy\s+(?:one|two|\d+)\W+get\s+(?:one|two|\d+)\b[^.!?]{0,20}|\bbogo\b/gi, "buy-and-get offer"],
+  [/\bhalf\s+(?:off|price)\b/gi, "half-price offer"],
+  [/\bfree\s+gifts?\b|\bgifts?\s+with\s+(?:every\s+|any\s+)?(?:purchase|order)\b/gi, "free gift"],
+  [/\bfree\s+samples?\b/gi, "free sample"],
+  [/\b(\d+)\s+for\s+[$£€]\s?\d+/gi, "multi-buy price"],
+];
+
+/**
+ * Words that tie a moment to the offer; a weekday or "tonight" alone is not a deadline, and
+ * neither is "from Monday to Sunday".
+ */
+const DEADLINE =
+  /\b(?:ends?|ending|until|through|thru|by|before|starts?|starting|only|last (?:day|chance)|expires?|deadline|closes?)\b/i;
+const MOMENTS =
+  /\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tonight|midnight|tomorrow|today|this weekend|\d{1,2}(?::\d{2})?\s?(?:am|pm)(?:\s?[A-Z]{2,4})?|\d+\s+(?:hours?|days?))\b/gi;
+
+interface Found {
+  kind: ClaimKind;
+  text: string;
+  start: number;
+  end: number;
+  amount?: number;
+  /** For a date: the days it names. */
+  days?: string[];
+}
+
+const sentenceAround = (text: string, start: number, end: number) => {
+  const from = Math.max(text.lastIndexOf(".", start - 1), text.lastIndexOf("!", start - 1)) + 1;
+  const stops = [text.indexOf(". ", end), text.indexOf("! ", end)].filter((i) => i >= 0);
+  return text.slice(from, stops.length ? Math.min(...stops) : text.length);
+};
+
+function patternClaims(text: string): Found[] {
+  const found: Found[] = [];
+  const taken = (start: number, end: number) => found.some((f) => start < f.end && end > f.start);
+  const add = (f: Found) => {
+    if (!taken(f.start, f.end)) found.push(f);
+  };
+  const at = (m: RegExpMatchArray) => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length });
+
+  for (const m of text.matchAll(SHIPPING)) {
+    // "Free shipping on orders over $75": the amount belongs to this claim, not to a product.
+    const { start, end } = at(m);
+    const tail = text.slice(end, end + 60);
+    const threshold = tail.match(/^[^.!?$£€]{0,40}?[$£€]\s?(\d[\d,]*(?:\.\d{1,2})?)\+?/);
+    const lead = text.slice(Math.max(0, start - 30), start).match(/[$£€]\s?(\d[\d,]*)\+?\W+$/);
+    add({
+      kind: "shipping",
+      text: `${m[0]}${threshold ? threshold[0] : ""}`,
+      start: lead ? start - lead[0].length : start,
+      end: end + (threshold ? threshold[0].length : 0),
+      amount: threshold
+        ? Number((threshold[1] ?? "").replace(/,/g, ""))
+        : lead
+          ? Number((lead[1] ?? "").replace(/,/g, ""))
+          : undefined,
+    });
+  }
+  for (const [pattern] of OFFERS) {
+    for (const m of text.matchAll(pattern)) add({ kind: "offer", text: m[0].trim(), ...at(m) });
+  }
+  for (const m of text.matchAll(PERCENT_OFF)) {
+    add({ kind: "percent-off", text: m[0], ...at(m), amount: Number(m[1] ?? m[2]) });
+  }
+  for (const pattern of CODES) {
+    for (const m of text.matchAll(pattern)) {
+      const code = m[1] ?? "";
+      if (NOT_CODES.has(code) || !/[A-Z]/.test(code)) continue;
+      const start = (m.index ?? 0) + m[0].indexOf(code);
+      add({ kind: "code", text: code, start, end: start + code.length });
+    }
+  }
+  for (const m of text.matchAll(MONEY)) {
+    const { start, end } = at(m);
+    const before = text.slice(Math.max(0, start - 28), start);
+    const after = text.slice(end, end + 24);
+    const struck = text.lastIndexOf(STRUCK_OPEN, start) > text.lastIndexOf(STRUCK_CLOSE, start);
+    const kind: ClaimKind =
+      /^\s*(?:off|savings?)\b/i.test(after) ||
+      /\b(?:save|saves|saving|take)\s+(?:up to\s+)?$/i.test(before)
+        ? "amount-off"
+        : /^\s?(?:\+|and up|or more|and over|minimum)/i.test(after) ||
+            /\b(?:orders?|purchases?|spend|spending|subtotals?)\s+(?:of|over|above|totall?ing)?\s*$/i.test(
+              before,
+            )
+          ? "threshold"
+          : struck ||
+              /\b(?:was|were|reg(?:ular(?:ly)?)?|orig(?:inal(?:ly)?)?|compare at|rrp|msrp|valued? at|worth)\.?:?\s*$/i.test(
+                before,
+              )
+            ? "was-price"
+            : "price";
+    add({ kind, text: m[0], start, end, amount: amountOf(m) });
+  }
+  for (const d of datesIn(text)) {
+    const start = text.indexOf(d.text);
+    add({ kind: "date", text: d.text, start, end: start + d.text.length, days: d.days });
+  }
+  for (const m of text.matchAll(MOMENTS)) {
+    const { start, end } = at(m);
+    if (DEADLINE.test(sentenceAround(text, start, end)))
+      add({ kind: "date", text: m[0], start, end });
+  }
+  return found.sort((a, b) => a.start - b.start);
+}
+
+// ---------------------------------------------------------------------------------------
+// Looking each claim up.
+
+const same = (a: number, b: number) => Math.abs(a - b) < 0.005;
+
+/** The current and "was" prices of a set of listings, for saying what the catalogue has. */
+function priceList(products: CatalogProduct[]): { now: number[]; was: number[]; currency: string } {
+  const variants = products.flatMap((p) => p.variants);
+  const distinct = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
+  return {
+    now: distinct(variants.map((v) => v.price)),
+    was: distinct(variants.flatMap((v) => (v.compareAtPrice ? [v.compareAtPrice] : []))),
+    currency: variants[0]?.currency ?? "USD",
+  };
+}
+
+const quoteRange = (values: number[], currency: string) =>
+  values.length === 0
+    ? "none"
+    : values.length <= 3
+      ? values.map((v) => formatMoney(v, currency)).join(", ")
+      : `${formatMoney(values[0] ?? 0, currency)} to ${formatMoney(values.at(-1) ?? 0, currency)}`;
+
+const named = (products: CatalogProduct[]) => {
+  const families = [...new Set(products.map((p) => familyName(p.title)))];
+  return families.length <= 2
+    ? families.join(" or ")
+    : `${families[0]} and ${families.length - 1} more`;
+};
+
+type Verdict = Pick<FactClaim, "status" | "evidence" | "conflict">;
+
+function checkMoney(found: Found, near: CatalogProduct[], brief: BriefFacts): Verdict {
+  const amount = found.amount ?? 0;
+  const prices = priceList(near);
+  const inBrief = brief.amounts.has(amount);
+  if (found.kind === "amount-off") {
+    const saving = near
+      .flatMap((p) => p.variants)
+      .some((v) => v.compareAtPrice && same(v.compareAtPrice - v.price, amount));
+    if (saving) return { status: "catalogue", evidence: `the saving on ${named(near)}` };
+    return inBrief
+      ? { status: "brief", evidence: "the brief gives this amount" }
+      : { status: "unverified", evidence: "no such saving in the catalogue or the brief" };
+  }
+  const wanted = found.kind === "was-price" ? prices.was : prices.now;
+  if (near.length && wanted.some((p) => same(p, amount))) {
+    return { status: "catalogue", evidence: `${named(near)} in the catalogue` };
+  }
+  // A full price shown for a product the store has since marked down, or the reverse.
+  const other = found.kind === "was-price" ? prices.now : prices.was;
+  const swapped = near.length > 0 && other.some((p) => same(p, amount));
+  const oneProduct = new Set(near.map((p) => fold(familyName(p.title)))).size === 1;
+  const listed = oneProduct
+    ? `the catalogue lists ${named(near)} at ${quoteRange(prices.now, prices.currency)}${prices.was.length ? `, was ${quoteRange(prices.was, prices.currency)}` : ""}`
+    : undefined;
+  if (inBrief)
+    return { status: "brief", evidence: "the brief gives this amount", conflict: listed };
+  return {
+    status: "unverified",
+    evidence: swapped
+      ? `the catalogue has this as the ${found.kind === "was-price" ? "current" : "earlier"} price of ${named(near)}`
+      : near.length
+        ? "not a price of the products it sits with, and not in the brief"
+        : "no product nearby to check it against, and not in the brief",
+    conflict: listed,
+  };
+}
+
+function checkPercent(found: Found, near: CatalogProduct[], brief: BriefFacts): Verdict {
+  const percent = found.amount ?? 0;
+  if (brief.percents.has(percent))
+    return { status: "brief", evidence: "the brief gives this discount" };
+  const markdown = near
+    .flatMap((p) => p.variants)
+    .some(
+      (v) =>
+        v.compareAtPrice &&
+        Math.abs(((v.compareAtPrice - v.price) / v.compareAtPrice) * 100 - percent) <= 1,
+    );
+  return markdown
+    ? { status: "catalogue", evidence: `the markdown on ${named(near)}` }
+    : { status: "unverified", evidence: "no such discount in the brief or on the products nearby" };
+}
+
+/** A store address, sorted into what it points at. */
+function checkLink(href: string, catalog: Catalog, brief: BriefFacts): Verdict | null {
+  const link = linkKey(href);
+  if (!link) return null;
+  const url = new URL(href);
+  const host = url.host.replace(/^www\./, "");
+  const ours = [catalog.store.host, catalog.store.apiHost].some(
+    (h) => h.replace(/^www\./, "") === host,
+  );
+  const product = url.pathname.match(/\/products\/([^/?#]+)/)?.[1];
+  const collection = url.pathname.match(/\/collections\/([^/?#]+)/)?.[1];
+  const home = url.pathname.replace(/\/+$/, "") === "";
+  // Only addresses that stand for a product, a range or the shop are product facts. Whether
+  // a help page or a social profile resolves is the link check's business.
+  if (!product && !(ours && (collection || home))) return null;
+  if (ours && product) {
+    const listing = catalog.products.find((p) => p.handle === decodeURIComponent(product));
+    if (listing) {
+      return {
+        status: "catalogue",
+        evidence: `${listing.title}${listing.available ? "" : " (sold out in the catalogue)"}`,
+      };
+    }
+  }
+  if (ours && !product && collection && catalog.collections.some((c) => c.handle === collection)) {
+    return { status: "catalogue", evidence: "a collection in the store" };
+  }
+  if (home) return { status: "catalogue", evidence: "the store's home page" };
+  if (brief.links.has(link)) return { status: "brief", evidence: "the brief gives this address" };
+  return {
+    status: "unverified",
+    evidence: product
+      ? "no product at this address in the catalogue, and the brief does not give it"
+      : "no collection at this address in the store, and the brief does not give it",
+  };
+}
+
+const RULE: Record<ClaimKind, string> = {
+  product: "fact-product",
+  price: "fact-price",
+  "was-price": "fact-price",
+  "percent-off": "fact-discount",
+  "amount-off": "fact-discount",
+  code: "fact-code",
+  date: "fact-date",
+  shipping: "fact-shipping",
+  threshold: "fact-shipping",
+  offer: "fact-offer",
+  link: "fact-link",
+};
+
+const LABEL: Record<ClaimKind, string> = {
+  product: "Product name",
+  price: "Price",
+  "was-price": "Earlier price",
+  "percent-off": "Discount",
+  "amount-off": "Saving",
+  code: "Discount code",
+  date: "Date",
+  shipping: "Shipping offer",
+  threshold: "Order minimum",
+  offer: "Offer",
+  link: "Link",
+};
+
+/**
+ * Checks every product fact in an email against the catalogue snapshot and the brief.
+ *
+ * A price is checked against the products it sits with: the listings named or linked in the
+ * smallest part of the email that holds both. Checking it against the whole catalogue would
+ * verify almost any round number in a store of a few hundred products.
+ *
+ * Out of reach: words that are part of a picture. Image alt text is read, the pixels are not.
+ */
+export function checkFacts(req: FactRequest): FactReport {
+  const $ = cheerio.load(req.html);
+  const blocks = readBlocks($);
+  const index = indexNames(req.catalog);
+  const brief = readBrief(req.brief);
+  const claims: FactClaim[] = [];
+  const where = (block: Block, source = block.source): FactClaim["where"] => ({
+    selector: cssPath(block.el),
+    context: block.text.replace(MARKS, "").slice(0, 140),
+    source,
+  });
+
+  // Which products each part of the email is about: by name in its text, or by link.
+  const about = new Map<Element, Set<CatalogProduct>>();
+  const tie = (el: Element, products: CatalogProduct[]) => {
+    for (let node: Element | null = el; node; ) {
+      const set = about.get(node) ?? new Set<CatalogProduct>();
+      for (const product of products) set.add(product);
+      about.set(node, set);
+      node = node.parent?.type === "tag" ? (node.parent as Element) : null;
+    }
+  };
+  const nearby = (el: Element): CatalogProduct[] => {
+    for (let node: Element | null = el; node; ) {
+      const set = about.get(node);
+      if (set?.size) return [...set];
+      node = node.parent?.type === "tag" ? (node.parent as Element) : null;
+    }
+    return [];
+  };
+
+  // Links first: a product link says what its part of the email is about.
+  const linked = new Set<string>();
+  $("a[href], area[href]").each((_, el) => {
+    const href = (el.attribs.href ?? "").trim();
+    const verdict = checkLink(href, req.catalog, brief);
+    if (!verdict) return;
+    const handle = href.match(/\/products\/([^/?#]+)/)?.[1];
+    const listing = handle && req.catalog.products.find((p) => p.handle === handle);
+    if (listing) tie(el, [listing]);
+    // The same address on a picture, a name and a button is one claim, placed at the first.
+    if (linked.has(href)) return;
+    linked.add(href);
+    claims.push({
+      kind: "link",
+      text: href,
+      ...verdict,
+      where: {
+        selector: cssPath(el),
+        context: tidy($(el).text()).slice(0, 140) || tidy($(el).find("img").attr("alt") ?? ""),
+        source: "link",
+      },
+    });
+  });
+
+  // Names the catalogue knows.
+  const mentioned = new Set<string>();
+  for (const block of blocks) {
+    for (const mention of catalogueMentions(block, index)) {
+      tie(block.el, mention.products);
+      mentioned.add(fold(mention.text));
+      claims.push({
+        kind: "product",
+        text: mention.text,
+        status: "catalogue",
+        evidence: `${named(mention.products)} in the catalogue`,
+        where: where(block),
+      });
+    }
+  }
+
+  // Names someone read in the email that the pass above did not recognise.
+  for (const name of new Set((req.names ?? []).map((n) => n.trim()).filter(Boolean))) {
+    if (mentioned.has(fold(name))) continue;
+    const folded = fold(name);
+    const block = blocks.find((b) => ` ${fold(b.text)} `.includes(` ${folded} `));
+    // A name that is not in the email was misread; there is nothing to point a finding at.
+    if (!block) continue;
+    const match = matchName(name, index);
+    if (match) tie(block.el, match.products);
+    // The catalogue's own name with its own colour or size added says nothing the pass
+    // above has not already recorded.
+    const addsDetail = [...mentioned].some((known) => ` ${folded} `.includes(` ${known} `));
+    if (match?.how === "with details" && addsDetail) continue;
+    // A shortened name is the weakest catalogue match, so the brief is asked first.
+    const verdict: Verdict =
+      match && match.how !== "shortened"
+        ? { status: "catalogue", evidence: `${named(match.products)} in the catalogue` }
+        : briefNames(brief, name)
+          ? { status: "brief", evidence: "the brief names it" }
+          : match
+            ? { status: "catalogue", evidence: `short for ${named(match.products)}` }
+            : {
+                status: "unverified",
+                evidence: "no product of this name in the catalogue or the brief",
+              };
+    claims.push({ kind: "product", text: name, ...verdict, where: where(block) });
+  }
+
+  for (const block of blocks) {
+    for (const found of patternClaims(block.text)) {
+      const near = nearby(block.el);
+      let verdict: Verdict;
+      if (found.kind === "price" || found.kind === "was-price" || found.kind === "amount-off") {
+        verdict = checkMoney(found, near, brief);
+      } else if (found.kind === "threshold") {
+        verdict = brief.amounts.has(found.amount ?? 0)
+          ? { status: "brief", evidence: "the brief gives this amount" }
+          : { status: "unverified", evidence: "the brief gives no such order minimum" };
+      } else if (found.kind === "percent-off") {
+        verdict = checkPercent(found, near, brief);
+      } else if (found.kind === "code") {
+        verdict = briefSays(brief, found.text)
+          ? { status: "brief", evidence: "the brief gives this code" }
+          : { status: "unverified", evidence: "the brief gives no such code" };
+      } else if (found.kind === "date") {
+        const known = found.days
+          ? found.days.every((d) => brief.dates.has(d))
+          : briefSays(brief, found.text);
+        verdict = known
+          ? { status: "brief", evidence: "the brief gives this date" }
+          : { status: "unverified", evidence: "the brief gives no such date" };
+      } else if (found.kind === "shipping") {
+        const offered = /free (shipping|delivery|returns)|ships? free/.test(brief.folded);
+        const threshold = found.amount === undefined || brief.amounts.has(found.amount);
+        verdict =
+          offered && threshold
+            ? { status: "brief", evidence: "the brief gives this offer" }
+            : {
+                status: "unverified",
+                evidence: offered
+                  ? "the brief offers free shipping but not at this amount"
+                  : "the brief does not offer it",
+              };
+      } else {
+        verdict = briefSays(brief, found.text)
+          ? { status: "brief", evidence: "the brief gives this offer" }
+          : { status: "unverified", evidence: "the brief gives no such offer" };
+      }
+      claims.push({
+        kind: found.kind,
+        text: found.text.replace(MARKS, ""),
+        ...verdict,
+        where: where(block),
+      });
+    }
+  }
+
+  const findings = new Map<string, Finding>();
+  for (const claim of claims) {
+    if (claim.status !== "unverified") continue;
+    const message = `${LABEL[claim.kind]} "${claim.text}" is unverified: ${claim.evidence}${claim.conflict ? `; ${claim.conflict}` : ""}. Near "${claim.where.context.slice(0, 70)}".`;
+    // A claim the catalogue contradicts is a defect; one nothing confirms may only be missing
+    // from the brief, so it is put to the user rather than blocking.
+    findings.set(message, {
+      rule: RULE[claim.kind],
+      severity: claim.conflict ? "fail" : "warn",
+      message,
+    });
+  }
+  return { claims, findings: [...findings.values()] };
+}

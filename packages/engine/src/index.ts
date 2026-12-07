@@ -7,7 +7,44 @@ export {
   runWithClaudeCli,
 } from "./agent/runner.ts";
 export { type BuildOutput, buildEmail } from "./build.ts";
+// Store catalogue, product recommendation and the product-fact check.
+export {
+  type Catalog,
+  type CatalogImage,
+  type CatalogProduct,
+  type CatalogVariant,
+  formatMoney,
+  priceRange,
+  readCatalog,
+  writeCatalog,
+} from "./catalog/catalog.ts";
+export {
+  type Candidate,
+  DEFAULT_RECOMMEND_MODEL,
+  narrowCatalog,
+  type RecommendedProduct,
+  type RecommendRequest,
+  type RecommendResult,
+  recommendProducts,
+} from "./catalog/recommend.ts";
+export {
+  type CatalogRequest,
+  DEFAULT_MAX_PRODUCTS,
+  fetchCatalog,
+  findStore,
+  NotAShopifyStore,
+  StoreRefused,
+} from "./catalog/shopify.ts";
 export { checkClients } from "./check/clients/index.ts";
+export { type NamesRequest, readProductNames } from "./check/fact-names.ts";
+export {
+  type ClaimKind,
+  checkFacts,
+  emailText,
+  type FactClaim,
+  type FactReport,
+  type FactRequest,
+} from "./check/facts.ts";
 export { type CheckReport, checkEmail, type Finding } from "./check/index.ts";
 export {
   type CompileResult,

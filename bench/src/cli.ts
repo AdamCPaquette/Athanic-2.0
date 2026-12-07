@@ -9,6 +9,7 @@ import { grabPage } from "./grab.ts";
 import { agreement, judgeRun } from "./judge.ts";
 import { stockLibraries } from "./library.ts";
 import { prep } from "./prep.ts";
+import { benchFacts, benchRecommend, fetchCatalogs } from "./products.ts";
 import { replay } from "./replay.ts";
 import { buildReview } from "./review.ts";
 import { runBench } from "./run.ts";
@@ -48,6 +49,16 @@ const USAGE = `bench <command>
                               Rate how consistent each brand's two emails are with each other.
   review <run>                Build the blind review page: generated beside real, sides shuffled.
   grab <url> <dir>            Save a public page's screenshot, images, text, fonts and colours.
+  catalog [brand...] [--again]
+                              Snapshot each brand's Shopify catalogue into bench/catalogs.
+  recommend [--cases a,b] [--model id] [--brief rough|full] [--concurrency n]
+                              Recommend products for each case's brief and compare the picks
+                              with what the brand's real email featured. A rough brief is the
+                              campaign line and goal only, as a user would type it.
+  facts [--runs a,b] [--cases a,b] [--names] [--model id] [--runs-dir dir] [--concurrency n]
+                              Check the product facts in every designed email whose brand
+                              has a catalogue snapshot. --names has a model read each email
+                              for product names first. Claims are written to bench/catalogs.
 `;
 
 async function main(): Promise<void> {
@@ -64,6 +75,53 @@ async function main(): Promise<void> {
   if (command === "prep" && rest[0]) return prep(rest[0], rest.slice(1));
   if (command === "library") return stockLibraries(rest);
   if (command === "grab" && rest[0] && rest[1]) return grabPage(rest[0], rest[1]);
+  if (command === "catalog") {
+    return fetchCatalogs(
+      rest.filter((r) => r !== "--again"),
+      rest.includes("--again"),
+    );
+  }
+  if (command === "recommend") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        cases: { type: "string" },
+        model: { type: "string" },
+        brief: { type: "string", default: "rough" },
+        concurrency: { type: "string" },
+      },
+    });
+    if (values.brief !== "full" && values.brief !== "rough") {
+      throw new Error("--brief is full or rough");
+    }
+    return benchRecommend({
+      cases: values.cases?.split(","),
+      model: values.model,
+      brief: values.brief,
+      concurrency: values.concurrency ? Number(values.concurrency) : undefined,
+    });
+  }
+  if (command === "facts") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        "runs-dir": { type: "string" },
+        runs: { type: "string" },
+        cases: { type: "string" },
+        names: { type: "boolean", default: false },
+        model: { type: "string" },
+        concurrency: { type: "string" },
+      },
+    });
+    return benchFacts({
+      runsDir: values["runs-dir"],
+      runs: values.runs?.split(","),
+      cases: values.cases?.split(","),
+      names: values.names,
+      model: values.model,
+      concurrency: values.concurrency ? Number(values.concurrency) : undefined,
+    });
+  }
   if (command === "run") {
     const { values } = parseArgs({
       args: rest,
