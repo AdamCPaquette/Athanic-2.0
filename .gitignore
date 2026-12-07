@@ -17,3 +17,6 @@ bench/brands/*/judge/
 .data/
 next-env.d.ts
 *.tsbuildinfo
+
+# Store catalogue snapshots: third-party material, fetched on demand.
+bench/catalogs/
