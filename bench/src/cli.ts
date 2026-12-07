@@ -4,6 +4,7 @@ import type { DesignMode, Imagery, Medium } from "@athanic/engine";
 import { indexAssets, restoreAssets } from "./assets.ts";
 import { buildComparison, modeArms, parseArm } from "./compare.ts";
 import { rateConsistency } from "./consistency.ts";
+import { extractionAudit, injectionTrial } from "./fact-trials.ts";
 import { fetchBrands } from "./fetch.ts";
 import { grabPage } from "./grab.ts";
 import { agreement, judgeRun } from "./judge.ts";
@@ -59,6 +60,13 @@ const USAGE = `bench <command>
                               Check the product facts in every designed email whose brand
                               has a catalogue snapshot. --names has a model read each email
                               for product names first. Claims are written to bench/catalogs.
+  facts-inject [--count n] [--offset n] [--runs a,b] [--cases a,b] [--runs-dir dir]
+                              Have a model write false product facts into a sample of the
+                              designed emails and count how many the fact check flags.
+  facts-audit [--count n] [--offset n] [--runs a,b] [--cases a,b] [--runs-dir dir]
+                              Have a model list every price, discount, code, date and offer in
+                              a sample of the designed emails and show what the check's own
+                              reading missed.
 `;
 
 async function main(): Promise<void> {
@@ -98,6 +106,28 @@ async function main(): Promise<void> {
       cases: values.cases?.split(","),
       model: values.model,
       brief: values.brief,
+      concurrency: values.concurrency ? Number(values.concurrency) : undefined,
+    });
+  }
+  if (command === "facts-inject" || command === "facts-audit") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        "runs-dir": { type: "string" },
+        runs: { type: "string" },
+        cases: { type: "string" },
+        count: { type: "string" },
+        offset: { type: "string" },
+        concurrency: { type: "string" },
+      },
+    });
+    const trial = command === "facts-inject" ? injectionTrial : extractionAudit;
+    return trial({
+      runsDir: values["runs-dir"],
+      runs: values.runs?.split(","),
+      cases: values.cases?.split(","),
+      count: values.count ? Number(values.count) : undefined,
+      offset: values.offset ? Number(values.offset) : undefined,
       concurrency: values.concurrency ? Number(values.concurrency) : undefined,
     });
   }

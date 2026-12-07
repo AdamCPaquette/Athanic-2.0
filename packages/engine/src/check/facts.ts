@@ -44,7 +44,7 @@ export interface FactClaim {
     selector: string;
     /** The words around the claim. */
     context: string;
-    source: "text" | "image alt" | "link";
+    source: "text" | "image alt" | "image lettering" | "link";
   };
 }
 
@@ -65,6 +65,12 @@ export interface FactRequest {
    * knows gets noticed at all.
    */
   names?: string[];
+  /**
+   * Words that are part of a picture, as someone who looked at it transcribed them. The HTML
+   * cannot show these; whoever inspects the images supplies them, keyed by the `src` the
+   * email uses.
+   */
+  lettering?: { src: string; lines: string[] }[];
 }
 
 // ---------------------------------------------------------------------------------------
@@ -135,7 +141,7 @@ function cssPath(el: Element): string {
   return steps.join(" > ");
 }
 
-function readBlocks($: cheerio.CheerioAPI): Block[] {
+function readBlocks($: cheerio.CheerioAPI, lettering: FactRequest["lettering"] = []): Block[] {
   const blocks: Block[] = [];
   const add = (text: string, el: Element, source: Block["source"]) => {
     const clean = tidy(text);
@@ -146,7 +152,13 @@ function readBlocks($: cheerio.CheerioAPI): Block[] {
   };
   $("body *").each((_, el) => {
     if (el.tagName === "style" || el.tagName === "script" || el.tagName === "title") return;
-    if (el.tagName === "img") add(el.attribs.alt ?? "", el, "image alt");
+    if (el.tagName === "img") {
+      add(el.attribs.alt ?? "", el, "image alt");
+      for (const image of lettering) {
+        if (image.src === el.attribs.src)
+          for (const line of image.lines) add(line, el, "image lettering");
+      }
+    }
     if (INLINE.has(el.tagName)) return;
     for (const run of inlineText(el).split("\n")) add(run, el, "text");
   });
@@ -177,7 +189,8 @@ interface NameIndex {
 
 function indexNames(catalog: Catalog): NameIndex {
   const byName = new Map<string, CatalogProduct[]>();
-  const descriptors = new Set<string>([...STOPWORDS, ...GENDER]);
+  // The brand's own name in front of a product ("Larkfield Fen Parka") changes nothing.
+  const descriptors = new Set<string>([...STOPWORDS, ...GENDER, ...words(catalog.store.name)]);
   const titles: NameIndex["titles"] = [];
   let longest = 1;
   const put = (name: string[], product: CatalogProduct) => {
@@ -381,13 +394,21 @@ function briefNames(brief: BriefFacts, name: string): boolean {
 const PERCENT_OFF =
   /(?:(?:save|take|get|enjoy|extra|additional|up to)\s+(?:up to\s+|an?\s+(?:extra\s+)?)?(\d{1,3}(?:\.\d+)?)\s?%(?:\s+off)?|(\d{1,3}(?:\.\d+)?)\s?%\s+(?:off|discount|savings?))/gi;
 
-/** A code is written in capitals: "code SUMMER20", "use WELCOME at checkout". */
+/**
+ * A code follows the word "code", or sits where one is typed: "code SUMMER20", "use WELCOME
+ * at checkout". The word around it may be in any case (a headline says "CODE: FROST25"); the
+ * code itself is in capitals, which is checked after the match.
+ */
 const CODES = [
-  /\b(?:code|coupon|promo)\b(?:\s+(?:is|of))?\s*[:\-–—]?\s*["“'‘]?([A-Z0-9][A-Z0-9_-]{2,24})\b/g,
-  /\b(?:use|enter|apply|with)\s+["“'‘]?([A-Z0-9][A-Z0-9_-]{3,24})["”'’]?\s+(?:at|in|during)\s+(?:the\s+)?(?:checkout|cart)/g,
+  /\b(?:(?:promo(?:tional)?|coupon|discount|offer)\s+)?(?:code|coupon|promo)\b(?:\s+(?:is|of))?\s*[:\-–—]?\s*["“'‘]?([A-Z0-9][A-Z0-9_-]{2,24})\b/gi,
+  /\b(?:use|enter|apply|with)\s+["“'‘]?([A-Z0-9][A-Z0-9_-]{3,24})["”'’]?\s+(?:at|in|during)\s+(?:the\s+)?(?:checkout|cart)/gi,
 ];
-/** Capitalised words that follow "code" without being one. */
-const NOT_CODES = new Set(["AT", "IN", "FOR", "AND", "THE", "TO", "IS", "ON", "APPLIED", "NEEDED"]);
+const isCode = (word: string) => /^[A-Z0-9_-]+$/.test(word) && /[A-Z]/.test(word);
+/** Capitalised words that follow "code" in an all-capitals line without being one. */
+const NOT_CODES = new Set(
+  `AT IN FOR AND THE TO IS ON APPLIED NEEDED REQUIRED EXPIRES ENDS VALID BELOW ABOVE HERE NOW
+   WILL CAN MUST BEFORE TODAY AUTOMATICALLY CODE WITH YOUR`.split(/\s+/),
+);
 
 const SHIPPING =
   /\bfree\s+(?:(?:standard|express|ground|expedited|2-day|two-day|u\.?s\.?|domestic|international)\s+)*(?:shipping|delivery|returns)\b|\bships?\s+free\b/gi;
@@ -460,7 +481,7 @@ function patternClaims(text: string): Found[] {
   for (const pattern of CODES) {
     for (const m of text.matchAll(pattern)) {
       const code = m[1] ?? "";
-      if (NOT_CODES.has(code) || !/[A-Z]/.test(code)) continue;
+      if (NOT_CODES.has(code) || !isCode(code)) continue;
       const start = (m.index ?? 0) + m[0].indexOf(code);
       add({ kind: "code", text: code, start, end: start + code.length });
     }
@@ -474,7 +495,8 @@ function patternClaims(text: string): Found[] {
       /^\s*(?:off|savings?)\b/i.test(after) ||
       /\b(?:save|saves|saving|take)\s+(?:up to\s+)?$/i.test(before)
         ? "amount-off"
-        : /^\s?(?:\+|and up|or more|and over|minimum)/i.test(after) ||
+        : /^\s?(?:\+|and up|or more|and over|minimum|spent\b|you spend\b)/i.test(after) ||
+            /\b(?:under|below|less than)\s+$/i.test(before) ||
             /\b(?:orders?|purchases?|spend|spending|subtotals?)\s+(?:of|over|above|totall?ing)?\s*$/i.test(
               before,
             )
@@ -660,7 +682,7 @@ const LABEL: Record<ClaimKind, string> = {
  */
 export function checkFacts(req: FactRequest): FactReport {
   const $ = cheerio.load(req.html);
-  const blocks = readBlocks($);
+  const blocks = readBlocks($, req.lettering);
   const index = indexNames(req.catalog);
   const brief = readBrief(req.brief);
   const claims: FactClaim[] = [];

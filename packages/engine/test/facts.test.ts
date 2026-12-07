@@ -191,6 +191,13 @@ describe("a code, a date and a shipping offer", () => {
     ]);
   });
 
+  it("reads a code from a headline in capitals", () => {
+    const report = check(
+      "<p>PROMO CODE: SNOWDAY</p><p>USE CODE FROST25 AT CHECKOUT. NO CODE NEEDED IN STORE.</p>",
+    );
+    expect(statuses(report.claims, "code")).toEqual(["SNOWDAY: unverified", "FROST25: brief"]);
+  });
+
   it("does not take the word after 'code' for a code", () => {
     expect(check("<p>Your code is applied at checkout. No code needed.</p>").claims).toEqual([]);
   });
@@ -228,6 +235,14 @@ describe("a code, a date and a shipping offer", () => {
       "<p>A free tote with orders of $150 or more. Valid on orders over $75.</p>",
     );
     expect(statuses(report.claims, "threshold")).toEqual(["$150: brief", "$75: unverified"]);
+  });
+
+  it("takes a price ceiling or a spend for an order minimum, not a product's price", () => {
+    const report = check(
+      card("<h2>Men's Fen Parka</h2><p>Gifts under $100. Every $50 spent is one entry.</p>"),
+    );
+    expect(statuses(report.claims, "threshold")).toEqual(["$100: unverified", "$50: unverified"]);
+    expect(report.findings.every((f) => f.severity === "warn")).toBe(true);
   });
 
   it("flags an offer in words that the brief does not make", () => {
@@ -319,6 +334,14 @@ describe("a product name", () => {
     });
   });
 
+  it("is recognised with the brand's own name in front of it", () => {
+    const report = check("<p>The Larkfield Fen Parka.</p>", {
+      brief: "",
+      names: ["Larkfield Fen Parka"],
+    });
+    expect(statuses(report.claims, "product")).toEqual(["Fen Parka: catalogue"]);
+  });
+
   it("is ignored when the reader named something the email does not say", () => {
     expect(check("<p>Winter is here.</p>", { names: ["Summit Jacket"] }).claims).toEqual([]);
   });
@@ -331,6 +354,28 @@ describe("a product name", () => {
       brief: "",
     });
     expect(report.claims.filter((c) => c.kind === "product")).toHaveLength(1);
+  });
+});
+
+describe("words that are part of a picture", () => {
+  const body = '<img src="images/hero.jpg" alt="A parka on a frozen lake">';
+
+  it("are out of reach of the HTML", () => {
+    expect(check(body).claims).toEqual([]);
+  });
+
+  it("are checked like any other words once someone has transcribed them", () => {
+    const report = checkFacts({
+      html: email(body),
+      catalog: larkfield(),
+      brief: BRIEF,
+      lettering: [{ src: "images/hero.jpg", lines: ["40% OFF EVERYTHING", "Code FROST25"] }],
+    });
+    expect(report.claims.map((c) => `${c.kind} ${c.status} ${c.where.source}`)).toEqual([
+      "percent-off unverified image lettering",
+      "code brief image lettering",
+    ]);
+    expect(report.claims[0]?.where.selector).toBe("body > img");
   });
 });
 

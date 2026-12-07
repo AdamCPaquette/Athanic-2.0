@@ -19,7 +19,7 @@ import { listCases } from "./cases.ts";
 import { BENCH_ROOT, listBrands, RUNS_DIR, readSources } from "./paths.ts";
 
 /** Lower-cased, accents and punctuation removed: the comparison form for product names. */
-const fold = (text: string) =>
+export const fold = (text: string) =>
   text
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -69,14 +69,14 @@ export async function fetchCatalogs(only: string[], again = false): Promise<void
 }
 
 /** Benchmark output that is derived from third-party material stays beside the snapshots. */
-const outDir = (name: string) => {
+export const outDir = (name: string) => {
   const dir = path.join(CATALOGS_DIR, name);
   mkdirSync(dir, { recursive: true });
   return dir;
 };
 
 /** Runs `job` over `items`, a few at a time: the seat is shared with other work. */
-async function pooled<T>(
+export async function pooled<T>(
   items: T[],
   limit: number,
   job: (item: T) => Promise<void>,
@@ -246,6 +246,50 @@ interface CheckedEmail {
   claims: FactClaim[];
 }
 
+export interface DesignedEmail {
+  run: string;
+  id: string;
+  brand: string;
+  html: string;
+  brief: string;
+}
+
+/** Every designed email whose brand has a catalogue snapshot, in a stable order. */
+export function designedEmails(
+  options: Pick<FactsBenchOptions, "runsDir" | "runs" | "cases">,
+): DesignedEmail[] {
+  const runsDir = options.runsDir ?? process.env.BENCH_RUNS_DIR ?? RUNS_DIR;
+  const runs = (options.runs ?? readdirSync(runsDir)).filter((run) =>
+    existsSync(path.join(runsDir, run)),
+  );
+  const emails: DesignedEmail[] = [];
+  for (const run of runs.sort()) {
+    for (const entry of readdirSync(path.join(runsDir, run), { withFileTypes: true })) {
+      const dir = path.join(runsDir, run, entry.name);
+      const brand = entry.name.replace(/-\d+$/, "");
+      const file = path.join(dir, "email.compiled.html");
+      if (!entry.isDirectory() || !existsSync(file) || !existsSync(catalogFile(brand))) continue;
+      if (options.cases && !options.cases.includes(entry.name) && !options.cases.includes(brand)) {
+        continue;
+      }
+      const briefFile = path.join(dir, "brief.md");
+      emails.push({
+        run,
+        id: entry.name,
+        brand,
+        html: readFileSync(file, "utf8"),
+        brief: readFileSync(
+          existsSync(briefFile)
+            ? briefFile
+            : path.join(BENCH_ROOT, "cases", entry.name, "brief.md"),
+          "utf8",
+        ),
+      });
+    }
+  }
+  return emails;
+}
+
 /** The same claim made twice in an email (on the picture and on the button) counts once. */
 const distinct = (claims: FactClaim[]) => [
   ...new Map(claims.map((c) => [`${c.kind}|${fold(c.text)}|${c.status}`, c])).values(),
@@ -257,33 +301,14 @@ const distinct = (claims: FactClaim[]) => [
  * are counts of what the checker said, not of what is true; the reading decides that.
  */
 export async function benchFacts(options: FactsBenchOptions): Promise<void> {
-  const runsDir = options.runsDir ?? process.env.BENCH_RUNS_DIR ?? RUNS_DIR;
-  const runs = (options.runs ?? readdirSync(runsDir)).filter((run) =>
-    existsSync(path.join(runsDir, run)),
-  );
-  const emails: { run: string; id: string; brand: string; dir: string }[] = [];
-  for (const run of runs.sort()) {
-    for (const entry of readdirSync(path.join(runsDir, run), { withFileTypes: true })) {
-      const dir = path.join(runsDir, run, entry.name);
-      const brand = entry.name.replace(/-\d+$/, "");
-      if (!entry.isDirectory() || !existsSync(path.join(dir, "email.compiled.html"))) continue;
-      if (options.cases && !options.cases.includes(entry.name) && !options.cases.includes(brand))
-        continue;
-      if (existsSync(catalogFile(brand))) emails.push({ run, id: entry.name, brand, dir });
-    }
-  }
+  const emails = designedEmails(options);
   const out = outDir("facts");
   const catalogs = new Map<string, Catalog>();
   const checked: CheckedEmail[] = [];
   await pooled(emails, options.concurrency ?? 2, async (email) => {
     const catalog = catalogs.get(email.brand) ?? readCatalog(catalogFile(email.brand));
     catalogs.set(email.brand, catalog);
-    const html = readFileSync(path.join(email.dir, "email.compiled.html"), "utf8");
-    const briefFile = path.join(email.dir, "brief.md");
-    const brief = readFileSync(
-      existsSync(briefFile) ? briefFile : path.join(BENCH_ROOT, "cases", email.id, "brief.md"),
-      "utf8",
-    );
+    const { html, brief } = email;
     let names: string[] | undefined;
     if (options.names) {
       // Read once and kept: the reading is a model call, and the email does not change.
