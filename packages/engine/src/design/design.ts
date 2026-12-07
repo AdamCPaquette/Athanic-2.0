@@ -461,7 +461,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
         generate: req.imageGenerator,
         onFilled: (zone) => report({ stage: "zone-filled", zone }),
       }).catch((error: unknown) => {
-        // Zones already filled keep their images, so the job resumes with the rest.
+        // Images already made stay in the cache, so resuming does not pay for them twice.
         if (error instanceof ImageServiceDown) {
           throw new ImagesUnavailable(`design:${req.label} stopped: ${error.message}`);
         }

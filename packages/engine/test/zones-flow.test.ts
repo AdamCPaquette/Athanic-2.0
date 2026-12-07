@@ -344,6 +344,32 @@ describe("a zoned first draft", () => {
     expect(readZones(workDir).every((z) => !z.fill)).toBe(true);
   });
 
+  it("keeps a cut-out see-through and turns any other picture into a JPEG", async () => {
+    const agents = fakeAgents();
+    const { workDir } = await designEmail(request({ runner: agents.runner }));
+    const picture = (file: string, alpha: number) =>
+      sharp({
+        create: { width: 1400, height: 1750, channels: 4, background: { r: 9, g: 9, b: 9, alpha } },
+      })
+        .png()
+        .toFile(path.join(root, file));
+    await picture("cutout.png", 0);
+    await picture("screenshot.png", 1);
+    const cutout = await fillZoneFromFile({
+      workDir,
+      zone: "skin",
+      file: path.join(root, "cutout.png"),
+    });
+    const flat = await fillZoneFromFile({
+      workDir,
+      zone: "hero",
+      file: path.join(root, "screenshot.png"),
+    });
+    expect(cutout.zone.fill?.file).toBe("media/skin.png");
+    expect((await sharp(path.join(workDir, "media/skin.png")).metadata()).hasAlpha).toBe(true);
+    expect(flat.zone.fill?.file).toBe("media/hero.jpg");
+  });
+
   it("can be filled again, replacing the first fill", async () => {
     const agents = fakeAgents();
     const images = fakeGenerator();

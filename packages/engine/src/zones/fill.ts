@@ -242,12 +242,13 @@ export interface FileFillRequest extends FitOptions {
 export async function fillZoneFromFile(req: FileFillRequest): Promise<FilledZone> {
   const report = progressReporter(req.onProgress);
   const zone = findZone(req.workDir, req.zone);
-  const alpha = (
-    await sharp(req.file)
-      .metadata()
-      .catch(() => undefined)
-  )?.hasAlpha;
-  const file = `media/${zone.id}.${alpha ? "png" : "jpg"}`;
+  // Only a picture that is really see-through stays a PNG: a screenshot saved with an unused
+  // alpha channel is a photograph, and a photograph belongs in a JPEG a tenth of the size.
+  const opaque = await sharp(req.file)
+    .stats()
+    .then((s) => s.isOpaque)
+    .catch(() => true);
+  const file = `media/${zone.id}.${opaque ? "jpg" : "png"}`;
   const fit = await fitToZone(req.file, path.join(req.workDir, file), zone, req);
   const filled = placeFill(req.workDir, zone.id, {
     file,
