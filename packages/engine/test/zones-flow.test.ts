@@ -285,6 +285,9 @@ describe("a zoned first draft", () => {
     expect(review?.prompt).toContain("Do not report a zone's placeholder as a defect");
     const redraft = agents.tasks[2];
     expect(redraft?.prompt).toContain("their notes are in draft-review.md");
+    // A zone may be filled with the brand's own photograph, which carries no lettering.
+    expect(review?.prompt).toContain("the logo and every word stay live");
+    expect(redraft?.prompt).toContain("The logo and every word stay live");
     expect(redraft?.env).toEqual({ ATHANIC_IMAGERY: "zones" });
     expect(redraft?.systemPrompt).toContain("This is a zoned first draft");
     // The notes are kept under their own name: review.md belongs to the review of the email.
