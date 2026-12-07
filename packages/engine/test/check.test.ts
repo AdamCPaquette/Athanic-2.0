@@ -23,6 +23,7 @@ const metrics = (over: Partial<DomMetrics> = {}): DomMetrics => ({
   overflowing: [],
   images: [],
   links: [{ text: "Shop", href: "https://x.test", width: 120, height: 44 }],
+  zones: [],
   text: [
     {
       text: "Hello",

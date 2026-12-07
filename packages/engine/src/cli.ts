@@ -10,6 +10,7 @@ import {
   ImageServiceDown,
 } from "./images/openai.ts";
 import { grabPage } from "./intake/grab.ts";
+import { declareZone, zoneTag } from "./zones/manifest.ts";
 
 function printBuild(out: BuildOutput): void {
   const rel = (f: string) => path.relative(process.cwd(), f);
@@ -40,6 +41,16 @@ const USAGE = `athanic <command>
       --width <px>      Final width after downscaling
       --quality <q>     low | medium | high
       --transparent     Transparent background (use with .png)
+  zone                  Declare an image zone: a sized, briefed slot for an image made later.
+      --id <name>       Lowercase letters, digits and hyphens (required)
+      --label <text>    What a person calls it, a few plain words (required)
+      --width <px>      Size on the page in CSS pixels (required)
+      --height <px>     (required)
+      --brief <text>    The art direction to make the image from (required)
+      --ref <file>      Brand or product image to stay faithful to; repeatable
+      --tone <hex>      The placeholder's flat colour
+      --overlay <text>  Where live text sits over the image
+      --transparent     The image is a cut-out on a transparent ground
   palette <image>       Measure the dominant colours of an image as hex values.
   crop <in> <out> <left> <top> <width> <height>
                         Cut a rectangle out of an image, in source pixels.
@@ -81,6 +92,40 @@ async function main(): Promise<void> {
     });
     console.log(
       `Wrote ${result.out} — ${result.width}x${result.height}, ${Math.round(result.bytes / 1000)}KB${result.cached ? " (cached)" : ""}`,
+    );
+    return;
+  }
+  if (command === "zone") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        id: { type: "string" },
+        label: { type: "string" },
+        width: { type: "string" },
+        height: { type: "string" },
+        brief: { type: "string" },
+        ref: { type: "string", multiple: true },
+        tone: { type: "string" },
+        overlay: { type: "string" },
+        transparent: { type: "boolean", default: false },
+      },
+    });
+    if (!values.id || !values.label || !values.brief || !values.width || !values.height) {
+      throw new Error("zone needs --id, --label, --width, --height and --brief");
+    }
+    const zone = await declareZone(process.cwd(), {
+      id: values.id,
+      label: values.label,
+      width: Number(values.width),
+      height: Number(values.height),
+      brief: values.brief,
+      refs: values.ref,
+      tone: values.tone,
+      overlay: values.overlay,
+      transparent: values.transparent,
+    });
+    console.log(
+      `Zone ${zone.id} — ${zone.width}x${zone.height}, placeholder ${zone.placeholder}\nPlace it as an image:\n  ${zoneTag(zone)}\nor as a background where live text sits over it:\n  <td data-zone="${zone.id}" background="${zone.placeholder}" style="background-image:url(${zone.placeholder}); background-size:cover; background-position:center; background-color:${zone.tone};">`,
     );
     return;
   }

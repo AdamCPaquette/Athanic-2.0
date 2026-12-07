@@ -1,0 +1,12 @@
+**3. Place the brand's images and brief the zones.** Open every file in `assets/` and `brand/assets/` first. A real photograph of the product, or the brand's own artwork, is better than a zone: use it wherever it serves, whole or cut to a different framing with `athanic crop` into `images/`. A zone is for an image that does not exist yet.
+
+- Declare each zone with `athanic zone`. Give `--width` and `--height` as the size on the page in CSS pixels at desktop width, exactly as your layout shows it. The zone's proportions are fixed from then on, and the image made for it is fitted to them. The command draws the placeholder and prints the markup that places it; add alt text that describes the finished image.
+- `--brief` is the art direction you would have given to have the image made, complete in itself: what it shows, the setting, the light, the palette as hex values, the framing and distance, and where empty space is needed. Whoever fills the zone has only the brief and the references, never your plan.
+- When a real product appears in the image, pass its photograph with `--ref` and say in the brief that the product must match the reference exactly.
+- `--label` is what a person will call the zone in a list: a few plain words, such as "Hero: jar on a sunlit shelf".
+- `--tone` is the placeholder's flat colour. Choose the quiet colour the finished picture would average to within this brand's palette, so the draft keeps the colour balance the finished email will have.
+- Where live text sits over a picture, place the zone as the background image of the table cell and say where the text sits with `--overlay`, so the image is composed to stay quiet there.
+- The draft must be readable now, so every word is live text. Where this brand would letter a headline into a graphic, set it in live type, over a background zone if a picture runs behind it. Only when the lettering is itself the picture, such as a hand-drawn mark or a sticker, may a zone carry words: give the exact words in quotation marks in the brief and say them in the label.
+- Give each zone the size the finished image deserves. Do not shrink a picture because it is not there yet, and do not write copy that refers to images being missing.
+- Vary the zones the way the brand's own photography varies: the briefs should differ in setting, light, distance and crop. Aim for no more than eight zones.
+- Declaring a zone again with the same `--id` replaces it. A zone you declare but do not place is dropped.

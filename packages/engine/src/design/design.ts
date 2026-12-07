@@ -16,12 +16,20 @@ import {
   type AgentTask,
   runWithClaudeCli,
 } from "../agent/runner.ts";
-import { buildEmail } from "../build.ts";
+import { type BuildOutput, buildEmail } from "../build.ts";
 import type { CheckReport } from "../check/index.ts";
 import type { Medium } from "../compile/index.ts";
 import { defectNotes, type ImageDefects, inspectImages } from "../images/inspect-image.ts";
-import { IMAGE_SERVICE_DOWN_FILE, IMAGERY_ENV, type Imagery } from "../images/openai.ts";
+import {
+  IMAGE_SERVICE_DOWN_FILE,
+  IMAGERY_ENV,
+  type Imagery,
+  ImageServiceDown,
+} from "../images/openai.ts";
 import { readSpend } from "../spend.ts";
+import { fillEmptyZones, type ImageGenerator } from "../zones/fill.ts";
+import { pruneZones, readZones, type Zone } from "../zones/manifest.ts";
+import { type ProgressListener, progressReporter, watchDesigner } from "./progress.ts";
 
 const PROMPTS = path.resolve(import.meta.dirname, "../../prompts");
 const prompt = (name: string) => readFileSync(path.join(PROMPTS, name), "utf8").trim();
@@ -56,17 +64,37 @@ export interface DesignRequest {
   reviewerModel?: string;
   /** Model for the retoucher alone. */
   inspectorModel?: string;
-  /** `assets-only` forbids generated images: the email is built from the brand's own. */
+  /**
+   * `assets-only` forbids generated images: the email is built from the brand's own. `zones`
+   * drafts the email with an image zone wherever an image would have been generated, and
+   * stops there for the zones to be filled; call again once they are, to review and finish.
+   */
   imagery?: Imagery;
+  /**
+   * With `zones`: fill every zone still empty from its brief instead of waiting for a person,
+   * so the job runs from brief to finished email unattended.
+   */
+  fillZones?: "generate";
+  /** Makes the images for `fillZones`. The image service unless a test supplies its own. */
+  imageGenerator?: ImageGenerator;
+  /** Told of each stage as it happens: the plan, the draft, review, revision, the final. */
+  onProgress?: ProgressListener;
   /** Stop a designer stage (first draft, or revision) once it has cost this much. */
   designerBudgetUsd?: number;
   runner?: AgentRunner;
   effort?: "medium" | "high" | "xhigh";
-  /** Have an art director review the draft, and the designer revise once in response. */
+  /**
+   * Have an art director review the email, and the designer revise once in response. A zoned
+   * draft is reviewed once its zones are filled, never before: see `designEmail`.
+   */
   review?: boolean;
 }
 
 export interface DesignResult {
+  /** `draft` is a zoned draft waiting for its zones to be filled; anything else is finished. */
+  stage: "draft" | "final";
+  /** The email's image zones, each with its fill once it has one. */
+  zones: Zone[];
   workDir: string;
   sourceFile: string;
   compiledFile: string;
@@ -115,10 +143,21 @@ const LIBRARY_INPUT =
 const IMAGE_COMMAND =
   '- `athanic image --prompt "..." --out images/name.jpg --size <size> [--ref file ...] [--width px] [--transparent]` — generates an image. Sizes: `landscape` (3:2), `portrait` (2:3), `square`, `wide` (7:4), `tall` (4:7), or `WIDTHxHEIGHT`. `--ref` passes images the result must stay faithful to; repeat it for several. Use `.png` with `--transparent` for cut-outs.\n';
 
-const IMAGE_PLAN = {
+const ZONE_COMMAND =
+  '- `athanic zone --id name --label "..." --width px --height px --brief "..." [--ref file ...] [--tone #hex] [--overlay "..."] [--transparent]` — declares an image zone and draws its placeholder at `zones/name.png`. Width and height are the size on the page in CSS pixels. `--ref` names brand or product images the finished image must stay faithful to; repeat it for several. `--overlay` says where live text sits over the image. Prints the markup that places the zone.\n';
+
+const COMMANDS: Record<Imagery, string> = {
+  generate: IMAGE_COMMAND,
+  "assets-only": "",
+  zones: ZONE_COMMAND,
+};
+
+const IMAGE_PLAN: Record<Imagery, string> = {
   generate:
     "whether it is a supplied photo, a new photograph, an illustration, or a designed graphic with lettering",
   "assets-only": "which supplied file it is and how it is cropped",
+  zones:
+    "whether it is a supplied file, and then which one and how it is cropped, or an image zone, and then what the finished image will show",
 };
 
 export function designerSystemPrompt(
@@ -128,8 +167,8 @@ export function designerSystemPrompt(
 ): string {
   const generate = imagery === "generate";
   return prompt("designer.md")
-    .replace("{{IMAGERY_RULE}}", generate ? "" : `\n\n${prompt("imagery-assets-only.md")}`)
-    .replace("{{IMAGE_COMMAND}}", generate ? IMAGE_COMMAND : "")
+    .replace("{{IMAGERY_RULE}}", generate ? "" : `\n\n${prompt(`imagery-${imagery}.md`)}`)
+    .replace("{{IMAGE_COMMAND}}", COMMANDS[imagery])
     .replace("{{IMAGE_PLAN}}", IMAGE_PLAN[imagery])
     .replace("{{IMAGES}}", prompt(`images-${imagery}.md`))
     .replace("{{LIBRARY_INPUT}}", mode === "bespoke" ? "" : LIBRARY_INPUT)
@@ -167,8 +206,9 @@ export function prepareWorkDir(req: DesignRequest): void {
       throw new Error(`design:${req.label} needs a section library for ${req.mode} mode`);
     }
     const libraryImages = path.join(req.libraryDir, "images");
-    // The library's sample images were partly generated, so an assets-only job never sees them.
-    const withImages = req.imagery !== "assets-only";
+    // The library's sample images were partly generated, so only a job that may generate
+    // sees them: an assets-only email cannot use one, and a zoned draft would show it as real.
+    const withImages = (req.imagery ?? "generate") === "generate";
     cpSync(req.libraryDir, path.join(req.workDir, "brand", "library"), {
       recursive: true,
       filter: (src) => withImages || src !== libraryImages,
@@ -188,6 +228,15 @@ export function verdictFrom(reply: string): "send" | "revise" {
 const ASSETS_ONLY_REVIEW =
   " This email may use only the brand's own images, the files in assets/ and brand/assets/, whole or cropped. Nothing can be generated for it, so ask for a different photograph or crop, not for a new image.";
 
+const ZONES_REVIEW =
+  " This email was drafted with image zones that have since been filled. The files in media/ are the brand's own, supplied for this email: do not ask for them to be replaced, only for a different crop or placement. The files named images/zone-* were generated and may be remade.";
+
+const REVIEW_NOTE: Record<Imagery, string> = {
+  generate: "",
+  "assets-only": ASSETS_ONLY_REVIEW,
+  zones: ZONES_REVIEW,
+};
+
 export interface ReviewRequest {
   /** A designed email's working directory, already rendered into render/. */
   workDir: string;
@@ -204,7 +253,7 @@ export async function reviewDraft(
   const agent = await (req.runner ?? runnerFor(req.model))({
     label: req.label,
     systemPrompt: prompt("art-director.md"),
-    prompt: `Review the draft email in this directory.${req.imagery === "assets-only" ? ASSETS_ONLY_REVIEW : ""}`,
+    prompt: `Review the draft email in this directory.${REVIEW_NOTE[req.imagery ?? "generate"]}`,
     cwd: req.workDir,
     model: req.model,
     fileTools: ["Read", "Glob", "Write"],
@@ -214,9 +263,34 @@ export async function reviewDraft(
   return { verdict: verdictFrom(agent.text), agent };
 }
 
+/** What the designer is told when it revises, by how the email came by its images. */
+function revisePrompt(imagery: Imagery, zones: Zone[]): string {
+  const close =
+    "Keep what already works; do not start over. Render, check every tile at both widths, fix every failing check, and finish by replying with what you changed.";
+  if (imagery !== "zones") {
+    return `You designed the email in this directory: plan.md is your plan, the email file and images/ are your work. Your art director has reviewed it and their notes are in review.md. Look at your current render and the references again, then make the changes the notes call for, including ${imagery === "generate" ? "new images" : "different photographs or crops from the brand's own images"} where they are needed. ${close}`;
+  }
+  const remake = zones.some((z) => z.fill?.source === "generated")
+    ? "A generated image may be remade where the notes call for it: write the new one to the same file, at the same proportions."
+    : "Nothing can be generated for this email: where a note asks for a different picture, use another of the brand's own images or a different crop.";
+  return `You designed the email in this directory as a zoned draft: plan.md is your plan, the email file is your work, and zones.json lists the image zones you briefed. Every zone has since been filled, so this is the first time the email exists with its pictures: files in media/ were supplied by the brand, and files named images/zone-* were generated from your briefs. Your art director has reviewed it and their notes are in review.md. Look at your current render and the references again, then make the changes the notes call for. Keep the brand's own files in media/ and change only how they are placed. ${remake} ${close}`;
+}
+
 /**
  * Designs one campaign email. A design agent studies the brand's real emails, plans, makes
  * imagery, writes the email, then renders it and revises against what it sees.
+ *
+ * With `imagery: "zones"` the job is staged. The first call ends at the zoned draft: layout
+ * and copy finished, the brand's own images placed, and a zone wherever an image would have
+ * been generated. That draft is the first thing a person sees, so nothing is put in front of
+ * it. Once the zones are filled, calling again with the same working directory finishes the
+ * job, and `fillZones: "generate"` does both in one call.
+ *
+ * The art director reviews the filled email, not the zoned draft. A review before the zones
+ * are filled would delay the first reveal by a review and a revision, and would have to be
+ * repeated anyway: the pictures change what there is to judge, the brand's own media most of
+ * all, and the designer has never seen the email with them in place. One review, where
+ * today's is, keeps the finished email at today's standard.
  */
 export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const mode = req.mode ?? "bespoke";
@@ -225,11 +299,13 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
   const models = seatModels(req);
   const designRunner = req.runner ?? runnerFor(models.designer);
   const inspectRunner = req.runner ?? runnerFor(models.inspector);
+  const report = progressReporter(req.onProgress);
   const sourceName =
     mode === "library" ? "email.json" : medium === "mjml" ? "email.mjml" : "email.html";
   const sourceFile = path.join(req.workDir, sourceName);
   const reviewFile = path.join(req.workDir, "review.md");
   const verdictFile = path.join(req.workDir, "review.verdict");
+  const build = () => buildEmail(sourceFile, path.join(req.workDir, "render"));
   // A working directory that already has a brief is an interrupted job. Each finished stage
   // left its file behind, so the job picks up at the first stage that did not finish.
   const resumed = existsSync(path.join(req.workDir, "brief.md"));
@@ -238,6 +314,7 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     prepareWorkDir(req);
     writeFileSync(startedFile, new Date().toISOString());
   }
+  report({ stage: "started", resumed });
   const downFile = path.join(req.workDir, IMAGE_SERVICE_DOWN_FILE);
   if (existsSync(downFile)) unlinkSync(downFile);
   // An email designed while the image service refused the account is not a fair result: the
@@ -251,17 +328,17 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
       `design:${req.label} stopped: ${readFileSync(downFile, "utf8").trim()}`,
     );
   };
-  const designer: Omit<AgentTask, "label" | "prompt"> = {
-    systemPrompt: designerSystemPrompt(medium, mode, imagery),
+  const designer = (as: Imagery): Omit<AgentTask, "label" | "prompt"> => ({
+    systemPrompt: designerSystemPrompt(medium, mode, as),
     cwd: req.workDir,
     model: models.designer,
     commands: ["athanic"],
     // Read by `athanic image`, which then refuses instead of generating.
-    env: { [IMAGERY_ENV]: imagery },
+    env: { [IMAGERY_ENV]: as },
     effort: req.effort ?? "high",
     timeoutMs: 45 * 60_000,
     maxSeatUsd: req.designerBudgetUsd,
-  };
+  });
   let agent: AgentResult = {
     text: "",
     seatUsd: 0,
@@ -270,26 +347,139 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
     outputTokens: 0,
     denied: [],
   };
+  let reviewed: "send" | "revise" | undefined;
+  let imageDefects: ImageDefects[] = [];
+  let zones: Zone[] = [];
+
+  /** Costs the job, writes result.json and returns: at the zoned draft, or at the end. */
+  const finish = (stage: DesignResult["stage"], built: BuildOutput): DesignResult => {
+    // Costs come from the ledger, not from this process, so a resumed job reports its true total.
+    const mine = (label: string | undefined, suffix: string) =>
+      [
+        `design:${req.label}`,
+        `review:${req.label}`,
+        `design:${req.label}:revise`,
+        `inspect:design:${req.label}`,
+        `inspect:design:${req.label}:revise`,
+        `fill:${req.label}`,
+      ].some(
+        (job) => label === `${job}${suffix}` || (suffix === "|" && label?.startsWith(`${job}|`)),
+      );
+    // A job redone under the same label must not be charged for the attempt it replaced.
+    const since = existsSync(startedFile) ? readFileSync(startedFile, "utf8").trim() : "";
+    const ledger = readSpend().filter((e) => e.at >= since);
+    const imageSpend = ledger.filter((e) => e.kind === "image" && mine(e.label, "|"));
+    agent.seatUsd = ledger
+      .filter((e) => e.kind === "model" && mine(e.label, ""))
+      .reduce((sum, e) => sum + (e.seatUsd ?? 0), 0);
+    const result: DesignResult = {
+      stage,
+      zones,
+      workDir: req.workDir,
+      sourceFile,
+      compiledFile: built.compiledFile,
+      report: built.report,
+      agent,
+      imageUsd: imageSpend.reduce((sum, e) => sum + e.usd, 0),
+      images: imageSpend.length,
+    };
+    writeFileSync(
+      path.join(req.workDir, "result.json"),
+      JSON.stringify(
+        {
+          label: req.label,
+          stage,
+          mode,
+          medium,
+          reviewed: reviewed ?? null,
+          imageDefects,
+          model: req.model ?? null,
+          designerModel: models.designer ?? null,
+          reviewerModel: models.reviewer ?? null,
+          inspectorModel: models.inspector ?? null,
+          imagery,
+          zones: zones.map((z) => ({
+            id: z.id,
+            label: z.label,
+            width: z.width,
+            height: z.height,
+            filled: z.fill?.source ?? null,
+          })),
+          checksPass: result.report.pass,
+          failing: result.report.findings.filter((f) => f.severity === "fail"),
+          seatUsd: agent.seatUsd,
+          imageUsd: result.imageUsd,
+          images: result.images,
+          durationMs: agent.durationMs,
+          turns: agent.turns,
+          summary: agent.text,
+        },
+        null,
+        2,
+      ),
+    );
+    return result;
+  };
+
   if (!existsSync(sourceFile)) {
-    agent = await designRunner({
-      ...designer,
-      label: `design:${req.label}`,
-      prompt: resumed
-        ? "Design the campaign email described in brief.md. An earlier session in this directory was interrupted: any plan.md and anything in images/ is your own unfinished work, so look at it and continue from there."
-        : "Design the campaign email described in brief.md.",
-    });
+    const stopWatching = watchDesigner(req.workDir, sourceName, report);
+    try {
+      agent = await designRunner({
+        ...designer(imagery),
+        label: `design:${req.label}`,
+        prompt: resumed
+          ? "Design the campaign email described in brief.md. An earlier session in this directory was interrupted: any plan.md and anything in images/ is your own unfinished work, so look at it and continue from there."
+          : "Design the campaign email described in brief.md.",
+      });
+    } finally {
+      stopWatching();
+    }
     stopIfImagesDown("design");
     if (!existsSync(sourceFile)) {
       throw new Error(`design:${req.label} finished without writing ${sourceName}`);
     }
   }
-  let reviewed: "send" | "revise" | undefined;
+  // The designer's work as it stands before review. Built at most once, and only when a
+  // later stage needs it, so a job with no review and no zones builds once as it always has.
+  let draft: BuildOutput | undefined;
+  const announceDraft = (built: BuildOutput) =>
+    report({
+      stage: "draft",
+      previewFile: built.previewFile,
+      checksPass: built.report.pass,
+      zones,
+    });
+  if (imagery === "zones") {
+    draft = await build();
+    zones = pruneZones(req.workDir, draft.zonesPlaced);
+    if (!existsSync(verdictFile)) announceDraft(draft);
+    if (zones.some((z) => !z.fill)) {
+      // The zoned draft is the first reveal. It waits here for its zones to be filled.
+      if (req.fillZones !== "generate") return finish("draft", draft);
+      draft = await fillEmptyZones(req.workDir, {
+        label: `fill:${req.label}`,
+        generate: req.imageGenerator,
+        onFilled: (zone) => report({ stage: "zone-filled", zone }),
+      }).catch((error: unknown) => {
+        // Zones already filled keep their images, so the job resumes with the rest.
+        if (error instanceof ImageServiceDown) {
+          throw new ImagesUnavailable(`design:${req.label} stopped: ${error.message}`);
+        }
+        throw error;
+      });
+      zones = readZones(req.workDir);
+    }
+  }
   if (req.review) {
     if (existsSync(verdictFile)) {
       reviewed = readFileSync(verdictFile, "utf8").trim() === "send" ? "send" : "revise";
     } else {
       // A second pair of eyes: a designer marking their own work is lenient, a reviewer is not.
-      const draft = await buildEmail(sourceFile, path.join(req.workDir, "render"));
+      if (!draft) {
+        draft = await build();
+        announceDraft(draft);
+      }
+      report({ stage: "review-started" });
       // The art director reviews the design while a retoucher inspects the images.
       const [review, inspection] = await Promise.all([
         reviewDraft({
@@ -315,85 +505,54 @@ export async function designEmail(req: DesignRequest): Promise<DesignResult> {
       writeFileSync(verdictFile, reviewed);
       agent = combine(agent, review.agent);
       if (inspection.agent) agent = combine(agent, inspection.agent);
+      report({
+        stage: "review-finished",
+        verdict: reviewed,
+        reviewFile,
+        imageDefects: inspection.images.length,
+      });
     }
     if (reviewed === "revise" && existsSync(reviewFile)) {
+      // A zoned email is revised as what its fills made it: one that may have images remade
+      // if any were generated, and one that may not if every picture is the brand's own.
+      const revisedAs: Imagery =
+        imagery !== "zones"
+          ? imagery
+          : zones.some((z) => z.fill?.source === "generated")
+            ? "generate"
+            : "assets-only";
+      report({ stage: "revision-started" });
       const revision = await designRunner({
-        ...designer,
+        ...designer(revisedAs),
         label: `design:${req.label}:revise`,
-        prompt: `You designed the email in this directory: plan.md is your plan, the email file and images/ are your work. Your art director has reviewed it and their notes are in review.md. Look at your current render and the references again, then make the changes the notes call for, including ${imagery === "generate" ? "new images" : "different photographs or crops from the brand's own images"} where they are needed. Keep what already works; do not start over. Render, check every tile at both widths, fix every failing check, and finish by replying with what you changed.`,
+        prompt: revisePrompt(imagery, zones),
       });
       agent = combine(agent, revision);
       stopIfImagesDown("revise");
+      report({ stage: "revised" });
     }
   }
   // The final build is ours, not the agent's, so results never depend on its last render.
-  const build = await buildEmail(sourceFile, path.join(req.workDir, "render"));
+  const final = await build();
+  if (imagery === "zones") zones = pruneZones(req.workDir, final.zonesPlaced);
   // Whatever the retoucher still finds is reported with the result, not looped on.
-  let imageDefects: ImageDefects[] = [];
   if (req.review) {
-    const final = await inspectImages({
+    const last = await inspectImages({
       workDir: req.workDir,
-      html: readFileSync(build.compiledFile, "utf8"),
+      html: readFileSync(final.compiledFile, "utf8"),
       label: `inspect:design:${req.label}:revise`,
       model: models.inspector,
       runner: inspectRunner,
     });
-    imageDefects = final.images;
+    imageDefects = last.images;
   }
-  // Costs come from the ledger, not from this process, so a resumed job reports its true total.
-  const mine = (label: string | undefined, suffix: string) =>
-    [
-      `design:${req.label}`,
-      `review:${req.label}`,
-      `design:${req.label}:revise`,
-      `inspect:design:${req.label}`,
-      `inspect:design:${req.label}:revise`,
-    ].some(
-      (job) => label === `${job}${suffix}` || (suffix === "|" && label?.startsWith(`${job}|`)),
-    );
-  // A job redone under the same label must not be charged for the attempt it replaced.
-  const since = existsSync(startedFile) ? readFileSync(startedFile, "utf8").trim() : "";
-  const ledger = readSpend().filter((e) => e.at >= since);
-  const imageSpend = ledger.filter((e) => e.kind === "image" && mine(e.label, "|"));
-  agent.seatUsd = ledger
-    .filter((e) => e.kind === "model" && mine(e.label, ""))
-    .reduce((sum, e) => sum + (e.seatUsd ?? 0), 0);
-  const result: DesignResult = {
-    workDir: req.workDir,
-    sourceFile,
-    compiledFile: build.compiledFile,
-    report: build.report,
-    agent,
-    imageUsd: imageSpend.reduce((sum, e) => sum + e.usd, 0),
-    images: imageSpend.length,
-  };
-  writeFileSync(
-    path.join(req.workDir, "result.json"),
-    JSON.stringify(
-      {
-        label: req.label,
-        mode,
-        medium,
-        reviewed: reviewed ?? null,
-        imageDefects,
-        model: req.model ?? null,
-        designerModel: models.designer ?? null,
-        reviewerModel: models.reviewer ?? null,
-        inspectorModel: models.inspector ?? null,
-        imagery,
-        checksPass: result.report.pass,
-        failing: result.report.findings.filter((f) => f.severity === "fail"),
-        seatUsd: agent.seatUsd,
-        imageUsd: result.imageUsd,
-        images: result.images,
-        durationMs: agent.durationMs,
-        turns: agent.turns,
-        summary: agent.text,
-      },
-      null,
-      2,
-    ),
-  );
+  const result = finish("final", final);
+  report({
+    stage: "final",
+    previewFile: final.previewFile,
+    checksPass: final.report.pass,
+    zones,
+  });
   return result;
 }
 
