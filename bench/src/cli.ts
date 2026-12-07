@@ -24,11 +24,13 @@ const USAGE = `bench <command>
   library [brand...]          Stock each brand's section library (for hybrid and library modes).
   run --name <run> [--cases a,b|smoke] [--mode bespoke|hybrid|library] [--medium html|mjml] [--review]
       [--model id] [--designer-model id] [--reviewer-model id] [--inspector-model id]
-      [--imagery generate|assets-only] [--designer-budget usd] [--concurrency n]
+      [--imagery generate|assets-only|zones] [--designer-budget usd] [--concurrency n]
                               Design every selected case into bench/runs/<run>. A model id
                               with a "/" runs through OpenRouter. --reviewer-model is the art
                               director's seat, --inspector-model the retoucher's. assets-only
                               forbids generated images: the brand's own photos, cropped at most.
+                              zones stops at the zoned first draft, with an image zone where
+                              an image would have been generated, and times that first reveal.
   judge <run> [--against real|<run>] [--cases a,b]
                               Blind pairwise comparison, both orderings, on the seat.
   sheet <run> [run...] [--cases a,b]
@@ -172,8 +174,8 @@ async function main(): Promise<void> {
       },
     });
     if (!values.name) throw new Error("run needs --name");
-    if (values.imagery && values.imagery !== "generate" && values.imagery !== "assets-only") {
-      throw new Error("--imagery is generate or assets-only");
+    if (values.imagery && !["generate", "assets-only", "zones"].includes(values.imagery)) {
+      throw new Error("--imagery is generate, assets-only or zones");
     }
     await runBench({
       name: values.name,

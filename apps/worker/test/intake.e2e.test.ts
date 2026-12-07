@@ -378,6 +378,8 @@ async function fakeDesign(request: DesignRequest): Promise<DesignResult> {
   writeFileSync(path.join(request.workDir, "brief.md"), "brief");
   writeFileSync(compiledFile, "<html><body>An email</body></html>");
   return {
+    stage: "final",
+    zones: [],
     workDir: request.workDir,
     sourceFile: path.join(request.workDir, "email.html"),
     compiledFile,
