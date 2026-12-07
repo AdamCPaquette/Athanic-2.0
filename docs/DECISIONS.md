@@ -180,3 +180,24 @@ This supports the staged reveal the founder chose: a draft built from the brand'
 **What it can be called.** "These things could not be confirmed, look at them", not "every fact is verified". Known holes: a false offer that equals a real price passes; an invented variant of a real product can pass; perks in prose and text baked into images are not read; other currencies are not checked. With a short brief most facts would verify only through the confirmed product list, and that path is not yet wired into the designer.
 
 **Next.** The designer should place product facts by reference to the confirmed list (name, price, link, photo resolved at compile) and never type them, with this check as the backstop for whatever is typed anyway.
+
+## 2026-12-07 — Zoned first drafts: the reveal comes at about five minutes, not one, and review happens after it
+
+**What was built.** A third imagery setting, `zones`. The designer places the brand's own photos and logo as normal images and declares an image zone wherever it would have generated: exact size, a label, a brief to generate from later, where live text sits over it, and which brand assets to use as references. Zones live in `zones.json` and are marked in the HTML with `data-zone`, each with a labelled placeholder in a brand tone, so the email renders and passes the floor checks. A zone is filled from an uploaded file (cropped to the zone around a focal point, refused when too small) or by generating from its brief with an optional amendment; every fill rebuilds and re-checks the email. Filling every zone by generation finishes the job unattended. `designEmail` reports stages through a callback.
+
+**Timing, measured on six cases on a busy seat** (minutes from start):
+
+| Designer of the draft | Plan | Zoned draft | Seat value per draft |
+|---|---|---|---|
+| Opus 5.5 | 2.0–3.1 | 4.7–6.8 (median about 5.5) | $2.26 |
+| Sonnet 5.5 | 1.1–2.0 | 2.2–3.8 (median about 2.9) | $0.64 |
+
+Today's first draft with generated images arrives at 6–9 minutes and the finished email at 11–18. So zones bring the first reveal forward by about three minutes on Opus, and to about three minutes in all on Sonnet. Nearly half the time to a draft is studying the brand and planning, which is the same work for every email of a brand and could be done once.
+
+**Where review sits.** After the reveal, twice. The draft is shown the moment it exists. The art director then reviews the zoned draft and the designer redrafts once; the usual review, retoucher and revision still run on the filled email. The reason for the first review: the art director asked for changes on 6 of 6 zoned drafts, mostly to zone briefs and sizes, which cost nothing to change before a picture exists and mean remade images afterwards. The redraft settles 4–9 minutes after the reveal.
+
+**A rule that came out of it.** Logo and headlines stay live text over a zone. In one redraft the designer moved them into the zone's picture, so the draft lost its logo and no uploaded photo could have brought it back. Both prompts now forbid it.
+
+**How the drafts read.** With real product photos in place a zoned draft reads as a designed email: finished type, copy, buttons, product grid, a hero zone under a live headline. With no brand photos to place (Patagonia in the benchmark) it reads close to a wireframe. So the staged reveal depends on the product photos from the store. Where the campaign idea lives in the hero picture, the draft cannot show it yet. Sonnet's drafts are the same kind of thing with thinner ideas.
+
+**Not verified.** Generating into a zone has only run against a stand-in generator, including the size limits assumed for the image service. The review and revision of a filled email have not run with real agents. Nothing yet stops a zone being filled while the redraft is still changing it. Open: a zone flag for "the brand must supply this, never generate" (a named model, a credited photographer), which the art director asked for twice.

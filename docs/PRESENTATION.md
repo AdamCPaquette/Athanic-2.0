@@ -67,9 +67,9 @@ The wait is split so the user always has something to do.
 
 | Moment | What the user sees | What they can do |
 |---|---|---|
-| Within about a minute | The plan: sections in order, the idea for each, where products sit | Stop and redirect before time is spent |
-| When the zoned draft is ready | The designed email: layout, copy, brand assets and chosen product photos in place, and **image zones** where new imagery is needed | Start filling zones; edit text; open the previews |
-| While the user works | Review notes from the art director arrive as suggestions | Accept, ignore or ask for a change |
+| At 1–3 minutes | The plan: sections in order, the idea for each, where products sit | Stop and redirect before time is spent |
+| At 3–6 minutes | The designed email: layout, copy, brand assets and chosen product photos in place, and **image zones** where new imagery is needed | Read it, open the previews, gather their own media |
+| 4–9 minutes later | The settled draft: the art director has reviewed it and the designer has redrafted once, mostly changing zone sizes and briefs | Fill zones; edit text |
 | Whenever they choose | "Finish for me": every unfilled zone is generated in the background | Leave; get a notification when it is done |
 
 An image zone is a real, exactly sized part of the email with a label and a written brief of what belongs there. For each zone the user can:
@@ -79,7 +79,9 @@ An image zone is a real, exactly sized part of the email with a label and a writ
 - **prompt**: amend the brief in words and generate, and repeat until it is right;
 - **leave it** to "finish for me".
 
-How long the zoned draft takes is being measured now (section 8). The honest promise to the user depends on that number, so the design session should treat the timings in this table as provisional.
+These timings were measured on six benchmark campaigns (2026-12-07). The range in the second row is the choice of model: about three minutes with the cheaper designer, about five and a half with the stronger one. The first reveal is therefore minutes, not seconds, and the plan at 1–3 minutes is the first thing the screen can honestly show. Between the first and the settled draft, zones may still move or change size, so the design must show the draft as "being reviewed" and hold zone filling until it settles, or accept that an early upload may need re-cropping.
+
+Two more things the drafts showed. A zoned draft reads as a designed email when real product photos are in it and close to a wireframe when there are none, so the product step in 3.2 is what makes the reveal worth looking at. And the logo and headlines are always live text over a zone, never part of the picture, so a zone can be refilled without losing them.
 
 ### 3.4 Refine
 
@@ -173,7 +175,7 @@ The screens above need these. Status is as of 2026-12-06.
 | **Catalogue intake** from a Shopify store: products, variants, prices, availability, photos | 3.2, verified facts | Built in the engine; worked on nine of twelve benchmark brands with no access. Not yet behind the API |
 | **Product recommendation**: brief plus catalogue to a ranked list with reasons | 3.2 | Built in the engine; about six seconds. It finds every product a short brief names and about a third of those it does not, so the user's selection matters |
 | Design from a confirmed product list, facts fixed as data, not retyped by the model | 3.3, verified facts | Partly: the engine takes a brief and assets; products are not yet structured input |
-| **Zoned first draft** and **zone filling** (upload, generate, prompt), with stage progress reported | 3.3 | Being built and timed now |
+| **Zoned first draft** and **zone filling** (upload, generate, prompt), with stage progress reported | 3.3 | Built in the engine and timed. Generating into a zone is untested against the live image service. Not yet behind the API |
 | Email as an editable document: addressable sections, text, links, images; an edit applied without redesigning | 3.4 | Not built. The engine writes HTML; the slot map for editing does not exist yet. **Largest piece of new engine work** |
 | Scoped chat edit: redesign one section, leave the rest | 3.4 | Not built |
 | Versions | 3.4 | Not built; needs campaign and email tables |
@@ -217,11 +219,12 @@ Three of these decide whether the product feels like the plan: the zoned draft b
 
 For the founder:
 
-1. **Does a zoned draft arrive fast enough?** Being measured on six benchmark cases now. If the zoned draft takes most of the full run's time, the staged reveal still helps (the user works while images arrive) but the first reveal is not quick, and the plan in 3.3 changes.
-2. **Does the art director review the zoned draft, the filled email, or both?** Affects when review notes can appear in 3.3. Being decided with the measurement.
-3. **Who owns the store connection?** An agency usually has Klaviyo access for a client and often has no Shopify admin access. Section 9 proposes starting from the store's public catalogue, which needs no access at all.
-4. **Pricing unit.** The research found credits with unlimited seats to be the pattern for agencies, and edits metered separately from generations. Not needed for the prototype; needed before billing.
-5. **How far does white-labelling go in the first version?** This plan puts the agency's name, logo and colour on the guest page, link preview and notification emails. Serving review links from the agency's own web address, and sending notifications from its own email address, are listed as later because each needs domain set-up by the agency.
+1. **Which model writes the first draft?** The cheaper designer shows a draft at about three minutes with thinner ideas; the stronger one at about five and a half. A middle path is the cheaper model for the draft and the stronger for the redraft. This needs your eye on the drafts.
+2. **May the user fill zones before the draft settles?** The art director changed zone sizes or briefs on every draft reviewed. Waiting is safer; filling early is faster and sometimes wasted.
+3. **Should a zone be able to say "the brand must supply this"?** For a named model or a credited photographer, generating is the wrong answer. The art director asked for this twice.
+4. **Who owns the store connection?** An agency usually has Klaviyo access for a client and often has no Shopify admin access. Section 9 proposes starting from the store's public catalogue, which needs no access at all.
+5. **Pricing unit.** The research found credits with unlimited seats to be the pattern for agencies, and edits metered separately from generations. Not needed for the prototype; needed before billing.
+6. **How far does white-labelling go in the first version?** This plan puts the agency's name, logo and colour on the guest page, link preview and notification emails. Serving review links from the agency's own web address, and sending notifications from its own email address, are listed as later because each needs domain set-up by the agency.
 
 For real users (the research could not answer these): what approvers want from a review; whether agencies will route their volume through a tool that takes minutes where competitors take seconds; whether they keep editing in Athanic after the first push.
 
