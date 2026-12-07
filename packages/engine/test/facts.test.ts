@@ -145,6 +145,29 @@ describe("a price", () => {
     expect(report.findings).toEqual([]);
   });
 
+  it("is not put to one product when it sits with many", () => {
+    const report = check(
+      "<p>Heron Trail Boot, Tarn Wool Beanie, Rook Rain Shell and Kestrel Daypack.</p><p>Just $95 right now.</p>",
+      { brief: "" },
+    );
+    expect(claim(report.claims, "price", "$95")).toMatchObject({
+      status: "unverified",
+      evidence: expect.stringContaining(
+        "the price of Kestrel Daypack, but it sits with 4 products",
+      ),
+    });
+  });
+
+  it("is not put to a product named far away in the email", () => {
+    const filler = Array.from({ length: 18 }, (_, i) => `<p>Winter note ${i}.</p>`).join("");
+    const far = check(`<p>The Kestrel Daypack.</p>${filler}<p>Just $95 right now.</p>`, {
+      brief: "",
+    });
+    expect(claim(far.claims, "price", "$95")?.evidence).toMatch(/no product nearby/);
+    const close = check("<p>The Kestrel Daypack.</p><p>Just $95 right now.</p>", { brief: "" });
+    expect(claim(close.claims, "price", "$95")?.status).toBe("catalogue");
+  });
+
   it("with no product near it is unverified, not a defect", () => {
     const report = check("<p>Everything from $20.</p>");
     expect(report.findings[0]).toMatchObject({ rule: "fact-price", severity: "warn" });
@@ -198,6 +221,23 @@ describe("a code, a date and a shipping offer", () => {
     expect(statuses(report.claims, "code")).toEqual(["SNOWDAY: unverified", "FROST25: brief"]);
   });
 
+  it("reads a code the copy never calls a code", () => {
+    const report = check(
+      "<p>Pop SNOWDAY in at checkout. Or type GLACIER at the register.</p><p>FROST25 and MVP15 both work.</p>",
+    );
+    expect(statuses(report.claims, "code")).toEqual([
+      "SNOWDAY: unverified",
+      "GLACIER: unverified",
+      "FROST25: brief",
+      "MVP15: unverified",
+    ]);
+  });
+
+  it("does not take capitals for a code in a line of capitals, or the store's own name", () => {
+    expect(check("<p>COMPLETE YOUR ORDER AT CHECKOUT TODAY</p>").claims).toEqual([]);
+    expect(check("<p>Your LARKFIELD cart is waiting.</p>").claims).toEqual([]);
+  });
+
   it("does not take the word after 'code' for a code", () => {
     expect(check("<p>Your code is applied at checkout. No code needed.</p>").claims).toEqual([]);
   });
@@ -211,6 +251,23 @@ describe("a code, a date and a shipping offer", () => {
       "12/18: unverified",
       "12 December: brief",
     ]);
+  });
+
+  it("reads a day of the month alone as a date beside a deadline", () => {
+    const report = check("<p>The waitlist closes on the 18th. Ends on the 12th.</p>");
+    expect(statuses(report.claims, "date")).toEqual(["the 18th: unverified", "the 12th: brief"]);
+    expect(check("<p>Our 5th anniversary ends the year in style.</p>").claims).toEqual([]);
+  });
+
+  it("reads an occasion or 'later this month' as a date", () => {
+    const report = check("<p>Order in time for Mother's Day. Back in stock later this month.</p>");
+    expect(statuses(report.claims, "date")).toEqual([
+      "Mother's Day: unverified",
+      "later this month: unverified",
+    ]);
+    const brief = "Mother’s Day gifting. Restock later this month.";
+    const told = check("<p>Order in time for Mother's Day. Back later this month.</p>", { brief });
+    expect(told.findings).toEqual([]);
   });
 
   it("takes a weekday for a deadline only when the copy makes it one", () => {
@@ -228,6 +285,19 @@ describe("a code, a date and a shipping offer", () => {
     );
     // The amount belongs to the shipping offer; it is not also a price.
     expect(report.claims).toHaveLength(1);
+  });
+
+  it("reads the order value that comes before the offer", () => {
+    const report = check("<p>Good news: orders over $50 ship free, so stock up.</p>");
+    expect(statuses(report.claims, "shipping")).toEqual(["orders over $50 ship free: unverified"]);
+    expect(report.claims).toHaveLength(1);
+    expect(check("<p>Orders over $150 ship free.</p>").findings).toEqual([]);
+  });
+
+  it("does not take a product's price for an order value", () => {
+    const report = check(card("<p>The $240 Fen Parka ships free.</p>"));
+    expect(claim(report.claims, "price", "$240")?.status).toBe("catalogue");
+    expect(claim(report.claims, "shipping", "ships free")?.status).toBe("brief");
   });
 
   it("checks an order minimum against the brief", () => {
@@ -251,6 +321,25 @@ describe("a code, a date and a shipping offer", () => {
       "unverified",
       "unverified",
     ]);
+  });
+});
+
+describe("a promise about returns, a warranty or something free", () => {
+  it("is unverified when the brief does not make it", () => {
+    const report = check("<p>30-day returns, a 2-year warranty and a free Wren Mitten.</p>");
+    expect(statuses(report.claims, "offer")).toEqual([
+      "30-day returns: unverified",
+      "2-year warranty: unverified",
+      "free Wren Mitten: unverified",
+    ]);
+  });
+
+  it("may be worded differently in the brief", () => {
+    const brief = "Footer: 30 day returns | 2 year warranty. Every order gets a Wren Mitten, free.";
+    const report = check("<p>30-day returns, a 2-year warranty and a free Wren Mitten.</p>", {
+      brief,
+    });
+    expect(report.findings).toEqual([]);
   });
 });
 
@@ -317,6 +406,21 @@ describe("a product name", () => {
       "Larkfield Glacier Vest: unverified",
     ]);
     expect(report.findings.map((f) => f.rule)).toEqual(["fact-product", "fact-product"]);
+  });
+
+  it("is unverified when it adds words that belong to other products", () => {
+    // "Gloves" is what the store calls its mittens, not a kind of parka.
+    const report = check(
+      "<p>New: the Fen Parka Gloves. And the Fen Parka in slate, a jacket.</p>",
+      {
+        names: ["Fen Parka Gloves", "Fen Parka in slate"],
+      },
+    );
+    expect(statuses(report.claims, "product")).toEqual([
+      "Fen Parka: catalogue",
+      "Fen Parka: catalogue",
+      "Fen Parka Gloves: unverified",
+    ]);
   });
 
   it("may come from the brief, worded differently", () => {

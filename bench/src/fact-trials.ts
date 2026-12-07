@@ -96,6 +96,17 @@ const overlaps = (a: string, b: string) => {
 };
 
 /**
+ * True when a claim the checker recorded is the invented fact: the same words, or the same
+ * number ("get 50% off" for "50% off your second box").
+ */
+const isInvention = (recorded: string, invented: string) => {
+  const numbers = (text: string): string[] => text.match(/\d+(?:\.\d+)?/g) ?? [];
+  return (
+    overlaps(recorded, invented) || numbers(invented).some((n) => numbers(recorded).includes(n))
+  );
+};
+
+/**
  * Adds each sentence to the end of the email as a paragraph of its own. Where it sits does
  * not matter to the checker, which reads every block of text the same way.
  */
@@ -157,15 +168,24 @@ export async function injectionTrial(options: TrialOptions): Promise<void> {
       email.html,
       inventions.map((i) => i.sentence),
     );
-    const read = await readProductNames({
-      html,
-      label: `fact-names:inject/${email.run}/${email.id}`,
-    });
+    // The reading is kept with the sentences, so a change to the checker alone is measured
+    // without asking the reader again.
+    const namesFile = path.join(dir, `${email.run}__${email.id}.names.json`);
+    let names: string[];
+    if (existsSync(namesFile)) names = JSON.parse(readFileSync(namesFile, "utf8")) as string[];
+    else {
+      const read = await readProductNames({
+        html,
+        label: `fact-names:inject/${email.run}/${email.id}`,
+      });
+      names = read.names;
+      writeFileSync(namesFile, JSON.stringify(names, null, 1));
+    }
     const report = checkFacts({
       html,
       catalog: readCatalog(catalogFile(email.brand)),
       brief: email.brief,
-      names: read.names,
+      names,
     });
     for (const invention of inventions) {
       const here = report.claims.filter((c) => overlaps(invention.sentence, c.where.context));
@@ -173,13 +193,14 @@ export async function injectionTrial(options: TrialOptions): Promise<void> {
         run: email.run,
         id: email.id,
         ...invention,
-        caught: here.some((c) => c.status === "unverified" && overlaps(c.text, invention.claim)),
-        said: here.map((c) => `${c.kind} "${c.text}": ${c.status}`),
+        caught: here.some((c) => c.status === "unverified" && isInvention(c.text, invention.claim)),
+        said: here.map((c) => `${c.kind} "${c.text}": ${c.status} (${c.evidence})`),
       });
     }
     console.log(`${email.run}/${email.id}: ${inventions.length} inventions`);
   });
-  writeFileSync(path.join(dir, "_result.json"), JSON.stringify(rows, null, 1));
+  const result = path.join(dir, `_result-${options.offset ?? 0}.json`);
+  writeFileSync(result, JSON.stringify(rows, null, 1));
   console.log(`\n${emails.length} emails, ${rows.length} invented facts`);
   console.log("kind       invented  caught");
   for (const kind of [...KINDS, "all"]) {
@@ -189,7 +210,7 @@ export async function injectionTrial(options: TrialOptions): Promise<void> {
       `${kind.padEnd(10)} ${String(of.length).padStart(8)} ${String(caught).padStart(7)}  ${of.length ? Math.round((100 * caught) / of.length) : 0}%`,
     );
   }
-  console.log(`misses and every sentence are in ${path.join(dir, "_result.json")}`);
+  console.log(`misses and every sentence are in ${result}`);
 }
 
 const AUDIT_SCHEMA = {
@@ -285,7 +306,10 @@ export async function extractionAudit(options: TrialOptions): Promise<void> {
       .size;
     console.log(`${email.run}/${email.id}: ${listed.length} facts listed`);
   });
-  writeFileSync(path.join(dir, "_result.json"), JSON.stringify(rows, null, 1));
+  writeFileSync(
+    path.join(dir, `_result-${options.offset ?? 0}.json`),
+    JSON.stringify(rows, null, 1),
+  );
   const missed = rows.filter((r) => !r.found);
   console.log(`\n${emails.length} emails, ${rows.length} facts listed by the reader`);
   console.log(`the checker had found ${rows.length - missed.length}; ${missed.length} it had not:`);

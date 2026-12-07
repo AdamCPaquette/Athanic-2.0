@@ -181,16 +181,24 @@ interface NameIndex {
   byName: Map<string, CatalogProduct[]>;
   /** The longest name, in words. */
   longest: number;
-  /** Words that describe a listing without naming a different product: colours, sizes, types. */
+  /** Words that never make a name a different product: "the", "women's", the store's name. */
+  filler: Set<string>;
+  /** Words that describe some listing in the store: colours, sizes, types. */
   descriptors: Set<string>;
+  /** Each listing's own colours, sizes and type. */
+  details: Map<CatalogProduct, Set<string>>;
   /** Each listing's words, for names that leave words out. */
   titles: { product: CatalogProduct; words: Set<string> }[];
+  /** Every word of every listing's name, and the store's. */
+  vocabulary: Set<string>;
 }
 
 function indexNames(catalog: Catalog): NameIndex {
   const byName = new Map<string, CatalogProduct[]>();
   // The brand's own name in front of a product ("Larkfield Fen Parka") changes nothing.
-  const descriptors = new Set<string>([...STOPWORDS, ...GENDER, ...words(catalog.store.name)]);
+  const filler = new Set<string>([...STOPWORDS, ...GENDER, ...words(catalog.store.name)]);
+  const descriptors = new Set<string>();
+  const details: NameIndex["details"] = new Map();
   const titles: NameIndex["titles"] = [];
   let longest = 1;
   const put = (name: string[], product: CatalogProduct) => {
@@ -210,13 +218,19 @@ function indexNames(catalog: Catalog): NameIndex {
       product,
     );
     titles.push({ product, words: new Set(full) });
-    for (const word of full.slice(family.length)) descriptors.add(word);
-    for (const word of words(product.type ?? "")) descriptors.add(word);
-    for (const option of product.options) {
-      for (const word of words(option.values.join(" "))) descriptors.add(word);
-    }
+    const own = new Set([
+      ...full,
+      ...words(product.type ?? ""),
+      ...product.options.flatMap((option) => words(option.values.join(" "))),
+    ]);
+    details.set(product, own);
+    for (const word of [...own].filter((w) => !family.includes(w))) descriptors.add(word);
   }
-  return { byName, longest, descriptors, titles };
+  const vocabulary = new Set([
+    ...words(catalog.store.name),
+    ...titles.flatMap((t) => [...t.words]),
+  ]);
+  return { byName, longest, filler, descriptors, details, titles, vocabulary };
 }
 
 /** The listings a name refers to, or none. `how` says how sure the match is. */
@@ -227,13 +241,27 @@ function matchName(
   const said = words(name);
   const exact = index.byName.get(key(said));
   if (exact) return { products: exact, how: "exact" };
-  // The catalogue's name with a colour, size or type around it: "Varsity in Parchment".
+  // Words written small describe ("Varsity sneakers"); words written as part of the name
+  // ("Varsity Cushion Top") claim to be one.
+  const small = new Set(
+    words(
+      name
+        .split(/\s+/)
+        .filter((w) => /^[a-z]/.test(w))
+        .join(" "),
+    ),
+  );
+  // The catalogue's name with a colour, size or type around it: "Varsity in Parchment". The
+  // extra words must be that product's own, or an invented "Varsity Cushion Top" would pass
+  // because some other product comes in "Cushion" or is a "Top".
   for (let length = Math.min(index.longest, said.length - 1); length >= 1; length--) {
     for (let start = 0; start + length <= said.length; start++) {
       const found = index.byName.get(key(said.slice(start, start + length)));
       if (!found) continue;
       const rest = [...said.slice(0, start), ...said.slice(start + length)];
-      if (rest.every((w) => index.descriptors.has(w))) {
+      const own = (w: string) => found.some((product) => index.details.get(product)?.has(w));
+      const described = (w: string) => small.has(w) && index.descriptors.has(w);
+      if (rest.every((w) => index.filler.has(w) || own(w) || described(w))) {
         return { products: found, how: "with details" };
       }
     }
@@ -387,6 +415,13 @@ function briefNames(brief: BriefFacts, name: string): boolean {
   return content.length >= 2 && brief.lines.some((line) => content.every((w) => line.has(w)));
 }
 
+/** An offer may be worded differently too: "30 day returns" for "30-day returns policy". */
+function briefOffers(brief: BriefFacts, offer: string): boolean {
+  if (briefSays(brief, offer)) return true;
+  const content = words(offer).filter((w) => !STOPWORDS.has(w));
+  return content.length >= 2 && brief.lines.some((line) => content.every((w) => line.has(w)));
+}
+
 // ---------------------------------------------------------------------------------------
 // The claims an email makes, found by pattern.
 
@@ -404,14 +439,34 @@ const CODES = [
   /\b(?:use|enter|apply|with)\s+["“'‘]?([A-Z0-9][A-Z0-9_-]{3,24})["”'’]?\s+(?:at|in|during)\s+(?:the\s+)?(?:checkout|cart)/gi,
 ];
 const isCode = (word: string) => /^[A-Z0-9_-]+$/.test(word) && /[A-Z]/.test(word);
+/**
+ * Copy rarely says "code": "Pop SHINE20 in at checkout", "type GRAZAWEEN at the register".
+ * So in a sentence about paying, any word shaped like a code is taken for one; and a word
+ * that ends in digits ("MVP15") is taken for one wherever it is.
+ */
+const PAYING = /\b(?:check\s?out|register|cart|basket|redeem|promo|coupon|code)\b/i;
+const CODE_SHAPED = /(?<![\w-])[A-Z][A-Z0-9]{3,24}(?![\w-])/g;
+const ENDS_IN_DIGITS = /^(?!SPF|UPF|USB|COVID)[A-Z]{3,}\d{1,3}$/;
+/** A line set in capitals has no word that stands out as a code. */
+const mostlyCapitals = (text: string) => {
+  const letters = text.replace(/[^A-Za-z]/g, "");
+  return letters.replace(/[^A-Z]/g, "").length > letters.length / 2;
+};
 /** Capitalised words that follow "code" in an all-capitals line without being one. */
 const NOT_CODES = new Set(
   `AT IN FOR AND THE TO IS ON APPLIED NEEDED REQUIRED EXPIRES ENDS VALID BELOW ABOVE HERE NOW
-   WILL CAN MUST BEFORE TODAY AUTOMATICALLY CODE WITH YOUR`.split(/\s+/),
+   WILL CAN MUST BEFORE TODAY AUTOMATICALLY CODE WITH YOUR FREE SALE SHOP`.split(/\s+/),
 );
 
 const SHIPPING =
   /\bfree\s+(?:(?:standard|express|ground|expedited|2-day|two-day|u\.?s\.?|domestic|international)\s+)*(?:shipping|delivery|returns)\b|\bships?\s+free\b/gi;
+
+/**
+ * An order value just before "ships free". The amount must be said to be an order's, or
+ * "the $98 parka ships free" would make the parka's price a minimum.
+ */
+const ORDER_LEAD =
+  /(?:\b(?:orders?|purchases?|spend|over|above)\s+(?:(?:of|over|above)\s+)?[$£€]\s?(\d[\d,]*)\+?[^.!?$£€]{0,25}|[$£€]\s?(\d[\d,]*)(?:\+[^.!?$£€]{0,25}|\W+))$/i;
 
 const OFFERS: [RegExp, string][] = [
   [/\bbuy\s+(?:one|two|\d+)\W+get\s+(?:one|two|\d+)\b[^.!?]{0,20}|\bbogo\b/gi, "buy-and-get offer"],
@@ -419,7 +474,15 @@ const OFFERS: [RegExp, string][] = [
   [/\bfree\s+gifts?\b|\bgifts?\s+with\s+(?:every\s+|any\s+)?(?:purchase|order)\b/gi, "free gift"],
   [/\bfree\s+samples?\b/gi, "free sample"],
   [/\b(\d+)\s+for\s+[$£€]\s?\d+/gi, "multi-buy price"],
+  // "30-day returns", "2 year warranty", "100-night trial": promises the store has to keep.
+  [
+    /\b(?:\d+|one|two|three|five|ten|lifetime)[\s\-‑](?:day|night|week|month|year)s?[\s\-‑](?:free\s+)?(?:returns?|exchanges?|warranty|guarantee|trial|money[\s-]back)\b|\b(?:lifetime|money[\s-]back)\s+(?:warranty|guarantee)\b/gi,
+    "returns or warranty promise",
+  ],
 ];
+/** "a free Mini Laptop Mirror", "a free tote": something given away, by name. */
+const FREE_ITEM =
+  /(?<![\w-])(?:[Ff]ree|FREE|[Cc]omplimentary)\s+((?:[A-Z][\w’'-]*)(?:\s+[A-Z][\w’'-]*){0,4})/g;
 
 /**
  * Words that tie a moment to the offer; a weekday or "tonight" alone is not a deadline, and
@@ -427,6 +490,12 @@ const OFFERS: [RegExp, string][] = [
  */
 const DEADLINE =
   /\b(?:ends?|ending|until|through|thru|by|before|starts?|starting|only|last (?:day|chance)|expires?|deadline|closes?)\b/i;
+/** Times that are a promise wherever they stand. */
+const ALWAYS_MOMENTS =
+  /\b(?:later this (?:week|month|year)|(?:end|rest) of (?:the |this )?(?:week|month|year)|next (?:week|month)|(?:mother|father|valentine|new year)[’']?s[’']? day|memorial day|labor day|independence day|(?:4th|fourth) of july|black friday|cyber monday|boxing day|prime day|thanksgiving|halloween|christmas(?: eve| day)?|easter|hanukkah)\b/gi;
+/** "the 18th": a day of the month with no month, read as a date only beside a deadline word. */
+const ORDINAL_DAY =
+  /\b(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\b(?!\s+(?:anniversary|birthday|time|year|century|edition|floor|order|purchase))/gi;
 const MOMENTS =
   /\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tonight|midnight|tomorrow|today|this weekend|\d{1,2}(?::\d{2})?\s?(?:am|pm)(?:\s?[A-Z]{2,4})?|\d+\s+(?:hours?|days?))\b/gi;
 
@@ -438,6 +507,10 @@ interface Found {
   amount?: number;
   /** For a date: the days it names. */
   days?: string[];
+  /** For a date: the day of the month alone, as in "the 18th". */
+  day?: number;
+  /** For a code: taken for one by its shape, not because the email calls it a code. */
+  loose?: boolean;
 }
 
 const sentenceAround = (text: string, start: number, end: number) => {
@@ -459,22 +532,24 @@ function patternClaims(text: string): Found[] {
     const { start, end } = at(m);
     const tail = text.slice(end, end + 60);
     const threshold = tail.match(/^[^.!?$£€]{0,40}?[$£€]\s?(\d[\d,]*(?:\.\d{1,2})?)\+?/);
-    const lead = text.slice(Math.max(0, start - 30), start).match(/[$£€]\s?(\d[\d,]*)\+?\W+$/);
+    // "$75+ ships free", "orders over $150 ship free".
+    const lead = threshold ? null : text.slice(Math.max(0, start - 45), start).match(ORDER_LEAD);
     add({
       kind: "shipping",
-      text: `${m[0]}${threshold ? threshold[0] : ""}`,
+      text: `${lead ? lead[0] : ""}${m[0]}${threshold ? threshold[0] : ""}`,
       start: lead ? start - lead[0].length : start,
       end: end + (threshold ? threshold[0].length : 0),
       amount: threshold
         ? Number((threshold[1] ?? "").replace(/,/g, ""))
         : lead
-          ? Number((lead[1] ?? "").replace(/,/g, ""))
+          ? Number((lead[1] ?? lead[2] ?? "").replace(/,/g, ""))
           : undefined,
     });
   }
   for (const [pattern] of OFFERS) {
     for (const m of text.matchAll(pattern)) add({ kind: "offer", text: m[0].trim(), ...at(m) });
   }
+  for (const m of text.matchAll(FREE_ITEM)) add({ kind: "offer", text: m[0], ...at(m) });
   for (const m of text.matchAll(PERCENT_OFF)) {
     add({ kind: "percent-off", text: m[0], ...at(m), amount: Number(m[1] ?? m[2]) });
   }
@@ -484,6 +559,14 @@ function patternClaims(text: string): Found[] {
       if (NOT_CODES.has(code) || !isCode(code)) continue;
       const start = (m.index ?? 0) + m[0].indexOf(code);
       add({ kind: "code", text: code, start, end: start + code.length });
+    }
+  }
+  for (const m of text.matchAll(CODE_SHAPED)) {
+    const { start, end } = at(m);
+    const sentence = sentenceAround(text, start, end);
+    if (NOT_CODES.has(m[0]) || mostlyCapitals(sentence)) continue;
+    if (ENDS_IN_DIGITS.test(m[0]) || PAYING.test(sentence)) {
+      add({ kind: "code", text: m[0], start, end, loose: true });
     }
   }
   for (const m of text.matchAll(MONEY)) {
@@ -513,10 +596,17 @@ function patternClaims(text: string): Found[] {
     const start = text.indexOf(d.text);
     add({ kind: "date", text: d.text, start, end: start + d.text.length, days: d.days });
   }
+  for (const m of text.matchAll(ALWAYS_MOMENTS)) add({ kind: "date", text: m[0], ...at(m) });
   for (const m of text.matchAll(MOMENTS)) {
     const { start, end } = at(m);
     if (DEADLINE.test(sentenceAround(text, start, end)))
       add({ kind: "date", text: m[0], start, end });
+  }
+  for (const m of text.matchAll(ORDINAL_DAY)) {
+    const { start, end } = at(m);
+    const day = Number(m[1]);
+    if (day >= 1 && day <= 31 && DEADLINE.test(sentenceAround(text, start, end)))
+      add({ kind: "date", text: m[0], start, end, day });
   }
   return found.sort((a, b) => a.start - b.start);
 }
@@ -553,6 +643,15 @@ const named = (products: CatalogProduct[]) => {
 
 type Verdict = Pick<FactClaim, "status" | "evidence" | "conflict">;
 
+/** How many different products a price may sit with and still be checked against them. */
+const MAX_NEARBY = 3;
+/**
+ * How many pieces of text a part of the email may hold and still count as one place. A row
+ * of three product cards is a dozen (picture, name, price and button each); beyond that the
+ * part is most of the email, and a price in it could be matched to a product far away.
+ */
+const MAX_SECTION = 16;
+
 function checkMoney(found: Found, near: CatalogProduct[], brief: BriefFacts): Verdict {
   const amount = found.amount ?? 0;
   const prices = priceList(near);
@@ -566,9 +665,15 @@ function checkMoney(found: Found, near: CatalogProduct[], brief: BriefFacts): Ve
       ? { status: "brief", evidence: "the brief gives this amount" }
       : { status: "unverified", evidence: "no such saving in the catalogue or the brief" };
   }
-  const wanted = found.kind === "was-price" ? prices.was : prices.now;
-  if (near.length && wanted.some((p) => same(p, amount))) {
-    return { status: "catalogue", evidence: `${named(near)} in the catalogue` };
+  const was = found.kind === "was-price";
+  const owners = near.filter((product) =>
+    product.variants.some((v) => same((was ? v.compareAtPrice : v.price) ?? -1, amount)),
+  );
+  // Among a few products the price can be put to one of them. Among many (a price that
+  // sits with no product of its own is compared with the whole email) a match says little.
+  const families = new Set(near.map((p) => fold(familyName(p.title)))).size;
+  if (owners.length && families <= MAX_NEARBY) {
+    return { status: "catalogue", evidence: `${named(owners)} in the catalogue` };
   }
   // A full price shown for a product the store has since marked down, or the reverse.
   const other = found.kind === "was-price" ? prices.now : prices.was;
@@ -584,7 +689,9 @@ function checkMoney(found: Found, near: CatalogProduct[], brief: BriefFacts): Ve
     evidence: swapped
       ? `the catalogue has this as the ${found.kind === "was-price" ? "current" : "earlier"} price of ${named(near)}`
       : near.length
-        ? "not a price of the products it sits with, and not in the brief"
+        ? owners.length
+          ? `the price of ${named(owners)}, but it sits with ${families} products and not clearly with that one`
+          : "not a price of the products it sits with, and not in the brief"
         : "no product nearby to check it against, and not in the brief",
     conflict: listed,
   };
@@ -594,15 +701,18 @@ function checkPercent(found: Found, near: CatalogProduct[], brief: BriefFacts): 
   const percent = found.amount ?? 0;
   if (brief.percents.has(percent))
     return { status: "brief", evidence: "the brief gives this discount" };
-  const markdown = near
-    .flatMap((p) => p.variants)
-    .some(
+  const markdown = near.filter((product) =>
+    product.variants.some(
       (v) =>
         v.compareAtPrice &&
         Math.abs(((v.compareAtPrice - v.price) / v.compareAtPrice) * 100 - percent) <= 1,
-    );
-  return markdown
-    ? { status: "catalogue", evidence: `the markdown on ${named(near)}` }
+    ),
+  );
+  return markdown.length
+    ? {
+        status: "catalogue",
+        evidence: `the markdown on ${markdown[0]?.title}${markdown.length > 1 ? ` and ${markdown.length - 1} more` : ""}`,
+      }
     : { status: "unverified", evidence: "no such discount in the brief or on the products nearby" };
 }
 
@@ -702,8 +812,16 @@ export function checkFacts(req: FactRequest): FactReport {
       node = node.parent?.type === "tag" ? (node.parent as Element) : null;
     }
   };
+  // How much text each part of the email holds, so "nearby" can stop before it means "anywhere".
+  const holds = new Map<Element, number>();
+  for (const block of blocks) {
+    for (let node: Element | null = block.el; node; ) {
+      holds.set(node, (holds.get(node) ?? 0) + 1);
+      node = node.parent?.type === "tag" ? (node.parent as Element) : null;
+    }
+  }
   const nearby = (el: Element): CatalogProduct[] => {
-    for (let node: Element | null = el; node; ) {
+    for (let node: Element | null = el; node && (holds.get(node) ?? 0) <= MAX_SECTION; ) {
       const set = about.get(node);
       if (set?.size) return [...set];
       node = node.parent?.type === "tag" ? (node.parent as Element) : null;
@@ -792,13 +910,18 @@ export function checkFacts(req: FactRequest): FactReport {
       } else if (found.kind === "percent-off") {
         verdict = checkPercent(found, near, brief);
       } else if (found.kind === "code") {
+        // A capitalised word from the store's own vocabulary is a name, not a code.
+        if (found.loose && words(found.text).every((w) => index.vocabulary.has(w))) continue;
         verdict = briefSays(brief, found.text)
           ? { status: "brief", evidence: "the brief gives this code" }
           : { status: "unverified", evidence: "the brief gives no such code" };
       } else if (found.kind === "date") {
         const known = found.days
           ? found.days.every((d) => brief.dates.has(d))
-          : briefSays(brief, found.text);
+          : found.day
+            ? [...brief.dates].some((d) => d.endsWith(`-${found.day}`)) ||
+              briefSays(brief, found.text)
+            : briefSays(brief, found.text);
         verdict = known
           ? { status: "brief", evidence: "the brief gives this date" }
           : { status: "unverified", evidence: "the brief gives no such date" };
@@ -815,7 +938,7 @@ export function checkFacts(req: FactRequest): FactReport {
                   : "the brief does not offer it",
               };
       } else {
-        verdict = briefSays(brief, found.text)
+        verdict = briefOffers(brief, found.text)
           ? { status: "brief", evidence: "the brief gives this offer" }
           : { status: "unverified", evidence: "the brief gives no such offer" };
       }
